@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veltrix Capital — Global Crypto Investment Platform</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">V</span>
+        <span>Veltrix <strong>Capital</strong></span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#plans">Plans</a>
+        <a href="#calculator">Calculator</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="login.html" class="btn btn-outline">Login</a>
+        <a href="register.html" class="btn btn-primary">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge">GLOBAL CRYPTO INVESTMENT PLATFORM • MIN. $100</span>
+        <h1>Grow Your Digital Assets With Structured Daily Returns</h1>
+        <p class="hero-subtext">
+          Join investors worldwide on <strong>Veltrix Capital</strong>. Start from <strong>$100</strong> across
+          <strong>Standard (6.250%)</strong>, <strong>Pro (8.000%)</strong>, and <strong>VIP (10.000%)</strong> daily plans.
+        </p>
+        <div class="hero-actions">
+          <a href="register.html" class="btn btn-primary btn-lg">Start Investing ($100 Min)</a>
+          <a href="#calculator" class="btn btn-outline btn-lg">Calculate Earnings</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h3>Tier Snapshot</h3>
+        <div class="snapshot-row">
+          <span>Standard ($100–$499)</span>
+          <strong class="text-cyan">6.250% / day • 2 wks lock</strong>
+        </div>
+        <div class="snapshot-row">
+          <span>Pro ($500–$1,999)</span>
+          <strong class="text-emerald">8.000% / day • 1 wk lock</strong>
+        </div>
+        <div class="snapshot-row">
+          <span>VIP ($2,000+)</span>
+          <strong class="text-gold">10.000% / day • 2 days lock</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Profit Calculator -->
+  <section id="calculator" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Profit Calculator</h2>
+        <p>Enter any amount from $100 upwards to preview estimated returns.</p>
+      </div>
+
+      <div class="calc-box">
+        <div class="calc-controls">
+          <div class="form-group">
+            <label for="investmentAmount">Investment Amount (USD $)</label>
+            <input type="number" id="investmentAmount" min="100" step="10" value="500" />
+            <small id="amountNotice" class="hint-text">Minimum deposit is $100.</small>
+          </div>
+
+          <div class="form-group">
+            <label>Select Plan Tier</label>
+            <div class="tier-buttons" id="tierButtons">
+              <button type="button" class="tier-btn" data-rate="0.0625" data-lock="14 days (2 weeks)" data-name="Standard">
+                Standard (6.250%)
+              </button>
+              <button type="button" class="tier-btn active" data-rate="0.08" data-lock="7 days (1 week)" data-name="Pro">
+                Pro (8.000%)
+              </button>
+              <button type="button" class="tier-btn" data-rate="0.10" data-lock="2 days" data-name="VIP">
+                VIP (10.000%)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-results">
+          <div class="result-card">
+            <span>Selected Plan</span>
+            <strong id="resPlan">Pro (8.000%)</strong>
+          </div>
+          <div class="result-card">
+            <span>Daily Profit</span>
+            <strong id="resDaily" class="text-emerald">$40.00</strong>
+          </div>
+          <div class="result-card">
+            <span>Weekly Profit (7d)</span>
+            <strong id="resWeekly">$280.00</strong>
+          </div>
+          <div class="result-card">
+            <span>Monthly Profit (30d)</span>
+            <strong id="resMonthly" class="text-gold">$1,200.00</strong>
+          </div>
+        </div>
+        <p id="resLockNote" class="lock-note">Profit withdrawal unlocks after 7 days (1 week) of deposit.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Investment Plans -->
+  <section id="plans" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Investment Plans</h2>
+        <p>Every plan has its own daily profit rate and profit withdrawal waiting period.</p>
+      </div>
+
+      <div class="plans-grid">
+        <!-- Standard -->
+        <article class="plan-card plan-standard">
+          <div class="plan-tag">STANDARD</div>
+          <div class="plan-rate">6.250% <span>/ day</span></div>
+          <p class="plan-range">Deposit: <strong>$100 – $499</strong></p>
+          <ul class="plan-list">
+            <li>Minimum deposit: <strong>$100</strong></li>
+            <li>Profit withdrawal after: <strong>2 weeks (14 days)</strong></li>
+            <li>Global crypto support</li>
+          </ul>
+          <a href="register.html?plan=standard" class="btn btn-outline btn-full">Choose Standard</a>
+        </article>
+
+        <!-- Pro -->
+        <article class="plan-card plan-pro featured">
+          <div class="plan-tag">PRO</div>
+          <div class="plan-rate">8.000% <span>/ day</span></div>
+          <p class="plan-range">Deposit: <strong>$500 – $1,999</strong></p>
+          <ul class="plan-list">
+            <li>Minimum deposit: <strong>$500</strong></li>
+            <li>Profit withdrawal after: <strong>1 week (7 days)</strong></li>
+            <li>Priority deposit & payout review</li>
+          </ul>
+          <a href="register.html?plan=pro" class="btn btn-primary btn-full">Choose Pro</a>
+        </article>
+
+        <!-- VIP -->
+        <article class="plan-card plan-vip">
+          <div class="plan-tag">VIP</div>
+          <div class="plan-rate">10.000% <span>/ day</span></div>
+          <p class="plan-range">Deposit: <strong>$2,000+</strong></p>
+          <ul class="plan-list">
+            <li>Minimum deposit: <strong>$2,000</strong></li>
+            <li>Profit withdrawal after: <strong>2 days</strong></li>
+            <li>Fastest profit unlock window</li>
+          </ul>
+          <a href="register.html?plan=vip" class="btn btn-gold btn-full">Choose VIP</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How Your Money Makes Profit (Layman Explanation) -->
+  <section id="how-it-works" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>How Your Money Makes Profit</h2>
+        <p>A simple breakdown of how deposited funds are put to work.</p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>1. Buying Low & Selling High Automatically</h3>
+          <p>
+            Just like buying goods where prices are cheaper and selling where prices are higher, our system
+            watches crypto prices across exchanges and captures small price differences quickly.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <h3>2. Earning Fees From Crypto Swaps</h3>
+          <p>
+            Every day, people exchange one digital coin for another. Pooled funds help provide liquidity for
+            those swaps and earn a small share of trading fees.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <h3>3. Rewards From Supporting Networks</h3>
+          <p>
+            Some blockchains reward holders who lock coins to help keep the network active and secure—similar
+            to earning steady rewards on locked balances.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <h3>4. Reserve & Risk Control</h3>
+          <p>
+            Funds are spread across pools rather than placed in a single spot, with a reserve kept to support
+            smooth daily profit tracking and scheduled withdrawals.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Veltrix Capital</strong> — Global Crypto Investment Platform
+      </div>
+      <div class="footer-links">
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="admin.html">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- The shared script adds immediate loading feedback to in-app CTA navigation links. -->
+  <script src="script.js"></script>
+</body>
+</html>

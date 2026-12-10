@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Control Panel — Veltrix Capital</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-elevated: #1e293b;
+      --border-subtle: #1f2937;
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --gold: #f59e0b;
+      --cyan: #38bdf8;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.9rem 4%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 1.12rem;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--emerald), var(--gold));
+      color: #061018;
+      font-weight: 800;
+    }
+
+    .admin-tag {
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--gold);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s ease;
+    }
+
+    .btn-sm {
+      padding: 0.36rem 0.68rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #04130d;
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-dark);
+      color: #ffffff;
+    }
+
+    /* Show the passcode request is in progress and prevent duplicate unlock attempts. */
+    .gate-submit-button:disabled {
+      cursor: wait;
+      opacity: 0.85;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 0.9rem;
+      height: 0.9rem;
+      margin-right: 0.55rem;
+      border: 2px solid rgba(4, 19, 13, 0.35);
+      border-top-color: transparent;
+      border-radius: 50%;
+      vertical-align: -0.12rem;
+      animation: gate-button-spin 0.7s linear infinite;
+    }
+
+    @keyframes gate-button-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #181002;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      border-color: #334155;
+      background: transparent;
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-elevated);
+    }
+
+    /* Keep the Lock Admin control hidden until the backend verifies the passcode. */
+    #lockAdminButton[hidden] {
+      display: none;
+    }
+
+    .container {
+      width: min(1240px, 94%);
+      margin: 1.75rem auto 3rem;
+    }
+
+    /* Passcode Gate */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 20, 0.96);
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+    }
+
+    .gate-card {
+      width: min(400px, 100%);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .gate-card h2 {
+      margin-bottom: 0.4rem;
+    }
+
+    .gate-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.2rem;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    /* Grid & Cards */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.18rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .card p.desc {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.95rem;
+    }
+
+    .form-group {
+      margin-bottom: 0.95rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.68rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.78rem 0.65rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status-badge {
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .status-pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--gold);
+    }
+
+    .status-approved {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald);
+    }
+
+    .status-rejected {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .feedback {
+      margin-top: 0.85rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .feedback.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    /* Receipt Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.85);
+      z-index: 40;
+      display: none;
+      place-items: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-box {
+      width: min(480px, 100%);
+      background: var(--bg-card);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .receipt-mock {
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1.1rem;
+      margin: 1rem 0;
+      font-size: 0.88rem;
+    }
+
+    .text-emerald { color: var(--emerald); }
+    .text-gold { color: var(--gold); }
+    .text-cyan { color: var(--cyan); }
+
+    @media (max-width: 920px) {
+      .stats-grid,
+      .two-col,
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Admin Passcode Gate -->
+  <div id="adminGate" class="gate-overlay">
+    <div class="gate-card">
+      <div style="display: flex; align-items: center; gap: 0.55rem; margin-bottom: 1rem;">
+        <span class="brand-mark">V</span>
+        <strong>Veltrix Capital Admin</strong>
+      </div>
+      <h2>Staff Verification</h2>
+      <p>Enter your admin passcode to manage user balances, receipts, and wallet settings.</p>
+      <!-- Keep verification errors at the top of the card, before the passcode field. -->
+      <div id="gateFeedback" class="feedback" role="alert" aria-live="polite"></div>
+      <form id="gateForm">
+        <div class="form-group">
+          <label for="adminPassInput">Admin Passcode</label>
+          <input type="password" id="adminPassInput" placeholder="Enter admin passcode" required />
+        </div>
+        <button type="submit" class="btn btn-primary gate-submit-button" style="width: 100%; padding: 0.8rem;">Unlock Admin Panel</button>
+      </form>
+      <div style="margin-top: 1rem; text-align: center;">
+        <a href="index.html" style="color: #94a3b8; font-size: 0.85rem; text-decoration: none;">← Back to Home</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div style="display: flex; align-items: center; gap: 0.8rem;">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">V</span>
+        <span>Veltrix <strong>Capital</strong></span>
+      </a>
+      <span class="admin-tag">ADMIN CONTROL</span>
+    </div>
+
+    <div class="top-actions">
+      <a href="dashboard.html" class="btn btn-outline">Investor View</a>
+      <a href="index.html" class="btn btn-outline">Home</a>
+      <button type="button" class="btn btn-danger" id="lockAdminButton" hidden>Lock Admin</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI values are set from the authenticated admin overview API response. -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Investors</div>
+        <div class="stat-value" id="statUsers">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Deposit Receipts</div>
+        <div class="stat-value text-gold" id="statPendingDeposits">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Active Capital</div>
+        <div class="stat-value text-emerald" id="statTotalCapital">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Alerts Sent Today</div>
+        <div class="stat-value text-cyan" id="statAlertsSent">0</div>
+      </div>
+    </section>
+
+    <!-- Deposit Receipts Review Table -->
+    <section class="card">
+      <h2>Pending Deposit & Transaction Receipts</h2>
+      <p class="desc">Inspect uploaded payment receipts before approving. Approving starts the tier's withdrawal lock timer (Standard: 14 days, Pro: 7 days, VIP: 2 days).</p>
+
+      <div class="table-wrap">
+        <table>
+          <!-- Each pending row includes the recorded coin amount beneath its USD value. -->
+          <thead>
+            <tr>
+              <th>Investor</th>
+              <th>USD / Crypto Amount</th>
+              <th>Matched Tier</th>
+              <th>Network & Hash</th>
+              <th>Receipt</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="depositsTableBody"></tbody>
+        </table>
+      </div>
+      <div id="depositFeedback" class="feedback" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Two Column: Edit User Balance + Send Alert | Platform Wallet Addresses -->
+    <div class="two-col">
+      <!-- Edit User Balance & Send Alert -->
+      <section class="card">
+        <h2>Edit Investor Balance & Send Alert</h2>
+        <p class="desc">Adjust any user's Available Balance or Accumulated Profit and automatically deliver an alert to their dashboard.</p>
+
+        <form id="balanceEditForm">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="targetUser">Select Investor</label>
+              <select id="targetUser">
+                <option value="">No registered investors yet</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="balanceField">Target Wallet Field</label>
+              <select id="balanceField">
+                <option value="available_balance">Available Balance</option>
+                <option value="accumulated_profit">Accumulated Profit</option>
+                <option value="total_invested">Total Invested</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="editAction">Action Type</label>
+              <select id="editAction">
+                <option value="credit">Credit (+ Add Amount)</option>
+                <option value="debit">Debit (- Subtract Amount)</option>
+                <option value="set">Set Exact Balance (=)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="editAmount">Amount (USD $)</label>
+              <input type="number" id="editAmount" min="0" step="0.01" placeholder="e.g. 150.00" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="alertMessage">Alert Message Sent to Investor</label>
+            <input type="text" id="alertMessage" placeholder="e.g. Daily ROI profit credited to your account." required />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem;">
+            Update Balance & Send Alert
+          </button>
+          <div id="balanceFeedback" class="feedback" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <!-- Configure Your Deposit Wallet Addresses -->
+      <section class="card">
+        <h2>Platform Deposit Wallet Addresses</h2>
+        <p class="desc">Update your receiving crypto wallet addresses displayed to investors on the Deposit tab.</p>
+
+        <form id="walletSettingsForm">
+          <div class="form-group">
+            <label for="cfgUsdt">USDT (TRC20) Wallet Address</label>
+            <input type="text" id="cfgUsdt" value="" required />
+          </div>
+
+          <div class="form-group">
+            <label for="cfgBtc">Bitcoin (BTC) Wallet Address</label>
+            <input type="text" id="cfgBtc" value="" required />
+          </div>
+
+          <div class="form-group">
+            <label for="cfgEth">Ethereum (ERC20) Wallet Address</label>
+            <input type="text" id="cfgEth" value="" required />
+          </div>
+
+          <button type="submit" class="btn btn-gold" style="width: 100%; padding: 0.8rem;">
+            Save Wallet Addresses
+          </button>
+          <div id="walletFeedback" class="feedback" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Investor Directory & Live Balance Table -->
+    <section class="card">
+      <h2>Registered Investors & Balances</h2>
+      <p class="desc">Overview of user plans, current balances, and withdrawal unlock schedules.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Investor</th>
+              <th>Country</th>
+              <th>Active Plan</th>
+              <th>Available Balance</th>
+              <th>Accumulated Profit</th>
+              <th>Withdrawal Lock</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="usersDirectoryBody"></tbody>
+        </table>
+      </div>
+      <div id="directoryFeedback" class="feedback" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- Receipt Preview Modal -->
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>Transaction Receipt Proof</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeReceiptModal()">Close</button>
+      </div>
+      <div id="receiptModalBody" class="receipt-mock"></div>
+      <button type="button" class="btn btn-primary" style="width: 100%;" onclick="closeReceiptModal()">Done Reviewing</button>
+    </div>
+  </div>
+
+  <!-- The shared script handles admin mutations plus consistent loading and timed status feedback. -->
+  <script src="/script.js"></script>
+</body>
+</html>

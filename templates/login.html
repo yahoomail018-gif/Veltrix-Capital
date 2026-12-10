@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Veltrix Capital</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-elevated: #1e293b;
+      --border-subtle: #1f2937;
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --gold: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      padding: 1.1rem 5%;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 1.15rem;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--emerald), var(--gold));
+      color: #061018;
+      font-weight: 800;
+    }
+
+    .auth-wrapper {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .auth-card {
+      width: min(430px, 100%);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .auth-card h1 {
+      font-size: 1.65rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .auth-card p.sub {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.15rem;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .label-row label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .label-row a {
+      font-size: 0.83rem;
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    .label-row a:hover {
+      text-decoration: underline;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--emerald);
+    }
+
+    /* Reserve space for the shared Show/Hide control inside each password field. */
+    .password-field {
+      position: relative;
+    }
+
+    .password-field input {
+      padding-right: 4.5rem;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 0.85rem;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .password-toggle:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 0.85rem;
+      border-radius: 8px;
+      border: none;
+      background: var(--emerald);
+      color: #04130d;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 0.35rem;
+      transition: 0.2s ease;
+    }
+
+    .btn-submit:hover {
+      background: var(--emerald-dark);
+      color: #ffffff;
+    }
+
+    /* Show progress without allowing duplicate auth submissions. */
+    .btn-submit:disabled {
+      cursor: wait;
+      opacity: 0.85;
+    }
+
+    .button-spinner {
+      display: inline-block;
+      width: 0.9rem;
+      height: 0.9rem;
+      margin-right: 0.55rem;
+      border: 2px solid rgba(4, 19, 13, 0.35);
+      border-top-color: transparent;
+      border-radius: 50%;
+      vertical-align: -0.12rem;
+      animation: button-spin 0.7s linear infinite;
+    }
+
+    @keyframes button-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .status-msg {
+      margin-top: 1rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status-msg.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .status-msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .auth-footer {
+      margin-top: 1.35rem;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .auth-footer a {
+      color: var(--emerald);
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">V</span>
+      <span>Veltrix <strong>Capital</strong></span>
+    </a>
+    <a href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem;">← Back to Home</a>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <h1>Welcome Back</h1>
+      <p class="sub">Sign in to manage your Standard, Pro, or VIP investments.</p>
+
+      <!-- Keep all auth status messages at the top of the card, above the fields. -->
+      <div id="statusBox" class="status-msg" role="alert" aria-live="polite"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <div class="label-row">
+            <label for="identifier">Email Address or Phone Number</label>
+          </div>
+          <input type="text" id="identifier" placeholder="Enter email address or phone number" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="password">Password</label>
+            <a href="forgot-password.html">Forgot Password?</a>
+          </div>
+          <div class="password-field">
+            <input type="password" id="password" placeholder="Enter your password" required />
+            <button type="button" class="password-toggle" data-password-toggle aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" id="loginSubmitButton" class="btn-submit">Sign In to Dashboard</button>
+      </form>
+
+      <div class="auth-footer">
+        New to Veltrix Capital? <a href="register.html">Create an Account</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Send the email-or-phone identifier to Flask and use shared loading/timed feedback helpers.
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const statusBox = document.getElementById("statusBox");
+      const submitButton = document.getElementById("loginSubmitButton");
+      window.clearStatusMessage(statusBox);
+      window.setButtonLoading(submitButton, true, "Signing in...");
+      let loginSucceeded = false;
+
+      try {
+        const response = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            identifier: document.getElementById("identifier").value.trim(),
+            password: document.getElementById("password").value,
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          window.showStatusMessage(statusBox, response.status === 401
+            ? "Incorrect email or password"
+            : result.error || "Unable to sign in. Please try again.", "error");
+          return;
+        }
+
+        window.showStatusMessage(statusBox, "Login successful. Opening dashboard...", "success");
+        loginSucceeded = true;
+        window.location.href = "dashboard.html";
+      } catch (error) {
+        console.error("Login request failed:", error);
+        window.showStatusMessage(statusBox, "Unable to connect. Please try again.", "error");
+      } finally {
+        if (!loginSucceeded) {
+          window.setButtonLoading(submitButton, false);
+        }
+      }
+    });
+  </script>
+  <!-- Shared script provides password toggles plus reusable loading and status helpers. -->
+  <script src="/script.js"></script>
+</body>
+</html>

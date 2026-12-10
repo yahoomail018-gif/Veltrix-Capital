@@ -1,0 +1,603 @@
+const amountInput = document.getElementById("investmentAmount");
+const tierButtons = document.querySelectorAll(".tier-btn");
+const amountNotice = document.getElementById("amountNotice");
+
+const resPlan = document.getElementById("resPlan");
+const resDaily = document.getElementById("resDaily");
+const resWeekly = document.getElementById("resWeekly");
+const resMonthly = document.getElementById("resMonthly");
+const resLockNote = document.getElementById("resLockNote");
+
+// Keep the calculator limited to pages that have its controls so this file can host shared password toggles.
+if (amountInput && amountNotice && resPlan && resDaily && resWeekly && resMonthly && resLockNote && tierButtons.length) {
+  let currentRate = 0.08;
+  let currentLock = "7 days (1 week)";
+  let currentPlanName = "Pro";
+
+  function formatMoney(value) {
+    return "$" + value.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+
+  function updateCalculator() {
+    let rawAmount = parseFloat(amountInput.value);
+
+    if (isNaN(rawAmount) || rawAmount < 100) {
+      amountNotice.textContent = "Minimum investment is $100. Calculating from $100.";
+      amountNotice.style.color = "#f59e0b";
+      rawAmount = 100;
+    } else {
+      amountNotice.textContent = "Minimum deposit is $100.";
+      amountNotice.style.color = "#94a3b8";
+    }
+
+    const daily = rawAmount * currentRate;
+    const weekly = daily * 7;
+    const monthly = daily * 30;
+
+    resPlan.textContent = `${currentPlanName} (${(currentRate * 100).toFixed(3)}%)`;
+    resDaily.textContent = formatMoney(daily);
+    resWeekly.textContent = formatMoney(weekly);
+    resMonthly.textContent = formatMoney(monthly);
+    resLockNote.textContent = `Profit withdrawal unlocks after ${currentLock} of deposit.`;
+  }
+
+  tierButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tierButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      currentRate = parseFloat(btn.dataset.rate);
+      currentLock = btn.dataset.lock;
+      currentPlanName = btn.dataset.name;
+      updateCalculator();
+    });
+  });
+
+  amountInput.addEventListener("input", updateCalculator);
+
+  updateCalculator();
+}
+
+// Each toggle controls only the password input named by its aria-controls attribute.
+document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById(button.getAttribute("aria-controls"));
+    if (!input) return;
+
+    const showPassword = input.type === "password";
+    input.type = showPassword ? "text" : "password";
+    button.textContent = showPassword ? "Hide" : "Show";
+    button.setAttribute("aria-label", `${showPassword ? "Hide" : "Show"} password`);
+    button.setAttribute("aria-pressed", String(showPassword));
+  });
+});
+
+// Shared action feedback keeps loading states and timed banners consistent on every page.
+const feedbackTimers = new WeakMap();
+
+if (!document.getElementById("sharedActionFeedbackStyles")) {
+  const style = document.createElement("style");
+  style.id = "sharedActionFeedbackStyles";
+  style.textContent = `
+    .button-spinner {
+      display: inline-block;
+      width: 0.9rem;
+      height: 0.9rem;
+      margin-right: 0.55rem;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      vertical-align: -0.12rem;
+      animation: shared-button-spin 0.7s linear infinite;
+    }
+    @keyframes shared-button-spin { to { transform: rotate(360deg); } }
+    button[aria-busy="true"] { cursor: wait; opacity: 0.85; }
+    a[aria-busy="true"] { cursor: wait; pointer-events: none; }
+  `;
+  document.head.appendChild(style);
+}
+
+// Preserve the original button markup and disabled state so any action can be restored safely.
+window.setButtonLoading = (button, isLoading, loadingText) => {
+  if (!button) return;
+
+  if (isLoading) {
+    if (button.dataset.loadingOriginalHtml === undefined) {
+      button.dataset.loadingOriginalHtml = button.innerHTML;
+      button.dataset.loadingOriginalDisabled = String(button.disabled === true);
+    }
+    if (button.tagName === "BUTTON") button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    if (button.tagName === "A") button.setAttribute("aria-disabled", "true");
+
+    const spinner = document.createElement("span");
+    spinner.className = "button-spinner";
+    spinner.setAttribute("aria-hidden", "true");
+    button.replaceChildren(spinner, document.createTextNode(loadingText || "Loading..."));
+    return;
+  }
+
+  if (button.dataset.loadingOriginalHtml !== undefined) {
+    button.innerHTML = button.dataset.loadingOriginalHtml;
+    if (button.tagName === "BUTTON") {
+      button.disabled = button.dataset.loadingOriginalDisabled === "true";
+    }
+    delete button.dataset.loadingOriginalHtml;
+    delete button.dataset.loadingOriginalDisabled;
+  }
+  button.removeAttribute("aria-busy");
+  button.removeAttribute("aria-disabled");
+};
+
+// Display a typed banner and replace its timer whenever a newer message is shown.
+window.showStatusMessage = (element, message, type, autoHideMs = 4500) => {
+  if (!element) return;
+  const previousTimer = feedbackTimers.get(element);
+  if (previousTimer) window.clearTimeout(previousTimer);
+
+  const isStatusMessage = element.classList.contains("status-msg");
+  const baseClass = isStatusMessage ? "status-msg" : "feedback";
+  const visibleType = isStatusMessage
+    ? (type === "ok" ? "success" : type === "err" ? "error" : type)
+    : (type === "success" ? "ok" : type === "error" ? "err" : type);
+  element.className = `${baseClass} ${visibleType}`;
+  element.textContent = message;
+
+  if (autoHideMs > 0) {
+    const timer = window.setTimeout(() => {
+      element.className = baseClass;
+      element.textContent = "";
+      feedbackTimers.delete(element);
+    }, autoHideMs);
+    feedbackTimers.set(element, timer);
+  }
+};
+
+// Clearing a banner also cancels its pending hide callback before its element is reused.
+window.clearStatusMessage = (element) => {
+  if (!element) return;
+  const timer = feedbackTimers.get(element);
+  if (timer) window.clearTimeout(timer);
+  feedbackTimers.delete(element);
+  element.className = element.classList.contains("status-msg") ? "status-msg" : "feedback";
+  element.textContent = "";
+};
+
+// Retain the auth helper names as backwards-compatible aliases to the shared implementation.
+window.setAuthButtonLoading = (button, message) => window.setButtonLoading(button, true, message);
+window.restoreAuthButton = (button) => window.setButtonLoading(button, false);
+
+// Show immediate feedback on in-app CTA links while the browser starts their navigation.
+document.querySelectorAll("a.btn[href]").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey
+      || event.shiftKey || event.altKey || link.target || link.hasAttribute("download")) return;
+    const destination = new URL(link.href, window.location.href);
+    if (destination.origin !== window.location.origin || destination.hash) return;
+    window.setButtonLoading(link, true, "Opening...");
+  });
+});
+
+// Admin panel state and all displayed records come from the protected database overview API.
+const adminGate = document.getElementById("adminGate");
+if (adminGate) {
+  const adminStorageKey = "veltrix_admin_passcode";
+  const gateFeedback = document.getElementById("gateFeedback");
+  const lockAdminButton = document.getElementById("lockAdminButton");
+  const currencyFormatter = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  });
+
+  // Route every admin banner through the shared auto-dismiss status helper.
+  function showAdminFeedback(element, message, isError) {
+    window.showStatusMessage(element, message, isError ? "error" : "success");
+  }
+
+  function formatAdminMoney(value) {
+    const amount = Number(value);
+    return currencyFormatter.format(Number.isFinite(amount) ? amount : 0);
+  }
+
+  // Format stored numeric strings without converting them through floating-point arithmetic.
+  function formatAdminCryptoAmount(value, symbol) {
+    const precision = { USDT: 2, BTC: 8, ETH: 6 }[symbol];
+    if (value == null || !precision) return "";
+    const rawAmount = String(value);
+    if (!/^\d+(?:\.\d+)?$/.test(rawAmount)) return "";
+    const [whole, fraction = ""] = rawAmount.split(".");
+    return `${whole}.${fraction.padEnd(precision, "0").slice(0, precision)} ${symbol}`;
+  }
+
+  async function adminRequest(url, options) {
+    const passcode = sessionStorage.getItem(adminStorageKey);
+    if (!passcode) {
+      throw new Error("Admin panel is locked. Enter the passcode to continue.");
+    }
+
+    const requestOptions = options || {};
+    const headers = new Headers(requestOptions.headers || {});
+    headers.set("X-Admin-Passcode", passcode);
+    if (requestOptions.body && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+
+    const response = await fetch(url, {
+      ...requestOptions,
+      headers,
+      credentials: "same-origin",
+    });
+    let result;
+    try {
+      result = await response.json();
+    } catch (error) {
+      throw new Error("The server returned an invalid response.");
+    }
+    if (!response.ok) {
+      if (response.status === 401) {
+        sessionStorage.removeItem(adminStorageKey);
+        adminGate.style.display = "grid";
+        lockAdminButton.hidden = true;
+      }
+      throw new Error(result.error || "Admin request failed.");
+    }
+    return result;
+  }
+
+  function appendTextCell(row, value, className) {
+    const cell = document.createElement("td");
+    if (className) cell.className = className;
+    cell.textContent = value == null ? "" : String(value);
+    row.appendChild(cell);
+    return cell;
+  }
+
+  function renderAdminUsers(users) {
+    const directory = document.getElementById("usersDirectoryBody");
+    const userSelect = document.getElementById("targetUser");
+    directory.replaceChildren();
+    userSelect.replaceChildren();
+
+    if (users.length === 0) {
+      const emptyRow = document.createElement("tr");
+      const emptyCell = appendTextCell(emptyRow, "No registered investors yet");
+      emptyCell.colSpan = 7;
+      directory.appendChild(emptyRow);
+      const emptyOption = document.createElement("option");
+      emptyOption.value = "";
+      emptyOption.textContent = "No registered investors yet";
+      userSelect.appendChild(emptyOption);
+      userSelect.disabled = true;
+      return;
+    }
+
+    userSelect.disabled = false;
+    users.forEach((user) => {
+      const option = document.createElement("option");
+      option.value = String(user.id);
+      option.textContent = `${user.full_name} (${user.active_tier || "None"} — ${formatAdminMoney(user.available_balance)})`;
+      userSelect.appendChild(option);
+
+      const row = document.createElement("tr");
+      const investorCell = document.createElement("td");
+      const name = document.createElement("strong");
+      name.textContent = user.full_name || "";
+      const email = document.createElement("span");
+      email.style.cssText = "color:#94a3b8;font-size:0.8rem;";
+      email.textContent = user.email || "";
+      investorCell.append(name, document.createElement("br"), email);
+      row.appendChild(investorCell);
+
+      appendTextCell(row, user.country || "");
+      const planCell = document.createElement("td");
+      const plan = document.createElement("span");
+      plan.className = user.active_tier === "VIP"
+        ? "text-gold"
+        : user.active_tier === "Standard"
+          ? "text-cyan"
+          : "text-emerald";
+      const activeTier = user.active_tier || "None";
+      const dailyRate = Number(user.daily_rate || 0) * 100;
+      plan.textContent = activeTier === "None" ? "None" : `${activeTier} (${dailyRate.toFixed(3)}%)`;
+      planCell.appendChild(plan);
+      row.appendChild(planCell);
+
+      appendTextCell(row, formatAdminMoney(user.available_balance));
+      appendTextCell(row, formatAdminMoney(user.accumulated_profit));
+      const lockDays = Number(user.lock_days || 0);
+      appendTextCell(row, lockDays > 0 ? `${lockDays} day${lockDays === 1 ? "" : "s"}` : "No active lock");
+
+      const actionCell = document.createElement("td");
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "btn btn-danger btn-sm";
+      deleteButton.textContent = "Delete";
+      deleteButton.addEventListener("click", async () => {
+        if (!window.confirm("Permanently delete this investor and all their records?")) return;
+        window.setButtonLoading(deleteButton, true, "Deleting...");
+        try {
+          await adminRequest(`/api/admin/users/${encodeURIComponent(user.id)}`, { method: "DELETE" });
+          showAdminFeedback(
+            document.getElementById("directoryFeedback"),
+            "Investor and related records permanently deleted.",
+            false,
+          );
+          await loadAdminOverview();
+        } catch (error) {
+          showAdminFeedback(document.getElementById("directoryFeedback"), error.message, true);
+        } finally {
+          window.setButtonLoading(deleteButton, false);
+        }
+      });
+      actionCell.appendChild(deleteButton);
+      row.appendChild(actionCell);
+      directory.appendChild(row);
+    });
+  }
+
+  function openReceiptModal(deposit) {
+    const body = document.getElementById("receiptModalBody");
+    body.replaceChildren();
+    [
+      ["Investor", deposit.full_name],
+      ["Email", deposit.email],
+      ["Amount Sent", formatAdminMoney(deposit.amount)],
+      ["Exact Crypto Amount", formatAdminCryptoAmount(deposit.crypto_amount, deposit.crypto_symbol) || "Not recorded"],
+      ["Matched Plan", `${deposit.tier_name} (${(Number(deposit.daily_rate || 0) * 100).toFixed(3)}%)`],
+      ["Network", deposit.crypto_network],
+      ["Transaction Reference", deposit.tx_reference],
+      ["Receipt File", deposit.receipt_filename],
+    ].forEach(([label, value]) => {
+      const paragraph = document.createElement("p");
+      paragraph.style.marginBottom = "0.4rem";
+      const heading = document.createElement("strong");
+      heading.textContent = `${label}: `;
+      paragraph.append(heading, document.createTextNode(value == null ? "" : String(value)));
+      body.appendChild(paragraph);
+    });
+
+    // Display only common raster image DataURLs; all record text is inserted as text, not HTML.
+    if (typeof deposit.receipt_data === "string"
+      && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(deposit.receipt_data)) {
+      const image = document.createElement("img");
+      image.src = deposit.receipt_data;
+      image.alt = "Submitted deposit receipt";
+      image.style.cssText = "display:block;max-width:100%;max-height:360px;margin-top:1rem;";
+      body.appendChild(image);
+    }
+    document.getElementById("receiptModal").classList.add("open");
+  }
+
+  function renderAdminDeposits(deposits) {
+    const tableBody = document.getElementById("depositsTableBody");
+    tableBody.replaceChildren();
+    if (deposits.length === 0) {
+      const emptyRow = document.createElement("tr");
+      const emptyCell = appendTextCell(emptyRow, "No pending deposit receipts");
+      emptyCell.colSpan = 7;
+      tableBody.appendChild(emptyRow);
+      return;
+    }
+
+    deposits.forEach((deposit) => {
+      const row = document.createElement("tr");
+      const investorCell = document.createElement("td");
+      const investorName = document.createElement("strong");
+      investorName.textContent = deposit.full_name || "";
+      const investorEmail = document.createElement("span");
+      investorEmail.style.cssText = "color:#94a3b8;font-size:0.8rem;";
+      investorEmail.textContent = deposit.email || "";
+      investorCell.append(investorName, document.createElement("br"), investorEmail);
+      row.appendChild(investorCell);
+      const amountCell = appendTextCell(row, formatAdminMoney(deposit.amount));
+      const cryptoAmount = formatAdminCryptoAmount(deposit.crypto_amount, deposit.crypto_symbol);
+      if (cryptoAmount) {
+        const cryptoLine = document.createElement("span");
+        cryptoLine.style.cssText = "display:block;color:#94a3b8;font-size:0.78rem;";
+        cryptoLine.textContent = cryptoAmount;
+        amountCell.appendChild(cryptoLine);
+      }
+      appendTextCell(
+        row,
+        `${deposit.tier_name} (${(Number(deposit.daily_rate || 0) * 100).toFixed(3)}% • ${Number(deposit.lock_days || 0)}d lock)`,
+      );
+      const networkCell = document.createElement("td");
+      const networkName = document.createElement("span");
+      networkName.textContent = deposit.crypto_network || "";
+      const transactionRef = document.createElement("code");
+      transactionRef.style.cssText = "display:block;font-size:0.78rem;color:#94a3b8;word-break:break-all;";
+      transactionRef.textContent = deposit.tx_reference || "";
+      networkCell.append(networkName, transactionRef);
+      row.appendChild(networkCell);
+
+      const receiptCell = document.createElement("td");
+      const receiptButton = document.createElement("button");
+      receiptButton.type = "button";
+      receiptButton.className = "btn btn-outline btn-sm";
+      receiptButton.textContent = deposit.receipt_filename ? "View Receipt" : "Receipt Details";
+      receiptButton.addEventListener("click", () => openReceiptModal(deposit));
+      receiptCell.appendChild(receiptButton);
+      row.appendChild(receiptCell);
+
+      const statusCell = document.createElement("td");
+      const status = document.createElement("span");
+      status.className = "status-badge status-pending";
+      status.textContent = deposit.status || "Pending";
+      statusCell.appendChild(status);
+      row.appendChild(statusCell);
+
+      const actionsCell = document.createElement("td");
+      const actionGroup = document.createElement("div");
+      actionGroup.className = "action-group";
+      ["Approved", "Rejected"].forEach((decision) => {
+        const actionButton = document.createElement("button");
+        actionButton.type = "button";
+        actionButton.className = `btn ${decision === "Approved" ? "btn-primary" : "btn-danger"} btn-sm`;
+        actionButton.textContent = decision === "Approved" ? "Approve" : "Reject";
+        actionButton.addEventListener("click", async () => {
+          window.setButtonLoading(actionButton, true, decision === "Approved" ? "Approving..." : "Rejecting...");
+          try {
+            await adminRequest(`/api/admin/deposits/${encodeURIComponent(deposit.id)}/review`, {
+              method: "POST",
+              body: JSON.stringify({ decision }),
+            });
+            showAdminFeedback(
+              document.getElementById("depositFeedback"),
+              `Deposit ${decision.toLowerCase()} successfully.`,
+              false,
+            );
+            await loadAdminOverview();
+          } catch (error) {
+            showAdminFeedback(document.getElementById("depositFeedback"), error.message, true);
+          } finally {
+            window.setButtonLoading(actionButton, false);
+          }
+        });
+        actionGroup.appendChild(actionButton);
+      });
+      actionsCell.appendChild(actionGroup);
+      row.appendChild(actionsCell);
+      tableBody.appendChild(row);
+    });
+  }
+
+  function renderAdminOverview(data) {
+    if (!Array.isArray(data.users) || !Array.isArray(data.deposits) || !data.wallets || !data.stats) {
+      throw new Error("The admin overview response is incomplete.");
+    }
+
+    document.getElementById("statUsers").textContent = String(data.stats.total_investors || 0);
+    document.getElementById("statPendingDeposits").textContent = String(data.stats.pending_deposits || 0);
+    document.getElementById("statTotalCapital").textContent = formatAdminMoney(data.stats.total_active_capital);
+    document.getElementById("statAlertsSent").textContent = String(data.stats.alerts_sent_today || 0);
+
+    renderAdminDeposits(data.deposits);
+    renderAdminUsers(data.users);
+    document.getElementById("cfgUsdt").value = data.wallets["USDT (TRC20)"] || "";
+    document.getElementById("cfgBtc").value = data.wallets["Bitcoin (BTC)"] || "";
+    document.getElementById("cfgEth").value = data.wallets["Ethereum (ERC20)"] || "";
+  }
+
+  async function loadAdminOverview() {
+    const overview = await adminRequest("/api/admin/overview", { method: "GET" });
+    renderAdminOverview(overview);
+    adminGate.style.display = "none";
+    lockAdminButton.hidden = false;
+  }
+
+  document.getElementById("gateForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const passcode = document.getElementById("adminPassInput").value.trim();
+    const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+    window.setButtonLoading(submitButton, true, "Verifying...");
+    window.clearStatusMessage(gateFeedback);
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ passcode }),
+      });
+      let result;
+      try {
+        result = await response.json();
+      } catch (error) {
+        throw new Error("The server returned an invalid response.");
+      }
+      if (!response.ok) throw new Error(result.error || "Invalid admin passcode.");
+
+      // Only a passcode accepted by the backend is persisted for this browser tab.
+      sessionStorage.setItem(adminStorageKey, passcode);
+      await loadAdminOverview();
+    } catch (error) {
+      showAdminFeedback(gateFeedback, error.message, true);
+    } finally {
+      window.setButtonLoading(submitButton, false);
+    }
+  });
+
+  lockAdminButton.addEventListener("click", () => {
+    sessionStorage.removeItem(adminStorageKey);
+    document.getElementById("adminPassInput").value = "";
+    window.clearStatusMessage(gateFeedback);
+    lockAdminButton.hidden = true;
+    adminGate.style.display = "grid";
+  });
+
+  document.getElementById("balanceEditForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const feedback = document.getElementById("balanceFeedback");
+    const userId = document.getElementById("targetUser").value;
+    const amount = Number(document.getElementById("editAmount").value);
+    if (!userId) {
+      showAdminFeedback(feedback, "Select a registered investor first.", true);
+      return;
+    }
+    if (!Number.isFinite(amount) || amount < 0) {
+      showAdminFeedback(feedback, "Please enter a valid dollar amount.", true);
+      return;
+    }
+
+    const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+    window.setButtonLoading(submitButton, true, "Updating Balance...");
+    try {
+      const result = await adminRequest(`/api/admin/users/${encodeURIComponent(userId)}/balance`, {
+        method: "POST",
+        body: JSON.stringify({
+          field: document.getElementById("balanceField").value,
+          action: document.getElementById("editAction").value,
+          amount,
+          alert_message: document.getElementById("alertMessage").value.trim(),
+        }),
+      });
+      showAdminFeedback(feedback, result.message || "Investor balance updated.", false);
+      await loadAdminOverview();
+      document.getElementById("editAmount").value = "";
+      document.getElementById("alertMessage").value = "";
+    } catch (error) {
+      showAdminFeedback(feedback, error.message, true);
+    } finally {
+      window.setButtonLoading(submitButton, false);
+    }
+  });
+
+  document.getElementById("walletSettingsForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const feedback = document.getElementById("walletFeedback");
+    const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+    window.setButtonLoading(submitButton, true, "Saving Wallets...");
+    try {
+      const result = await adminRequest("/api/admin/wallets", {
+        method: "POST",
+        body: JSON.stringify({
+          "USDT (TRC20)": document.getElementById("cfgUsdt").value.trim(),
+          "Bitcoin (BTC)": document.getElementById("cfgBtc").value.trim(),
+          "Ethereum (ERC20)": document.getElementById("cfgEth").value.trim(),
+        }),
+      });
+      showAdminFeedback(feedback, result.message || "Platform wallet addresses saved.", false);
+      await loadAdminOverview();
+    } catch (error) {
+      showAdminFeedback(feedback, error.message, true);
+    } finally {
+      window.setButtonLoading(submitButton, false);
+    }
+  });
+
+  document.getElementById("receiptModal").addEventListener("click", (event) => {
+    if (event.target.id === "receiptModal") {
+      event.currentTarget.classList.remove("open");
+    }
+  });
+  window.closeReceiptModal = () => document.getElementById("receiptModal").classList.remove("open");
+
+  // A saved passcode is revalidated by fetching protected overview data on every page load.
+  if (sessionStorage.getItem(adminStorageKey)) {
+    loadAdminOverview().catch((error) => {
+      showAdminFeedback(gateFeedback, error.message, true);
+    });
+  }
+}

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — Veltrix Capital</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-elevated: #1e293b;
+      --border-subtle: #1f2937;
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --gold: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      padding: 1.1rem 5%;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 1.15rem;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--emerald), var(--gold));
+      color: #061018;
+      font-weight: 800;
+    }
+
+    .auth-wrapper {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .auth-card {
+      width: min(460px, 100%);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .auth-card h1 {
+      font-size: 1.65rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .auth-card p.sub {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--emerald);
+    }
+
+    /* Keep the Show/Hide button positioned within each password field. */
+    .password-field {
+      position: relative;
+    }
+
+    .password-field input {
+      padding-right: 4.5rem;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 0.85rem;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .password-toggle:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 0.85rem;
+      border-radius: 8px;
+      border: none;
+      background: var(--emerald);
+      color: #04130d;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 0.4rem;
+      transition: 0.2s ease;
+    }
+
+    .btn-submit:hover {
+      background: var(--emerald-dark);
+      color: #ffffff;
+    }
+
+    /* Show progress without allowing duplicate auth submissions. */
+    .btn-submit:disabled {
+      cursor: wait;
+      opacity: 0.85;
+    }
+
+    .button-spinner {
+      display: inline-block;
+      width: 0.9rem;
+      height: 0.9rem;
+      margin-right: 0.55rem;
+      border: 2px solid rgba(4, 19, 13, 0.35);
+      border-top-color: transparent;
+      border-radius: 50%;
+      vertical-align: -0.12rem;
+      animation: button-spin 0.7s linear infinite;
+    }
+
+    @keyframes button-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .status-msg {
+      margin-top: 1rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status-msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .status-msg.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .auth-footer {
+      margin-top: 1.35rem;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .auth-footer a {
+      color: var(--emerald);
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">V</span>
+      <span>Veltrix <strong>Capital</strong></span>
+    </a>
+    <a href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem;">← Back to Home</a>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <h1>Create Investor Account</h1>
+      <p class="sub">Start investing globally from $100 across Standard, Pro, or VIP plans.</p>
+
+      <!-- Keep all auth status messages at the top of the card, above the fields. -->
+      <div id="statusBox" class="status-msg" role="alert" aria-live="polite"></div>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" placeholder="e.g. Daniel Carter" required />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" placeholder="+1 555 234 5678" autocomplete="tel" required />
+        </div>
+
+        <div class="form-group">
+          <label for="country">Country</label>
+          <select id="country" required>
+            <option value="United States">United States</option>
+            <option value="United Kingdom">United Kingdom</option>
+            <option value="Canada">Canada</option>
+            <option value="Germany">Germany</option>
+            <option value="Poland">Poland</option>
+            <option value="United Arab Emirates">United Arab Emirates</option>
+            <option value="Nigeria">Nigeria</option>
+            <option value="South Africa">South Africa</option>
+            <option value="India">India</option>
+            <option value="Philippines">Philippines</option>
+            <option value="Other">Other Global Region</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="preferredPlan">Preferred Tier</label>
+          <select id="preferredPlan">
+            <option value="Standard">Standard — $100–$499 (6.250% / day • 2 wks lock)</option>
+            <option value="Pro">Pro — $500–$1,999 (8.000% / day • 1 wk lock)</option>
+            <option value="VIP">VIP — $2,000+ (10.000% / day • 2 days lock)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-field">
+            <input type="password" id="password" minlength="6" placeholder="Minimum 6 characters" required />
+            <button type="button" class="password-toggle" data-password-toggle aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <div class="password-field">
+            <input type="password" id="confirmPassword" minlength="6" placeholder="Re-enter password" required />
+            <button type="button" class="password-toggle" data-password-toggle aria-controls="confirmPassword" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" id="registerSubmitButton" class="btn-submit">Create Account</button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="login.html">Sign In</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Pre-select plan if user clicked a plan button on index.html
+    const params = new URLSearchParams(window.location.search);
+    const chosenPlan = params.get("plan");
+    if (chosenPlan) {
+      const select = document.getElementById("preferredPlan");
+      const formatted = chosenPlan.toLowerCase() === "vip"
+        ? "VIP"
+        : chosenPlan.charAt(0).toUpperCase() + chosenPlan.slice(1).toLowerCase();
+      select.value = formatted;
+    }
+
+    // Submit the required phone number and use shared loading/timed feedback for each outcome.
+    document.getElementById("registerForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const statusBox = document.getElementById("statusBox");
+      const submitButton = document.getElementById("registerSubmitButton");
+      window.clearStatusMessage(statusBox);
+      const pass = document.getElementById("password").value;
+      const confirmPass = document.getElementById("confirmPassword").value;
+
+      if (pass !== confirmPass) {
+        window.showStatusMessage(statusBox, "Passwords do not match. Please check and try again.", "error");
+        return;
+      }
+
+      window.setButtonLoading(submitButton, true, "Creating account...");
+      let registrationSucceeded = false;
+      const userData = {
+        fullName: document.getElementById("fullName").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        country: document.getElementById("country").value,
+        preferredPlan: document.getElementById("preferredPlan").value,
+      };
+
+      try {
+        const response = await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            full_name: userData.fullName,
+            email: userData.email,
+            phone: userData.phone,
+            password: pass,
+            country: userData.country,
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          window.showStatusMessage(
+            statusBox,
+            result.error || "Unable to create account. Please try again.",
+            "error",
+          );
+          return;
+        }
+
+        localStorage.setItem("veltrix_preview_user", JSON.stringify(userData));
+        window.showStatusMessage(statusBox, "Account created! Redirecting to your dashboard...", "success");
+        registrationSucceeded = true;
+        window.location.href = "dashboard.html";
+      } catch (error) {
+        console.error("Registration request failed:", error);
+        window.showStatusMessage(statusBox, "Unable to connect. Please try again.", "error");
+      } finally {
+        if (!registrationSucceeded) {
+          window.setButtonLoading(submitButton, false);
+        }
+      }
+    });
+  </script>
+  <!-- Shared script provides password toggles plus reusable loading and status helpers. -->
+  <script src="/script.js"></script>
+</body>
+</html>

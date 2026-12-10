@@ -1,0 +1,878 @@
+import json
+import math
+import os
+import random
+import threading
+import time
+import urllib.request
+from datetime import datetime, timedelta
+from decimal import Decimal, ROUND_HALF_UP
+from flask import Flask, jsonify, render_template, request, session
+from werkzeug.security import check_password_hash, generate_password_hash
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from dotenv import load_dotenv
+
+# Load secret keys, database URL, admin passcode, and wallet defaults from .env
+load_dotenv(override=True)
+
+# Initialize Flask app and session secret key
+app = Flask(__name__)
+app.secret_key = os.getenv("SECRET_KEY", "veltrix-secret-key-change-me")
+
+# Centralize network names, symbols, display precision, and offline prices for all rate calculations.
+CRYPTO_NETWORKS = {
+    "USDT (TRC20)": {"symbol": "USDT", "coingecko_id": "tether", "decimals": 2, "fallback_price": 1.00},
+    "Bitcoin (BTC)": {"symbol": "BTC", "coingecko_id": "bitcoin", "decimals": 8, "fallback_price": 95000.00},
+    "Ethereum (ERC20)": {"symbol": "ETH", "coingecko_id": "ethereum", "decimals": 6, "fallback_price": 3200.00},
+}
+CRYPTO_RATE_CACHE_SECONDS = 60
+crypto_rate_cache = {"expires_at": 0.0, "rates": None}
+crypto_rate_cache_lock = threading.Lock()
+
+
+def get_crypto_rates():
+    """Return cached USD crypto rates, falling back safely if the public API is unavailable."""
+    now = time.monotonic()
+    with crypto_rate_cache_lock:
+        if crypto_rate_cache["rates"] is not None and now < crypto_rate_cache["expires_at"]:
+            return dict(crypto_rate_cache["rates"])
+
+        fallback_rates = {
+            network: details["fallback_price"]
+            for network, details in CRYPTO_NETWORKS.items()
+        }
+        url = (
+            "https://api.coingecko.com/api/v3/simple/price"
+            "?ids=tether,bitcoin,ethereum&vs_currencies=usd"
+        )
+        try:
+            api_request = urllib.request.Request(
+                url,
+                headers={"User-Agent": "VeltrixCapital/1.0"},
+            )
+            with urllib.request.urlopen(api_request, timeout=3) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+
+            rates = {}
+            for network, details in CRYPTO_NETWORKS.items():
+                price = float(payload[details["coingecko_id"]]["usd"])
+                if not math.isfinite(price) or price <= 0:
+                    raise ValueError(f"Invalid USD price returned for {details['symbol']}.")
+                rates[network] = price
+        except Exception as error:
+            # Log API failures while serving stable fallback rates to keep deposit entry usable offline.
+            app.logger.warning("Unable to fetch live crypto rates; using fallback rates: %s", error)
+            rates = fallback_rates
+
+        crypto_rate_cache["rates"] = rates
+        crypto_rate_cache["expires_at"] = time.monotonic() + CRYPTO_RATE_CACHE_SECONDS
+        return dict(rates)
+
+
+# Connect to PostgreSQL database using DATABASE_URL
+def get_db():
+    db_url = os.getenv("DATABASE_URL")
+    if not db_url:
+        raise RuntimeError("DATABASE_URL is not set in .env")
+    return psycopg2.connect(db_url, cursor_factory=RealDictCursor)
+
+
+# Create all required database tables and seed default platform deposit wallets
+def init_db():
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            # Stores investor accounts, balances, plan tier, and password reset info
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    id SERIAL PRIMARY KEY,
+                    full_name VARCHAR(120) NOT NULL,
+                    email VARCHAR(160) UNIQUE NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    country VARCHAR(80) DEFAULT 'Global',
+                    phone VARCHAR(40) DEFAULT '',
+                    default_wallet VARCHAR(200) DEFAULT '',
+                    available_balance NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+                    total_invested NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+                    accumulated_profit NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+                    active_tier VARCHAR(20) NOT NULL DEFAULT 'None',
+                    daily_rate NUMERIC(6, 4) NOT NULL DEFAULT 0.0000,
+                    lock_days INTEGER NOT NULL DEFAULT 0,
+                    reset_code VARCHAR(10),
+                    reset_expiry TIMESTAMP,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+            """)
+
+            # Stores user deposits, uploaded receipts, approval status, and withdrawal unlock date
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS deposits (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    amount NUMERIC(12, 2) NOT NULL,
+                    tier_name VARCHAR(20) NOT NULL,
+                    daily_rate NUMERIC(6, 4) NOT NULL,
+                    lock_days INTEGER NOT NULL,
+                    crypto_network VARCHAR(40) NOT NULL,
+                    crypto_amount NUMERIC(30, 12),
+                    crypto_symbol VARCHAR(12),
+                    tx_reference VARCHAR(180) NOT NULL,
+                    receipt_filename VARCHAR(180) NOT NULL,
+                    receipt_data TEXT NOT NULL,
+                    status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+                    approved_at TIMESTAMP,
+                    unlock_at TIMESTAMP,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+            """)
+
+            # Migrate existing deposit tables without disturbing previously stored receipt records.
+            cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS crypto_amount NUMERIC(30, 12);")
+            cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS crypto_symbol VARCHAR(12);")
+
+            # Stores investor profit withdrawal requests
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS withdrawals (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    amount NUMERIC(12, 2) NOT NULL,
+                    wallet_address VARCHAR(200) NOT NULL,
+                    status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+            """)
+
+            # Stores persistent alerts/notifications shown on the investor dashboard
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS notifications (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    title VARCHAR(140) NOT NULL,
+                    message TEXT NOT NULL,
+                    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+            """)
+
+            # Stores receiving crypto wallet addresses shown to investors when depositing
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS platform_wallets (
+                    network_key VARCHAR(40) PRIMARY KEY,
+                    wallet_address TEXT NOT NULL
+                );
+            """)
+
+            # Seed default wallet addresses if they do not exist yet
+            default_wallets = {
+                "USDT (TRC20)": os.getenv("USDT_TRC20_ADDRESS", "TYourUSDTTRC20DepositAddressHere"),
+                "Bitcoin (BTC)": os.getenv("BTC_ADDRESS", "bc1qYourBitcoinDepositAddressHere"),
+                "Ethereum (ERC20)": os.getenv("ETH_ADDRESS", "0xYourEthereumDepositAddressHere"),
+            }
+            for net, addr in default_wallets.items():
+                cur.execute("""
+                    INSERT INTO platform_wallets (network_key, wallet_address)
+                    VALUES (%s, %s)
+                    ON CONFLICT (network_key) DO NOTHING;
+                """, (net, addr))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+# Helper function to insert an alert notification for a specific user
+def create_alert(cur, user_id, title, message):
+    cur.execute("""
+        INSERT INTO notifications (user_id, title, message)
+        VALUES (%s, %s, %s);
+    """, (user_id, title, message))
+
+
+# Determine plan tier, daily ROI rate, and profit lock days from deposit amount
+def classify_tier(amount: Decimal):
+    # VIP: $2,000+ -> 10.000% daily, 2 days withdrawal lock
+    if amount >= Decimal("2000.00"):
+        return ("VIP", Decimal("0.1000"), 2)
+    # Pro: $500 - $1,999 -> 8.000% daily, 7 days (1 week) withdrawal lock
+    if amount >= Decimal("500.00"):
+        return ("Pro", Decimal("0.0800"), 7)
+    # Standard: $100 - $499 -> 6.250% daily, 14 days (2 weeks) withdrawal lock
+    return ("Standard", Decimal("0.0625"), 14)
+
+
+# Helper to fetch the currently logged-in user (or fallback to first user during early testing)
+def get_current_user(cur):
+    user_id = session.get("user_id")
+    if user_id:
+        cur.execute("SELECT * FROM users WHERE id = %s;", (user_id,))
+    else:
+        cur.execute("SELECT * FROM users ORDER BY id ASC LIMIT 1;")
+    return cur.fetchone()
+
+
+# Helper to verify admin passcode from request header or JSON body
+def verify_admin(req):
+    expected = os.getenv("ADMIN_PASSCODE", "055012").strip()
+    provided = req.headers.get("X-Admin-Passcode") or (req.get_json(silent=True) or {}).get("passcode")
+    # Trim both values so whitespace in an environment setting or submitted passcode does not lock out the admin.
+    return isinstance(provided, str) and provided.strip() == expected
+
+
+# ==========================================
+# HTML PAGE & STATIC ASSET ROUTES
+# ==========================================
+# Serve the homepage at both the site root and /index.html, as linked by the templates.
+@app.route("/index.html")
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/register.html")
+def register():
+    return render_template("register.html")
+
+
+@app.route("/login.html")
+def login():
+    return render_template("login.html")
+
+
+@app.route("/forgot-password.html")
+def forgot_password():
+    return render_template("forgot-password.html")
+
+
+@app.route("/dashboard.html")
+def dashboard():
+    return render_template("dashboard.html")
+
+
+@app.route("/admin.html")
+def admin():
+    return render_template("admin.html")
+
+
+# Serve style.css and script.js from the static folder so HTML links work
+@app.route("/style.css")
+def serve_css():
+    return app.send_static_file("style.css")
+
+
+@app.route("/script.js")
+def serve_js():
+    return app.send_static_file("script.js")
+
+
+# ==========================================
+# AUTHENTICATION & PASSWORD RESET API ROUTES
+# ==========================================
+
+# Register a new investor account
+@app.route("/api/register", methods=["POST"])
+def api_register():
+    data = request.get_json(force=True)
+    full_name = (data.get("full_name") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    phone = (data.get("phone") or "").strip()
+    password = data.get("password") or ""
+    country = (data.get("country") or "Global").strip()
+
+    if not full_name or not email or not phone or len(password) < 6:
+        return jsonify({"error": "Name, email, phone number, and at least 6-character password are required."}), 400
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            # Prevent duplicate email and phone registrations before inserting the account.
+            cur.execute("SELECT id FROM users WHERE email = %s;", (email,))
+            if cur.fetchone():
+                return jsonify({"error": "Email is already registered."}), 409
+
+            cur.execute("SELECT id FROM users WHERE phone = %s;", (phone,))
+            if cur.fetchone():
+                return jsonify({"error": "Phone number is already registered."}), 409
+
+            # Hash password before saving to database
+            pw_hash = generate_password_hash(password)
+            cur.execute("""
+                INSERT INTO users (full_name, email, phone, password_hash, country)
+                VALUES (%s, %s, %s, %s, %s)
+                RETURNING id, full_name, email, phone, country;
+            """, (full_name, email, phone, pw_hash, country))
+            user = cur.fetchone()
+            create_alert(cur, user["id"], "Welcome to Veltrix Capital", "Account created. Minimum deposit is $100.")
+        conn.commit()
+        session["user_id"] = user["id"]
+        return jsonify({"message": "Account created.", "user": user}), 201
+    finally:
+        conn.close()
+
+
+# Sign in an existing investor
+@app.route("/api/login", methods=["POST"])
+def api_login():
+    data = request.get_json(force=True)
+    identifier = (data.get("identifier") or data.get("email") or "").strip()
+    password = data.get("password") or ""
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            # The same sign-in field accepts either an email address or the registered phone.
+            cur.execute("""
+                SELECT * FROM users
+                WHERE LOWER(email) = LOWER(%s) OR phone = %s
+                LIMIT 1;
+            """, (identifier, identifier))
+            user = cur.fetchone()
+            if not user or not check_password_hash(user["password_hash"], password):
+                return jsonify({"error": "Invalid email or password."}), 401
+        session["user_id"] = user["id"]
+        return jsonify({"message": "Logged in.", "user_id": user["id"]})
+    finally:
+        conn.close()
+
+
+# Generate a temporary 6-digit password reset code
+@app.route("/api/forgot-password/request", methods=["POST"])
+def api_forgot_request():
+    data = request.get_json(force=True)
+    email = (data.get("email") or "").strip().lower()
+    code = f"{random.randint(100000, 999999)}"
+    expiry = datetime.utcnow() + timedelta(minutes=20)
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM users WHERE email = %s;", (email,))
+            user = cur.fetchone()
+            if not user:
+                return jsonify({"error": "No account found with that email."}), 404
+
+            cur.execute("""
+                UPDATE users
+                SET reset_code = %s, reset_expiry = %s
+                WHERE id = %s;
+            """, (code, expiry, user["id"]))
+        conn.commit()
+        return jsonify({"message": "Reset code generated.", "preview_code": code})
+    finally:
+        conn.close()
+
+
+# Verify reset code and save the new password
+@app.route("/api/forgot-password/reset", methods=["POST"])
+def api_forgot_reset():
+    data = request.get_json(force=True)
+    email = (data.get("email") or "").strip().lower()
+    code = (data.get("code") or "").strip()
+    new_password = data.get("new_password") or ""
+
+    if len(new_password) < 6:
+        return jsonify({"error": "New password must be at least 6 characters."}), 400
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id, reset_code, reset_expiry FROM users WHERE email = %s;", (email,))
+            user = cur.fetchone()
+            if not user or user["reset_code"] != code:
+                return jsonify({"error": "Invalid reset code."}), 400
+            if user["reset_expiry"] and datetime.utcnow() > user["reset_expiry"]:
+                return jsonify({"error": "Reset code has expired."}), 400
+
+            cur.execute("""
+                UPDATE users
+                SET password_hash = %s, reset_code = NULL, reset_expiry = NULL
+                WHERE id = %s;
+            """, (generate_password_hash(new_password), user["id"]))
+            create_alert(cur, user["id"], "Password Changed", "Your account password was updated.")
+        conn.commit()
+        return jsonify({"message": "Password updated successfully."})
+    finally:
+        conn.close()
+
+
+# ==========================================
+# INVESTOR DASHBOARD, DEPOSITS & WITHDRAWALS
+# ==========================================
+
+# Return cached live USD prices or safe fallback values for all supported deposit networks.
+@app.route("/api/crypto-rates", methods=["GET"])
+def api_crypto_rates():
+    return jsonify({"rates": get_crypto_rates()})
+
+
+# Fetch user profile, balances, deposit wallets, deposit history, and notifications
+@app.route("/api/dashboard", methods=["GET"])
+def api_dashboard():
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            # Only return a balance for the account in this session; the dashboard must not
+            # fall back to another user's record when no one is signed in.
+            user_id = session.get("user_id")
+            if user_id:
+                cur.execute("SELECT * FROM users WHERE id = %s;", (user_id,))
+                user = cur.fetchone()
+            else:
+                user = None
+
+            cur.execute("SELECT network_key, wallet_address FROM platform_wallets;")
+            wallets = {row["network_key"]: row["wallet_address"] for row in cur.fetchall()}
+
+            if not user:
+                return jsonify({"user": None, "wallets": wallets, "deposits": [], "notifications": []})
+
+            cur.execute("""
+                SELECT id, amount, tier_name, daily_rate, lock_days, crypto_network,
+                       crypto_amount, crypto_symbol, tx_reference, receipt_filename,
+                       status, unlock_at, created_at
+                FROM deposits
+                WHERE user_id = %s
+                ORDER BY created_at DESC;
+            """, (user["id"],))
+            deposits = cur.fetchall()
+
+            cur.execute("""
+                SELECT id, title, message, is_read, created_at
+                FROM notifications
+                WHERE user_id = %s
+                ORDER BY created_at DESC;
+            """, (user["id"],))
+            notifications = cur.fetchall()
+
+            # Remove password hash before sending user info to the browser
+            user.pop("password_hash", None)
+            return jsonify({
+                "user": user,
+                "wallets": wallets,
+                "deposits": deposits,
+                "notifications": notifications,
+            })
+    finally:
+        conn.close()
+
+
+# Submit a new deposit ($100 minimum) with transaction receipt image data
+@app.route("/api/deposits", methods=["POST"])
+def api_create_deposit():
+    data = request.get_json(force=True)
+    try:
+        amount = Decimal(str(data.get("amount", "0")))
+    except Exception:
+        return jsonify({"error": "Invalid deposit amount."}), 400
+
+    # Enforce $100 minimum deposit
+    if not amount.is_finite() or amount < Decimal("100.00"):
+        return jsonify({"error": "Minimum deposit is $100."}), 400
+
+    network = data.get("crypto_network") or "USDT (TRC20)"
+    if not isinstance(network, str) or network.strip() not in CRYPTO_NETWORKS:
+        return jsonify({"error": "Select a supported deposit network."}), 400
+    network = network.strip()
+    network_details = CRYPTO_NETWORKS[network]
+    crypto_symbol = network_details["symbol"]
+    crypto_precision = int(network_details["decimals"])
+    submitted_crypto_amount = data.get("crypto_amount")
+    submitted_crypto_symbol = data.get("crypto_symbol")
+
+    # Preserve the amount shown to the investor; older clients are calculated server-side.
+    if submitted_crypto_amount is None and submitted_crypto_symbol is None:
+        current_rate = Decimal(str(get_crypto_rates()[network]))
+        crypto_amount = amount / current_rate
+    else:
+        if submitted_crypto_amount is None or submitted_crypto_symbol != crypto_symbol:
+            return jsonify({"error": "Crypto amount and symbol must match the selected network."}), 400
+        try:
+            crypto_amount = Decimal(str(submitted_crypto_amount))
+        except Exception:
+            return jsonify({"error": "Invalid crypto amount."}), 400
+        if not crypto_amount.is_finite() or crypto_amount <= 0:
+            return jsonify({"error": "Invalid crypto amount."}), 400
+
+    crypto_quantizer = Decimal("1").scaleb(-crypto_precision)
+    crypto_amount = crypto_amount.quantize(crypto_quantizer, rounding=ROUND_HALF_UP)
+    if crypto_amount <= 0:
+        return jsonify({"error": "Crypto amount is too small for the selected network."}), 400
+
+    tx_ref = (data.get("tx_reference") or "").strip()
+    receipt_filename = (data.get("receipt_filename") or "receipt.png").strip()
+    receipt_data = data.get("receipt_data") or ""
+
+    if not tx_ref or not receipt_data:
+        return jsonify({"error": "Transaction reference and receipt image are required."}), 400
+
+    tier_name, daily_rate, lock_days = classify_tier(amount)
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            user = get_current_user(cur)
+            if not user:
+                return jsonify({"error": "Please register or sign in first."}), 400
+
+            cur.execute("""
+                INSERT INTO deposits (
+                    user_id, amount, tier_name, daily_rate, lock_days,
+                    crypto_network, crypto_amount, crypto_symbol, tx_reference,
+                    receipt_filename, receipt_data
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id, status, crypto_amount, crypto_symbol;
+            """, (
+                user["id"], amount, tier_name, daily_rate, lock_days,
+                network, crypto_amount, crypto_symbol, tx_ref, receipt_filename, receipt_data,
+            ))
+            dep = cur.fetchone()
+            create_alert(
+                cur,
+                user["id"],
+                "Deposit Receipt Submitted",
+                f"${amount} ({crypto_amount:.{crypto_precision}f} {crypto_symbol}, {tier_name}) receipt submitted and awaiting admin review.",
+            )
+        conn.commit()
+        return jsonify({"message": "Deposit and receipt submitted.", "deposit": dep}), 201
+    finally:
+        conn.close()
+
+
+# Request profit withdrawal (enforces 14d Standard, 7d Pro, and 2d VIP unlock timestamps)
+@app.route("/api/withdrawals", methods=["POST"])
+def api_withdraw():
+    data = request.get_json(force=True)
+    try:
+        amount = Decimal(str(data.get("amount", "0")))
+    except Exception:
+        return jsonify({"error": "Invalid withdrawal amount."}), 400
+
+    wallet_address = (data.get("wallet_address") or "").strip()
+    if amount <= Decimal("0.00") or not wallet_address:
+        return jsonify({"error": "Enter a valid amount and destination wallet address."}), 400
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            user = get_current_user(cur)
+            if not user:
+                return jsonify({"error": "User account not found."}), 404
+
+            # Check the latest approved deposit's unlock timestamp
+            cur.execute("""
+                SELECT unlock_at FROM deposits
+                WHERE user_id = %s AND status = 'Approved' AND unlock_at IS NOT NULL
+                ORDER BY unlock_at DESC LIMIT 1;
+            """, (user["id"],))
+            latest_dep = cur.fetchone()
+            if latest_dep and datetime.utcnow() < latest_dep["unlock_at"]:
+                return jsonify({
+                    "error": f"Profit withdrawal is locked until {latest_dep['unlock_at'].strftime('%Y-%m-%d %H:%M UTC')}."
+                }), 400
+
+            if Decimal(str(user["accumulated_profit"])) < amount:
+                return jsonify({"error": "Insufficient profit balance available for withdrawal."}), 400
+
+            cur.execute("""
+                UPDATE users
+                SET accumulated_profit = accumulated_profit - %s
+                WHERE id = %s;
+            """, (amount, user["id"]))
+
+            cur.execute("""
+                INSERT INTO withdrawals (user_id, amount, wallet_address)
+                VALUES (%s, %s, %s);
+            """, (user["id"], amount, wallet_address))
+
+            create_alert(
+                cur,
+                user["id"],
+                "Profit Withdrawal Requested",
+                f"Withdrawal request for ${amount} to {wallet_address} has been logged.",
+            )
+        conn.commit()
+        return jsonify({"message": "Withdrawal request submitted."})
+    finally:
+        conn.close()
+
+
+# Update investor profile details, default payout wallet, or password
+@app.route("/api/profile", methods=["POST"])
+def api_update_profile():
+    data = request.get_json(force=True)
+    full_name = (data.get("full_name") or "").strip()
+    country = (data.get("country") or "Global").strip()
+    phone = (data.get("phone") or "").strip()
+    default_wallet = (data.get("default_wallet") or "").strip()
+    new_password = data.get("new_password") or ""
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            user = get_current_user(cur)
+            if not user:
+                return jsonify({"error": "User account not found."}), 404
+
+            cur.execute("""
+                UPDATE users
+                SET full_name = %s, country = %s, phone = %s, default_wallet = %s
+                WHERE id = %s;
+            """, (full_name, country, phone, default_wallet, user["id"]))
+
+            if len(new_password) >= 6:
+                cur.execute(
+                    "UPDATE users SET password_hash = %s WHERE id = %s;",
+                    (generate_password_hash(new_password), user["id"]),
+                )
+
+            create_alert(cur, user["id"], "Profile Updated", "Your profile information was saved.")
+        conn.commit()
+        return jsonify({"message": "Profile updated."})
+    finally:
+        conn.close()
+
+
+# ==========================================
+# ADMIN API ROUTES (Receipts, Balances, Wallets)
+# ==========================================
+
+# Verify admin passcode before opening admin data
+@app.route("/api/admin/login", methods=["POST"])
+def api_admin_login():
+    if not verify_admin(request):
+        return jsonify({"error": "Invalid admin passcode."}), 401
+    return jsonify({"message": "Admin unlocked."})
+
+
+# Load current users, pending receipts, wallets, and KPI values for the admin panel.
+@app.route("/api/admin/overview", methods=["GET"])
+def api_admin_overview():
+    if not verify_admin(request):
+        return jsonify({"error": "Unauthorized."}), 401
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT id, full_name, email, country, active_tier, daily_rate, lock_days,
+                       available_balance, total_invested, accumulated_profit
+                FROM users
+                ORDER BY id DESC;
+            """)
+            users = cur.fetchall()
+
+            cur.execute("""
+                SELECT d.id, d.user_id, u.full_name, u.email, d.amount, d.tier_name,
+                       d.daily_rate, d.lock_days, d.crypto_network, d.crypto_amount,
+                       d.crypto_symbol, d.tx_reference, d.receipt_filename, d.receipt_data,
+                       d.status, d.unlock_at, d.created_at
+                FROM deposits d
+                JOIN users u ON u.id = d.user_id
+                WHERE d.status = 'Pending'
+                ORDER BY d.created_at DESC;
+            """)
+            deposits = cur.fetchall()
+
+            cur.execute("SELECT network_key, wallet_address FROM platform_wallets;")
+            wallets = {row["network_key"]: row["wallet_address"] for row in cur.fetchall()}
+
+            cur.execute("""
+                SELECT COUNT(*) AS total_investors,
+                       COALESCE(SUM(total_invested), 0) AS total_active_capital
+                FROM users;
+            """)
+            totals = cur.fetchone()
+            cur.execute("""
+                SELECT COUNT(*) AS alerts_sent_today
+                FROM notifications
+                WHERE created_at::date = CURRENT_DATE;
+            """)
+            alert_totals = cur.fetchone()
+
+            return jsonify({
+                "users": users,
+                "deposits": deposits,
+                "wallets": wallets,
+                "stats": {
+                    "total_investors": totals["total_investors"],
+                    "pending_deposits": len(deposits),
+                    "total_active_capital": totals["total_active_capital"],
+                    "alerts_sent_today": alert_totals["alerts_sent_today"],
+                },
+            })
+    finally:
+        conn.close()
+
+
+# Permanently remove an investor; related records use ON DELETE CASCADE foreign keys.
+@app.route("/api/admin/users/<int:user_id>", methods=["DELETE"])
+def api_delete_user(user_id: int):
+    if not verify_admin(request):
+        return jsonify({"error": "Unauthorized."}), 401
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM users WHERE id = %s RETURNING id;", (user_id,))
+            deleted_user = cur.fetchone()
+            if not deleted_user:
+                return jsonify({"error": "User not found."}), 404
+        conn.commit()
+        return jsonify({
+            "message": "Investor and related records permanently deleted.",
+            "user_id": user_id,
+        })
+    finally:
+        conn.close()
+
+
+# Approve or reject a user's deposit receipt and set withdrawal unlock timestamp
+@app.route("/api/admin/deposits/<int:deposit_id>/review", methods=["POST"])
+def api_review_deposit(deposit_id: int):
+    if not verify_admin(request):
+        return jsonify({"error": "Unauthorized."}), 401
+
+    data = request.get_json(force=True)
+    decision = data.get("decision")
+    if decision not in ("Approved", "Rejected"):
+        return jsonify({"error": "Decision must be Approved or Rejected."}), 400
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM deposits WHERE id = %s;", (deposit_id,))
+            dep = cur.fetchone()
+            if not dep:
+                return jsonify({"error": "Deposit record not found."}), 404
+
+            now = datetime.utcnow()
+            # Adds 14 days (Standard), 7 days (Pro), or 2 days (VIP) from approval time
+            unlock_at = now + timedelta(days=int(dep["lock_days"])) if decision == "Approved" else None
+
+            cur.execute("""
+                UPDATE deposits
+                SET status = %s, approved_at = %s, unlock_at = %s
+                WHERE id = %s;
+            """, (decision, now if decision == "Approved" else None, unlock_at, deposit_id))
+
+            if decision == "Approved":
+                cur.execute("""
+                    UPDATE users
+                    SET available_balance = available_balance + %s,
+                        total_invested = total_invested + %s,
+                        active_tier = %s,
+                        daily_rate = %s,
+                        lock_days = %s
+                    WHERE id = %s;
+                """, (
+                    dep["amount"],
+                    dep["amount"],
+                    dep["tier_name"],
+                    dep["daily_rate"],
+                    dep["lock_days"],
+                    dep["user_id"],
+                ))
+                create_alert(
+                    cur,
+                    dep["user_id"],
+                    f"Deposit Approved — {dep['tier_name']} Tier",
+                    f"${dep['amount']} approved. Profit withdrawal unlocks in {dep['lock_days']} days.",
+                )
+            else:
+                create_alert(
+                    cur,
+                    dep["user_id"],
+                    "Deposit Receipt Rejected",
+                    f"Your ${dep['amount']} deposit receipt was rejected. Please check details or re-upload.",
+                )
+        conn.commit()
+        return jsonify({"message": f"Deposit {decision.lower()}."})
+    finally:
+        conn.close()
+
+
+# Edit a user's balance (credit, debit, or set exact value) and send an alert notification
+@app.route("/api/admin/users/<int:user_id>/balance", methods=["POST"])
+def api_edit_user_balance(user_id: int):
+    if not verify_admin(request):
+        return jsonify({"error": "Unauthorized."}), 401
+
+    data = request.get_json(force=True)
+    field = data.get("field")
+    action = data.get("action")
+    alert_msg = (data.get("alert_message") or "").strip()
+
+    allowed_fields = {"available_balance", "accumulated_profit", "total_invested"}
+    if field not in allowed_fields or action not in {"credit", "debit", "set"}:
+        return jsonify({"error": "Invalid balance field or action."}), 400
+
+    try:
+        amount = Decimal(str(data.get("amount", "0")))
+    except Exception:
+        return jsonify({"error": "Invalid amount."}), 400
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id, full_name, available_balance, accumulated_profit, total_invested FROM users WHERE id = %s;",
+                (user_id,),
+            )
+            user = cur.fetchone()
+            if not user:
+                return jsonify({"error": "User not found."}), 404
+
+            current_val = Decimal(str(user[field]))
+            if action == "credit":
+                new_val = current_val + amount
+            elif action == "debit":
+                new_val = max(Decimal("0.00"), current_val - amount)
+            else:
+                new_val = amount
+
+            cur.execute(f"UPDATE users SET {field} = %s WHERE id = %s;", (new_val, user_id))
+            create_alert(
+                cur,
+                user_id,
+                "Account Balance Updated",
+                alert_msg or f"Your {field.replace('_', ' ')} is now ${new_val:.2f}.",
+            )
+        conn.commit()
+        return jsonify({"message": "Balance updated and alert sent.", "new_value": str(new_val)})
+    finally:
+        conn.close()
+
+
+# Update platform receiving wallet addresses shown to investors
+@app.route("/api/admin/wallets", methods=["POST"])
+def api_update_wallets():
+    if not verify_admin(request):
+        return jsonify({"error": "Unauthorized."}), 401
+
+    data = request.get_json(force=True)
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            for key in ("USDT (TRC20)", "Bitcoin (BTC)", "Ethereum (ERC20)"):
+                if data.get(key):
+                    cur.execute("""
+                        INSERT INTO platform_wallets (network_key, wallet_address)
+                        VALUES (%s, %s)
+                        ON CONFLICT (network_key) DO UPDATE SET wallet_address = EXCLUDED.wallet_address;
+                    """, (key, data[key].strip()))
+        conn.commit()
+        return jsonify({"message": "Platform wallet addresses saved."})
+    finally:
+        conn.close()
+
+
+# Initialize database tables and seed default wallets when the app starts
+try:
+    init_db()
+except Exception as exc:
+    print(f"Database init warning: {exc}")
+
+
+# Run Flask development server when executed directly
+if __name__ == "__main__":
+    app.run(debug=True)

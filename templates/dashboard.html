@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investor Dashboard — Veltrix Capital</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-elevated: #1e293b;
+      --border-subtle: #1f2937;
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --gold: #f59e0b;
+      --cyan: #38bdf8;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.9rem 4%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 1.12rem;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--emerald), var(--gold));
+      color: #061018;
+      font-weight: 800;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.52rem 0.95rem;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #04130d;
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-dark);
+      color: #ffffff;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #181002;
+    }
+
+    .btn-outline {
+      border-color: #334155;
+      background: transparent;
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-elevated);
+    }
+
+    /* Main Container */
+    .container {
+      width: min(1200px, 94%);
+      margin: 1.75rem auto 3rem;
+    }
+
+    .welcome-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .welcome-row h1 {
+      font-size: 1.65rem;
+    }
+
+    .welcome-row p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .tier-pill {
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--gold);
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      padding: 0.9rem 1.15rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.92rem;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards & Forms */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .card p.desc {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 0.38rem;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+    }
+
+    /* Position the password control inside the field while preserving its existing form styling. */
+    .password-field {
+      position: relative;
+    }
+
+    .password-field input {
+      padding-right: 4.5rem;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 0.85rem;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .password-toggle:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+    }
+
+    .wallet-box {
+      background: var(--bg-main);
+      border: 1px dashed #334155;
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    /* Separate the precise send amount from the wallet address so both are easy to verify. */
+    .crypto-amount-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .crypto-amount-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .crypto-amount-label,
+    .crypto-rate-note {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .crypto-amount-value {
+      display: block;
+      color: var(--emerald);
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-family: monospace;
+    }
+
+    .crypto-rate-note {
+      margin-top: 0.55rem;
+    }
+
+    .wallet-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .wallet-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .wallet-addr {
+      font-family: monospace;
+      font-size: 0.9rem;
+      color: var(--gold);
+      word-break: break-all;
+    }
+
+    .receipt-preview {
+      margin-top: 0.5rem;
+      max-width: 220px;
+      max-height: 140px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      display: none;
+      object-fit: cover;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.6rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status-badge {
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .status-pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--gold);
+    }
+
+    .status-approved {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald);
+    }
+
+    .status-rejected {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
+    .status-read {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+    }
+
+    /* Notification Items */
+    .notif-item {
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .notif-item.unread {
+      border-left: 3px solid var(--emerald);
+    }
+
+    .notif-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .notif-msg {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .feedback {
+      margin-top: 0.85rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .feedback.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .text-emerald { color: var(--emerald); }
+    .text-gold { color: var(--gold); }
+    .text-cyan { color: var(--cyan); }
+
+    @media (max-width: 900px) {
+      .stats-grid,
+      .two-col,
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">V</span>
+      <span>Veltrix <strong>Capital</strong></span>
+    </a>
+
+    <div class="top-actions">
+      <button type="button" class="btn btn-outline" onclick="switchTab('alerts')">
+        Alerts (<span id="unreadCount">0</span>)
+      </button>
+      <button type="button" class="btn btn-outline" onclick="switchTab('profile')">Profile</button>
+      <a href="admin.html" class="btn btn-outline">Admin View</a>
+      <a href="login.html" class="btn btn-primary">Sign Out</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="welcome-row">
+      <div>
+        <h1>Welcome, <span id="userDisplayName">Investor</span></h1>
+        <p id="userDisplayMeta">Global Account • Default Payout: USDT (TRC20)</p>
+      </div>
+      <span id="activeTierBadge" class="tier-pill">Active Plan: None</span>
+    </div>
+
+    <!-- Latest Alert Banner -->
+    <div class="alert-banner" id="latestAlertBanner">
+      <div>
+        <strong class="text-emerald">Latest Alert:</strong>
+        <span id="latestAlertText">No alerts yet</span>
+      </div>
+      <button type="button" class="btn btn-outline" onclick="switchTab('alerts')">View All</button>
+    </div>
+
+    <!-- Balance & Lock Summary -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Available Balance</div>
+        <!-- Start at zero; the signed-in account's actual balance is loaded from the API below. -->
+        <div class="stat-value text-emerald" id="statAvailable">$0.00</div>
+        <div class="stat-sub">Ready for allocation or withdrawal</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Total Invested</div>
+        <div class="stat-value" id="statInvested">$0.00</div>
+        <div class="stat-sub" id="statTierRate">No active plan</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Accumulated Profit</div>
+        <div class="stat-value text-gold" id="statProfit">$0.00</div>
+        <div class="stat-sub" id="statLockStatus">No active lock</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Profit Unlock Status</div>
+        <div class="stat-value text-cyan" id="statUnlockTimer">No active lock</div>
+        <div class="stat-sub" id="statUnlockRule">No active lock</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="deposit" onclick="switchTab('deposit')">Deposit & Receipt</button>
+      <button type="button" class="tab-btn" data-tab="withdraw" onclick="switchTab('withdraw')">Withdraw Profit</button>
+      <button type="button" class="tab-btn" data-tab="alerts" onclick="switchTab('alerts')">Alerts & Notifications</button>
+      <button type="button" class="tab-btn" data-tab="profile" onclick="switchTab('profile')">Edit Profile</button>
+    </div>
+
+    <!-- TAB 1: DEPOSIT & RECEIPT UPLOAD -->
+    <section id="tab-deposit" class="tab-panel active">
+      <div class="two-col">
+        <div class="card">
+          <h2>Submit Crypto Deposit & Receipt</h2>
+          <p class="desc">Minimum deposit is <strong>$100</strong>. Send payment to the wallet address shown, then upload your transaction receipt.</p>
+
+          <div class="form-group">
+            <label for="depositNetwork">Select Payment Network</label>
+            <select id="depositNetwork" onchange="updateDepositAddress()">
+              <option value="USDT (TRC20)">USDT (TRC20)</option>
+              <option value="Bitcoin (BTC)">Bitcoin (BTC)</option>
+              <option value="Ethereum (ERC20)">Ethereum (ERC20)</option>
+            </select>
+          </div>
+
+          <div class="wallet-box">
+            <span>Platform Receiving Wallet Address</span>
+            <div class="wallet-row">
+              <code id="platformWalletAddress" class="wallet-addr">Loading wallet address...</code>
+              <button type="button" class="btn btn-gold" onclick="copyWalletAddress(this)">Copy Address</button>
+            </div>
+          </div>
+
+          <!-- Display the live-rate conversion beside the destination wallet and allow copying the numeric amount. -->
+          <div class="crypto-amount-box" aria-live="polite">
+            <div class="crypto-amount-row">
+              <div>
+                <span class="crypto-amount-label">Exact Crypto Amount to Send</span>
+                <strong id="cryptoAmountDisplay" class="crypto-amount-value">Calculating...</strong>
+              </div>
+              <button type="button" id="copyCryptoAmountButton" class="btn btn-gold" onclick="copyCryptoAmount(this)" disabled>
+                Copy Amount
+              </button>
+            </div>
+            <small id="cryptoRateNote" class="crypto-rate-note">Loading current USD rates...</small>
+          </div>
+
+          <form id="depositForm">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="depositAmount">Deposit Amount (USD $, Min $100)</label>
+                <input type="number" id="depositAmount" min="100" step="1" value="500" oninput="previewTierFromAmount()" required />
+              </div>
+
+              <div class="form-group">
+                <label for="txHash">Transaction Hash / Reference ID</label>
+                <input type="text" id="txHash" placeholder="e.g. 9f8a7c6d5e4b..." required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="receiptFile">Upload Transaction Receipt (Image)</label>
+              <input type="file" id="receiptFile" accept="image/*" onchange="previewReceiptImage()" required />
+              <img id="receiptImgPreview" class="receipt-preview" alt="Receipt preview" />
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem;">
+              Submit Deposit & Receipt
+            </button>
+            <div id="depositFeedback" class="feedback" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Plan Tier & Lock Rules</h2>
+          <p class="desc">Your deposit amount determines your daily profit rate and profit withdrawal waiting period.</p>
+
+          <div class="wallet-box" style="border-style: solid; border-color: #1f2937;">
+            <strong class="text-cyan">Standard ($100 – $499)</strong>
+            <p class="notif-msg">6.250% daily profit • Profit withdrawal unlocked after <strong>2 weeks (14 days)</strong>.</p>
+          </div>
+
+          <div class="wallet-box" style="border-style: solid; border-color: #1f2937;">
+            <strong class="text-emerald">Pro ($500 – $1,999)</strong>
+            <p class="notif-msg">8.000% daily profit • Profit withdrawal unlocked after <strong>1 week (7 days)</strong>.</p>
+          </div>
+
+          <div class="wallet-box" style="border-style: solid; border-color: #1f2937;">
+            <strong class="text-gold">VIP ($2,000+)</strong>
+            <p class="notif-msg">10.000% daily profit • Profit withdrawal unlocked after <strong>2 days</strong>.</p>
+          </div>
+
+          <div id="tierAutoMatch" class="notif-msg" style="color: var(--emerald); font-weight: 600;">
+            $500 matches Pro (8.000% daily • 7 days lock).
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recent Deposit & Receipt Submissions</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>USD / Crypto Amount</th>
+              <th>Tier</th>
+              <th>Network</th>
+              <th>Receipt</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <!-- The amount column shows both the submitted USD value and its recorded crypto equivalent. -->
+          <tbody id="depositHistoryBody">
+            <tr>
+              <td colspan="6">No deposit submissions yet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: WITHDRAW PROFIT -->
+    <section id="tab-withdraw" class="tab-panel">
+      <div class="card" style="max-width: 640px;">
+        <h2>Withdraw Profit</h2>
+        <p class="desc">
+          Profit withdrawal lock rules: <strong>Standard</strong> after <strong>2 weeks (14 days)</strong>,
+          <strong>Pro</strong> after <strong>1 week (7 days)</strong>, and <strong>VIP</strong> after <strong>2 days</strong>.
+        </p>
+
+        <form id="withdrawForm">
+          <div class="form-group">
+            <label for="withdrawAmount">Withdrawal Amount (USD $)</label>
+            <input type="number" id="withdrawAmount" min="10" step="0.01" placeholder="Enter profit amount" required />
+          </div>
+
+          <div class="form-group">
+            <label for="withdrawWallet">Destination Wallet Address</label>
+            <input type="text" id="withdrawWallet" placeholder="Enter your USDT / BTC / ETH wallet address" required />
+          </div>
+
+          <button type="submit" class="btn btn-gold" style="padding: 0.78rem 1.3rem;">Request Profit Withdrawal</button>
+          <div id="withdrawFeedback" class="feedback" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: ALERTS & NOTIFICATIONS -->
+    <section id="tab-alerts" class="tab-panel">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+          <div>
+            <h2>Account Alerts & Balance Notifications</h2>
+            <p class="desc" style="margin-bottom: 0;">Alerts appear here whenever your balance is edited by admin or a deposit/withdrawal is updated.</p>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="markAllRead(this)">Mark All as Read</button>
+        </div>
+
+        <!-- Notifications are populated from the authenticated dashboard response. -->
+        <div id="notificationsList">
+          <p class="notif-msg">No alerts yet</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EDIT PROFILE -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="card" style="max-width: 720px;">
+        <h2>Edit Profile & Payout Details</h2>
+        <p class="desc">Update your personal information, default withdrawal wallet, or password.</p>
+
+        <form id="profileForm">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="profName">Full Name</label>
+              <input type="text" id="profName" value="Alex Morgan" required />
+            </div>
+
+            <div class="form-group">
+              <label for="profCountry">Country</label>
+              <input type="text" id="profCountry" value="United Kingdom" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="profPhone">Phone Number</label>
+              <input type="text" id="profPhone" value="+44 7700 900123" />
+            </div>
+
+            <div class="form-group">
+              <label for="profWallet">Default Withdrawal Wallet Address</label>
+              <input type="text" id="profWallet" placeholder="Paste your receiving crypto wallet" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="profNewPassword">New Password (leave blank to keep current)</label>
+            <div class="password-field">
+              <input type="password" id="profNewPassword" minlength="6" placeholder="Enter new password if changing" />
+              <button type="button" class="password-toggle" data-password-toggle aria-controls="profNewPassword" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="padding: 0.78rem 1.35rem;">Save Profile Changes</button>
+          <div id="profileFeedback" class="feedback" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Wallet destinations are loaded from the server with the rest of the user's dashboard data.
+    let walletAddresses = {};
+    // Keep an immediate offline conversion available while the cached live USD prices are loading.
+    const cryptoRateFallbacks = {
+      "USDT (TRC20)": 1.00,
+      "Bitcoin (BTC)": 95000.00,
+      "Ethereum (ERC20)": 3200.00,
+    };
+    const cryptoNetworkFormats = {
+      "USDT (TRC20)": { symbol: "USDT", decimals: 2 },
+      "Bitcoin (BTC)": { symbol: "BTC", decimals: 8 },
+      "Ethereum (ERC20)": { symbol: "ETH", decimals: 6 },
+    };
+    let cryptoRates = { ...cryptoRateFallbacks };
+
+    // Load preview user from register.html if present
+    const savedUser = JSON.parse(localStorage.getItem("veltrix_preview_user") || "null");
+    if (savedUser) {
+      document.getElementById("userDisplayName").textContent = savedUser.fullName || "Investor";
+      document.getElementById("userDisplayMeta").textContent = `${savedUser.country || "Global"} • ${savedUser.email || ""}`;
+      document.getElementById("profName").value = savedUser.fullName || "";
+      document.getElementById("profCountry").value = savedUser.country || "";
+    }
+
+    // Keep demo defaults at zero/None; authenticated account values always come from /api/dashboard.
+    async function loadDashboardSummary() {
+      const cardElements = [
+        "statAvailable",
+        "statInvested",
+        "statProfit",
+        "statTierRate",
+        "statLockStatus",
+        "statUnlockTimer",
+        "statUnlockRule",
+        "activeTierBadge",
+      ].map((id) => document.getElementById(id));
+
+      try {
+        const response = await fetch("/api/dashboard");
+        if (!response.ok) {
+          throw new Error(`Dashboard request failed with status ${response.status}.`);
+        }
+
+        const dashboardData = await response.json();
+        if (!Array.isArray(dashboardData.deposits) || !Array.isArray(dashboardData.notifications)) {
+          throw new Error("Dashboard response is missing deposit or notification data.");
+        }
+
+        walletAddresses = dashboardData.wallets || {};
+        updateDepositAddress();
+        renderDepositHistory(dashboardData.deposits);
+        renderNotifications(dashboardData.notifications);
+
+        const user = dashboardData.user;
+        // No signed-in account means there is no user data to display; retain safe zero defaults.
+        if (!user) {
+          resetDashboardSummary();
+          return;
+        }
+
+        const formatMoney = (value) => {
+          const amount = Number(value);
+          if (value == null || !Number.isFinite(amount)) {
+            throw new Error("Dashboard response contains an invalid balance.");
+          }
+          return `$${amount.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}`;
+        };
+
+        document.getElementById("statAvailable").textContent = formatMoney(user.available_balance);
+        document.getElementById("statInvested").textContent = formatMoney(user.total_invested);
+        document.getElementById("statProfit").textContent = formatMoney(user.accumulated_profit);
+
+        const activeTier = user.active_tier || "None";
+        const dailyRate = Number(user.daily_rate);
+        if (!Number.isFinite(dailyRate)) {
+          throw new Error("Dashboard response contains an invalid daily rate.");
+        }
+        const hasActivePlan = activeTier !== "None" && dailyRate > 0;
+        document.getElementById("activeTierBadge").textContent = hasActivePlan
+          ? `Active Plan: ${activeTier} (${(dailyRate * 100).toFixed(3)}% / day)`
+          : "Active Plan: None";
+        document.getElementById("statTierRate").textContent = hasActivePlan
+          ? `Rate: ${(dailyRate * 100).toFixed(3)}% daily`
+          : "No active plan";
+
+        const lockDays = Number(user.lock_days);
+        if (!Number.isFinite(lockDays)) {
+          throw new Error("Dashboard response contains an invalid lock duration.");
+        }
+        document.getElementById("statLockStatus").textContent = hasActivePlan && lockDays > 0
+          ? `Lock: ${lockDays} days from deposit`
+          : "No active lock";
+
+        // Only approved deposits carry an unlock timestamp; pending deposits must not start a lock.
+        const unlockTimes = (dashboardData.deposits || [])
+          .filter((deposit) => deposit.status === "Approved" && deposit.unlock_at)
+          .map((deposit) => Date.parse(deposit.unlock_at))
+          .filter((timestamp) => Number.isFinite(timestamp));
+        const latestUnlock = Math.max(...unlockTimes);
+        const remainingMs = latestUnlock - Date.now();
+        if (unlockTimes.length && remainingMs > 0) {
+          const days = Math.floor(remainingMs / 86400000);
+          const hours = Math.floor((remainingMs % 86400000) / 3600000);
+          const minutes = Math.max(1, Math.ceil((remainingMs % 3600000) / 60000));
+          const countdown = days > 0
+            ? `${days}d ${hours}h left`
+            : hours > 0
+              ? `${hours}h left`
+              : `${minutes}m left`;
+          document.getElementById("statUnlockTimer").textContent = countdown;
+          document.getElementById("statUnlockRule").textContent =
+            `Unlocks ${new Date(latestUnlock).toLocaleString()}`;
+        } else {
+          document.getElementById("statUnlockTimer").textContent = "No active lock";
+          document.getElementById("statUnlockRule").textContent = "No active lock";
+        }
+      } catch (error) {
+        console.error("Unable to load dashboard account data:", error);
+        cardElements.forEach((element) => {
+          element.textContent = "Unavailable";
+        });
+        document.getElementById("platformWalletAddress").textContent = "Unavailable";
+        document.getElementById("depositHistoryBody").innerHTML =
+          '<tr><td colspan="6">Unable to load deposit submissions</td></tr>';
+        document.getElementById("notificationsList").textContent = "Unable to load alerts";
+        document.getElementById("unreadCount").textContent = "—";
+        document.getElementById("latestAlertText").textContent = "Unable to load alerts";
+      }
+    }
+
+    // Clear any previously rendered account values if the API has no signed-in user.
+    function resetDashboardSummary() {
+      document.getElementById("statAvailable").textContent = "$0.00";
+      document.getElementById("statInvested").textContent = "$0.00";
+      document.getElementById("statProfit").textContent = "$0.00";
+      document.getElementById("statTierRate").textContent = "No active plan";
+      document.getElementById("statLockStatus").textContent = "No active lock";
+      document.getElementById("statUnlockTimer").textContent = "No active lock";
+      document.getElementById("statUnlockRule").textContent = "No active lock";
+      document.getElementById("activeTierBadge").textContent = "Active Plan: None";
+    }
+
+    // Render trusted API data with text nodes so notification and deposit values cannot become HTML.
+    function renderNotifications(notifications) {
+      const list = document.getElementById("notificationsList");
+      const unreadCount = notifications.filter((notification) => !notification.is_read).length;
+      document.getElementById("unreadCount").textContent = String(unreadCount);
+      list.replaceChildren();
+
+      if (notifications.length === 0) {
+        list.textContent = "No alerts yet";
+        document.getElementById("latestAlertText").textContent = "No alerts yet";
+        return;
+      }
+
+      const latest = notifications[0];
+      document.getElementById("latestAlertText").textContent =
+        `${latest.title || "Alert"}: ${latest.message || ""}`;
+
+      notifications.forEach((notification) => {
+        const isUnread = !notification.is_read;
+        const item = document.createElement("div");
+        item.className = `notif-item${isUnread ? " unread" : ""}`;
+
+        const details = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "notif-title";
+        title.textContent = notification.title || "Alert";
+        const message = document.createElement("div");
+        message.className = "notif-msg";
+        message.textContent = notification.message || "";
+        details.append(title, message);
+
+        const badge = document.createElement("span");
+        badge.className = `status-badge ${isUnread ? "status-approved" : "status-read"}`;
+        badge.textContent = isUnread ? "New" : "Read";
+        item.append(details, badge);
+        list.append(item);
+      });
+    }
+
+    // Show a real empty state until the authenticated deposit history has been loaded.
+    function renderDepositHistory(deposits) {
+      const tbody = document.getElementById("depositHistoryBody");
+      tbody.replaceChildren();
+
+      if (deposits.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 6;
+        cell.textContent = "No deposit submissions yet";
+        row.append(cell);
+        tbody.append(row);
+        return;
+      }
+
+      deposits.forEach((deposit) => {
+        const row = document.createElement("tr");
+        const amount = Number(deposit.amount);
+        const rate = Number(deposit.daily_rate);
+        const tier = Number.isFinite(rate)
+          ? `${deposit.tier_name || "—"} (${(rate * 100).toFixed(3)}%)`
+          : deposit.tier_name || "—";
+        const status = deposit.status || "Pending";
+        const statusClass = status.toLowerCase() === "approved"
+          ? "status-approved"
+          : status.toLowerCase() === "rejected"
+            ? "status-rejected"
+            : "status-pending";
+        const date = deposit.created_at ? new Date(deposit.created_at) : null;
+
+        const dateCell = document.createElement("td");
+        dateCell.textContent = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() : "—";
+        row.append(dateCell);
+
+        const amountCell = document.createElement("td");
+        amountCell.textContent = Number.isFinite(amount) ? formatDashboardMoney(amount) : "—";
+        const cryptoAmount = formatStoredCryptoAmount(deposit.crypto_amount, deposit.crypto_symbol);
+        if (cryptoAmount) {
+          const cryptoLine = document.createElement("small");
+          cryptoLine.style.cssText = "display:block;color:#94a3b8;font-size:0.78rem;";
+          cryptoLine.textContent = cryptoAmount;
+          amountCell.appendChild(cryptoLine);
+        }
+        row.append(amountCell);
+
+        [
+          tier,
+          deposit.crypto_network || "—",
+          deposit.receipt_filename || "—",
+        ].forEach((value) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        });
+
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = `status-badge ${statusClass}`;
+        badge.textContent = status;
+        statusCell.append(badge);
+        row.append(statusCell);
+        tbody.append(row);
+      });
+    }
+
+    // Preserve the database's exact decimal string when showing previously submitted coin amounts.
+    function formatStoredCryptoAmount(value, symbol) {
+      const precision = { USDT: 2, BTC: 8, ETH: 6 }[symbol];
+      if (value == null || !precision) return "";
+      const rawAmount = String(value);
+      if (!/^\d+(?:\.\d+)?$/.test(rawAmount)) return "";
+      const [whole, fraction = ""] = rawAmount.split(".");
+      return `${whole}.${fraction.padEnd(precision, "0").slice(0, precision)} ${symbol}`;
+    }
+
+    function formatDashboardMoney(value) {
+      return `$${value.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach((p) => {
+        p.classList.remove("active");
+      });
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+    }
+
+    function updateDepositAddress() {
+      const net = document.getElementById("depositNetwork").value;
+      document.getElementById("platformWalletAddress").textContent = walletAddresses[net] || "Address unavailable";
+      updateCryptoAmount();
+    }
+
+    // Recalculate the display from the selected network's current cached USD rate.
+    function updateCryptoAmount() {
+      const amountUsd = Number(document.getElementById("depositAmount").value);
+      const network = document.getElementById("depositNetwork").value;
+      const format = cryptoNetworkFormats[network];
+      const rate = Number(cryptoRates[network]);
+      const amountDisplay = document.getElementById("cryptoAmountDisplay");
+      const copyButton = document.getElementById("copyCryptoAmountButton");
+      const rateNote = document.getElementById("cryptoRateNote");
+
+      if (!format || !Number.isFinite(rate) || rate <= 0) {
+        amountDisplay.textContent = "Rate unavailable";
+        amountDisplay.dataset.cryptoAmount = "";
+        copyButton.disabled = true;
+        rateNote.textContent = "A valid USD rate is not available for this network.";
+        return;
+      }
+
+      const formattedRate = rate.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 6,
+      });
+      rateNote.textContent =
+        `Rate: 1 ${format.symbol} = $${formattedRate} USD. Send this exact amount to the wallet address above.`;
+
+      if (!Number.isFinite(amountUsd) || amountUsd <= 0) {
+        amountDisplay.textContent = "Enter a deposit amount";
+        amountDisplay.dataset.cryptoAmount = "";
+        copyButton.disabled = true;
+        return;
+      }
+
+      const cryptoAmount = (amountUsd / rate).toFixed(format.decimals);
+      amountDisplay.textContent = `${cryptoAmount} ${format.symbol}`;
+      amountDisplay.dataset.cryptoAmount = cryptoAmount;
+      amountDisplay.dataset.cryptoSymbol = format.symbol;
+      copyButton.disabled = amountUsd < 100;
+    }
+
+    // Load the app's cached public prices; local defaults continue to work if the endpoint is unreachable.
+    async function loadCryptoRates() {
+      try {
+        const response = await fetch("/api/crypto-rates");
+        if (!response.ok) throw new Error(`Crypto rate request failed with status ${response.status}.`);
+        const result = await response.json();
+        const rates = result.rates;
+        const validatedRates = {};
+        Object.keys(cryptoRateFallbacks).forEach((network) => {
+          const rate = Number(rates && rates[network]);
+          if (!Number.isFinite(rate) || rate <= 0) {
+            throw new Error(`Crypto rate response is missing a valid price for ${network}.`);
+          }
+          validatedRates[network] = rate;
+        });
+        cryptoRates = validatedRates;
+      } catch (error) {
+        console.error("Unable to load current crypto rates; using fallback rates:", error);
+        cryptoRates = { ...cryptoRateFallbacks };
+      }
+      updateCryptoAmount();
+    }
+
+    // Copy only the numeric coin amount so wallets receive no symbol or surrounding text.
+    async function copyCryptoAmount(button) {
+      const cryptoAmount = document.getElementById("cryptoAmountDisplay").dataset.cryptoAmount;
+      const fb = document.getElementById("depositFeedback");
+      if (!cryptoAmount) {
+        window.showStatusMessage(fb, "Enter a valid deposit amount before copying.", "error");
+        return;
+      }
+
+      window.setButtonLoading(button, true, "Copying...");
+      try {
+        await navigator.clipboard.writeText(cryptoAmount);
+        window.showStatusMessage(fb, "Exact crypto amount copied to clipboard.", "success");
+      } catch (error) {
+        console.error("Unable to copy the crypto amount:", error);
+        window.showStatusMessage(fb, "Unable to copy the crypto amount.", "error");
+      } finally {
+        window.setButtonLoading(button, false);
+      }
+    }
+
+    // Avoid reporting a successful copy until a server-provided address is actually copied.
+    async function copyWalletAddress(button) {
+      const addr = document.getElementById("platformWalletAddress").textContent;
+      const fb = document.getElementById("depositFeedback");
+      window.setButtonLoading(button, true, "Copying...");
+      if (!addr || addr === "Address unavailable" || addr === "Loading wallet address...") {
+        window.showStatusMessage(fb, "Wallet address is unavailable.", "error");
+        window.setButtonLoading(button, false);
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(addr);
+        window.showStatusMessage(fb, "Deposit wallet address copied to clipboard.", "success");
+      } catch (error) {
+        console.error("Unable to copy the wallet address:", error);
+        window.showStatusMessage(fb, "Unable to copy the wallet address.", "error");
+      } finally {
+        window.setButtonLoading(button, false);
+      }
+    }
+
+    function previewTierFromAmount() {
+      const amt = parseFloat(document.getElementById("depositAmount").value) || 0;
+      const matchEl = document.getElementById("tierAutoMatch");
+      if (amt < 100) {
+        matchEl.style.color = "#f87171";
+        matchEl.textContent = "Minimum deposit is $100.";
+      } else if (amt < 500) {
+        matchEl.style.color = "#38bdf8";
+        matchEl.textContent = `$${amt.toFixed(2)} matches Standard (6.250% daily • 14 days / 2 weeks lock).`;
+      } else if (amt < 2000) {
+        matchEl.style.color = "#10b981";
+        matchEl.textContent = `$${amt.toFixed(2)} matches Pro (8.000% daily • 7 days / 1 week lock).`;
+      } else {
+        matchEl.style.color = "#f59e0b";
+        matchEl.textContent = `$${amt.toFixed(2)} matches VIP (10.000% daily • 2 days lock).`;
+      }
+      updateCryptoAmount();
+    }
+
+    function previewReceiptImage() {
+      const file = document.getElementById("receiptFile").files[0];
+      const img = document.getElementById("receiptImgPreview");
+      if (!file) {
+        img.style.display = "none";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        img.src = reader.result;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // The API stores receipt images as their original DataURL, including the MIME type and base64 data.
+    function readReceiptAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string") {
+            resolve(reader.result);
+          } else {
+            reject(new Error("Receipt image could not be read."));
+          }
+        };
+        reader.onerror = () => reject(reader.error || new Error("Receipt image could not be read."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("depositForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const amt = parseFloat(document.getElementById("depositAmount").value);
+      const net = document.getElementById("depositNetwork").value;
+      const file = document.getElementById("receiptFile").files[0];
+      const txRef = document.getElementById("txHash").value.trim();
+      const fb = document.getElementById("depositFeedback");
+      const cryptoAmount = document.getElementById("cryptoAmountDisplay").dataset.cryptoAmount;
+      const cryptoSymbol = cryptoNetworkFormats[net].symbol;
+
+      if (isNaN(amt) || amt < 100) {
+        window.showStatusMessage(fb, "Deposit amount must be at least $100.", "error");
+        return;
+      }
+
+      if (!file) {
+        window.showStatusMessage(fb, "Please attach a transaction receipt image.", "error");
+        return;
+      }
+
+      if (!txRef) {
+        window.showStatusMessage(fb, "Enter the transaction hash or reference ID.", "error");
+        return;
+      }
+
+      const submitButton = this.querySelector('button[type="submit"]');
+      window.setButtonLoading(submitButton, true, "Submitting Deposit...");
+      try {
+        const receiptData = await readReceiptAsDataUrl(file);
+        const response = await fetch("/api/deposits", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            amount: amt,
+            crypto_network: net,
+            crypto_amount: cryptoAmount,
+            crypto_symbol: cryptoSymbol,
+            tx_reference: txRef,
+            receipt_filename: file.name,
+            receipt_data: receiptData,
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          window.showStatusMessage(fb, result.error || "Unable to submit deposit. Please try again.", "error");
+          return;
+        }
+
+        window.showStatusMessage(fb, "Deposit and receipt submitted! Awaiting admin confirmation.", "success");
+        this.reset();
+        // Reset restores the amount's HTML default, so clear all transaction fields explicitly after success.
+        document.getElementById("depositAmount").value = "";
+        document.getElementById("txHash").value = "";
+        document.getElementById("receiptFile").value = "";
+        document.getElementById("receiptImgPreview").style.display = "none";
+        document.getElementById("receiptImgPreview").removeAttribute("src");
+        previewTierFromAmount();
+        updateDepositAddress();
+        await loadDashboardSummary();
+      } catch (error) {
+        console.error("Deposit submission failed:", error);
+        window.showStatusMessage(fb, "Unable to submit deposit. Check your connection and receipt image.", "error");
+      } finally {
+        window.setButtonLoading(submitButton, false);
+      }
+    });
+
+    // Keep the existing lock-window response while showing the requested submit feedback.
+    document.getElementById("withdrawForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const fb = document.getElementById("withdrawFeedback");
+      const submitButton = this.querySelector('button[type="submit"]');
+      window.setButtonLoading(submitButton, true, "Submitting Request...");
+      window.showStatusMessage(
+        fb,
+        "Profit withdrawal is still inside the plan lock window (Standard: 2 weeks, Pro: 1 week, VIP: 2 days).",
+        "error",
+      );
+      window.setButtonLoading(submitButton, false);
+    });
+
+    document.getElementById("profileForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const submitButton = this.querySelector('button[type="submit"]');
+      window.setButtonLoading(submitButton, true, "Saving...");
+      const updatedName = document.getElementById("profName").value.trim();
+      const updatedCountry = document.getElementById("profCountry").value.trim();
+      document.getElementById("userDisplayName").textContent = updatedName;
+      document.getElementById("userDisplayMeta").textContent = `${updatedCountry} • Profile Updated`;
+
+      const fb = document.getElementById("profileFeedback");
+      window.showStatusMessage(fb, "Profile settings saved.", "success");
+      window.setButtonLoading(submitButton, false);
+    });
+
+    // Marking notifications is synchronous locally, but still reflects the action immediately.
+    function markAllRead(button) {
+      window.setButtonLoading(button, true, "Updating...");
+      document.querySelectorAll(".notif-item.unread").forEach((item) => {
+        item.classList.remove("unread");
+        const badge = item.querySelector(".status-badge");
+        if (badge) {
+          badge.className = "status-badge status-read";
+          badge.textContent = "Read";
+        }
+      });
+      document.getElementById("unreadCount").textContent = "0";
+      window.setButtonLoading(button, false);
+    }
+
+    updateDepositAddress();
+    previewTierFromAmount();
+    loadDashboardSummary();
+    loadCryptoRates();
+  </script>
+  <!-- Shared script supplies reusable loading states and auto-dismissing status feedback. -->
+  <script src="/script.js"></script>
+</body>
+</html>
