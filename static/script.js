@@ -408,7 +408,8 @@ if (adminGate) {
       const networkName = document.createElement("span");
       networkName.textContent = deposit.crypto_network || "";
       const transactionRef = document.createElement("code");
-      transactionRef.style.cssText = "display:block;font-size:0.78rem;color:#94a3b8;word-break:break-all;";
+      transactionRef.style.cssText =
+        "display:block;max-width:100%;font-size:0.78rem;color:#94a3b8;overflow-wrap:anywhere;word-break:break-word;";
       transactionRef.textContent = deposit.tx_reference || "";
       networkCell.append(networkName, transactionRef);
       row.appendChild(networkCell);

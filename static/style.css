@@ -13,8 +13,18 @@
 
 * {
   box-sizing: border-box;
+  min-width: 0;
   margin: 0;
   padding: 0;
+}
+
+/* Clip page-level overflow while keeping nested responsive table wrappers independently scrollable. */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -22,6 +32,29 @@ body {
   background-color: var(--bg-main);
   color: var(--text-primary);
   line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+main,
+.container,
+.navbar,
+.nav-inner,
+.hero-grid,
+.calc-box,
+.section,
+.plans-grid,
+.info-grid,
+.footer-inner {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
 }
 
 .container {
@@ -48,6 +81,17 @@ body {
   flex-wrap: wrap;
 }
 
+.nav-inner > *,
+.nav-links > *,
+.hero-grid > *,
+.calc-controls > *,
+.calc-results > *,
+.plans-grid > *,
+.info-grid > *,
+.footer-inner > * {
+  min-width: 0;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -55,6 +99,7 @@ body {
   color: var(--text-primary);
   text-decoration: none;
   font-size: 1.15rem;
+  min-width: 0;
 }
 
 .brand-mark {
@@ -66,6 +111,7 @@ body {
   background: linear-gradient(135deg, var(--emerald), var(--gold));
   color: #061018;
   font-weight: 800;
+  flex-shrink: 0;
 }
 
 .nav-links {
@@ -98,6 +144,9 @@ body {
   cursor: pointer;
   font-size: 0.92rem;
   transition: 0.2s ease;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .btn-lg {
@@ -179,6 +228,7 @@ body {
   display: flex;
   gap: 0.9rem;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .hero-card {
@@ -205,6 +255,11 @@ body {
 
 .snapshot-row:last-child {
   border-bottom: none;
+}
+
+.snapshot-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Sections */
@@ -239,6 +294,7 @@ body {
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 2rem;
+  min-width: 0;
 }
 
 .calc-controls {
@@ -317,6 +373,7 @@ body {
 
 .result-card strong {
   font-size: 1.25rem;
+  overflow-wrap: anywhere;
 }
 
 .lock-note {
@@ -339,6 +396,7 @@ body {
   padding: 1.75rem;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .plan-standard {
@@ -402,6 +460,7 @@ body {
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
   padding: 1.5rem;
+  min-width: 0;
 }
 
 .info-card h3 {
@@ -433,6 +492,8 @@ body {
 .footer-links {
   display: flex;
   gap: 1.25rem;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .footer-links a {
@@ -449,7 +510,7 @@ body {
 .text-gold { color: var(--gold); }
 .text-cyan { color: var(--cyan); }
 
-/* Responsive */
+/* Responsive layout rules also keep navigation and CTA controls inside narrow viewports. */
 @media (max-width: 900px) {
   .hero-grid,
   .calc-controls,
@@ -460,5 +521,52 @@ body {
 
   .calc-results {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .nav-inner {
+    align-items: flex-start;
+  }
+
+  .nav-links {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .nav-links > a {
+    min-width: 0;
+    text-align: center;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .calc-box,
+  .hero-card,
+  .plan-card,
+  .info-card {
+    padding: 1.15rem;
+  }
+
+  .calc-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .footer-inner {
+    align-items: flex-start;
+  }
+
+  .footer-links {
+    gap: 0.75rem;
   }
 }

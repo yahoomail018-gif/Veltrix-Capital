@@ -19,7 +19,16 @@
       --red: #ef4444;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Keep all admin components shrinkable so content cannot widen the viewport. */
+    * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
+
+    html,
+    body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -27,6 +36,27 @@
       color: var(--text-primary);
       line-height: 1.55;
       min-height: 100vh;
+      overflow-wrap: anywhere;
+    }
+
+    /* Clip page-level overflow while responsive table containers keep local scrolling. */
+    main,
+    .container,
+    .topbar,
+    .gate-overlay {
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    .topbar > *,
+    .topbar > div:first-child > *,
+    .top-actions > *,
+    .stats-grid > *,
+    .two-col > *,
+    .form-grid-2 > *,
+    .action-group > * {
+      min-width: 0;
     }
 
     /* Top Bar */
@@ -43,6 +73,7 @@
       align-items: center;
       gap: 1rem;
       flex-wrap: wrap;
+      min-width: 0;
     }
 
     .brand {
@@ -52,6 +83,7 @@
       color: var(--text-primary);
       text-decoration: none;
       font-size: 1.12rem;
+      min-width: 0;
     }
 
     .brand-mark {
@@ -63,6 +95,7 @@
       background: linear-gradient(135deg, var(--emerald), var(--gold));
       color: #061018;
       font-weight: 800;
+      flex-shrink: 0;
     }
 
     .admin-tag {
@@ -81,6 +114,8 @@
       align-items: center;
       gap: 0.7rem;
       flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .btn {
@@ -95,6 +130,9 @@
       cursor: pointer;
       font-size: 0.85rem;
       transition: 0.2s ease;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .btn-sm {
@@ -167,6 +205,7 @@
 
     .container {
       width: min(1240px, 94%);
+      max-width: 100%;
       margin: 1.75rem auto 3rem;
     }
 
@@ -183,6 +222,8 @@
 
     .gate-card {
       width: min(400px, 100%);
+      max-width: 100%;
+      min-width: 0;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
@@ -228,7 +269,7 @@
     /* Grid & Cards */
     .two-col {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
       gap: 1.5rem;
       margin-bottom: 1.5rem;
     }
@@ -254,7 +295,7 @@
 
     .form-grid-2 {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.95rem;
     }
 
@@ -280,13 +321,19 @@
       font-size: 0.9rem;
     }
 
-    /* Table */
-    .table-wrap {
+    /* Keep wide data tables scrollable only within their responsive wrappers. */
+    .table-wrap,
+    .table-responsive {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       overflow-x: auto;
+      overscroll-behavior-x: contain;
     }
 
     table {
       width: 100%;
+      min-width: 760px;
       border-collapse: collapse;
       font-size: 0.87rem;
     }
@@ -296,6 +343,14 @@
       padding: 0.78rem 0.65rem;
       border-bottom: 1px solid var(--border-subtle);
       vertical-align: middle;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    code {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     th {
@@ -373,6 +428,8 @@
 
     .modal-box {
       width: min(480px, 100%);
+      max-width: 100%;
+      min-width: 0;
       background: var(--bg-card);
       border: 1px solid #334155;
       border-radius: 14px;
@@ -386,17 +443,63 @@
       padding: 1.1rem;
       margin: 1rem 0;
       font-size: 0.88rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    #receiptModalBody {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .text-emerald { color: var(--emerald); }
     .text-gold { color: var(--gold); }
     .text-cyan { color: var(--cyan); }
 
+    /* Stack admin grids and wrap the top actions at mobile widths. */
     @media (max-width: 920px) {
       .stats-grid,
       .two-col,
       .form-grid-2 {
         grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .topbar > div:first-child {
+        flex-wrap: wrap;
+      }
+
+      .top-actions {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      .top-actions .btn {
+        width: 100%;
+        padding: 0.5rem 0.35rem;
+        text-align: center;
+      }
+
+      .container {
+        width: 94%;
+        margin-top: 1rem;
+      }
+
+      .card {
+        padding: 1.1rem;
+      }
+
+      .modal-box {
+        padding: 1.1rem;
       }
     }
   </style>
@@ -469,8 +572,8 @@
       <h2>Pending Deposit & Transaction Receipts</h2>
       <p class="desc">Inspect uploaded payment receipts before approving. Approving starts the tier's withdrawal lock timer (Standard: 14 days, Pro: 7 days, VIP: 2 days).</p>
 
-      <div class="table-wrap">
-        <table>
+      <div class="table-wrap table-responsive">
+        <table class="admin-data-table">
           <!-- Each pending row includes the recorded coin amount beneath its USD value. -->
           <thead>
             <tr>
@@ -577,8 +680,8 @@
       <h2>Registered Investors & Balances</h2>
       <p class="desc">Overview of user plans, current balances, and withdrawal unlock schedules.</p>
 
-      <div class="table-wrap">
-        <table>
+      <div class="table-wrap table-responsive">
+        <table class="admin-data-table">
           <thead>
             <tr>
               <th>Investor</th>
