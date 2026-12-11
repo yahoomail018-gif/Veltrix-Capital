@@ -319,6 +319,12 @@ def verify_admin(req):
 # ==========================================
 # HTML PAGE & STATIC ASSET ROUTES
 # ==========================================
+# Keep uptime checks independent from database availability and connection startup.
+@app.route("/health", methods=["GET", "HEAD"])
+def health():
+    return "OK", 200
+
+
 # Serve the homepage at both the site root and /index.html, as linked by the templates.
 @app.route("/index.html")
 @app.route("/")
