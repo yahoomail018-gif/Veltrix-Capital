@@ -77,6 +77,7 @@ document.querySelectorAll("[data-password-toggle]").forEach((button) => {
 
 // Shared action feedback keeps loading states and timed banners consistent on every page.
 const feedbackTimers = new WeakMap();
+const ctaFallbackTimers = new WeakMap();
 
 if (!document.getElementById("sharedActionFeedbackStyles")) {
   const style = document.createElement("style");
@@ -100,7 +101,7 @@ if (!document.getElementById("sharedActionFeedbackStyles")) {
   document.head.appendChild(style);
 }
 
-// Preserve the original button markup and disabled state so any action can be restored safely.
+// Preserve markup, classes, pointer behavior, and disabled state so loading controls can be restored exactly.
 window.setButtonLoading = (button, isLoading, loadingText) => {
   if (!button) return;
 
@@ -108,8 +109,11 @@ window.setButtonLoading = (button, isLoading, loadingText) => {
     if (button.dataset.loadingOriginalHtml === undefined) {
       button.dataset.loadingOriginalHtml = button.innerHTML;
       button.dataset.loadingOriginalDisabled = String(button.disabled === true);
+      button.dataset.loadingOriginalClassName = button.className;
+      button.dataset.loadingOriginalPointerEvents = button.style.pointerEvents;
     }
     if (button.tagName === "BUTTON") button.disabled = true;
+    button.classList.add("is-loading");
     button.setAttribute("aria-busy", "true");
     if (button.tagName === "A") button.setAttribute("aria-disabled", "true");
 
@@ -120,14 +124,33 @@ window.setButtonLoading = (button, isLoading, loadingText) => {
     return;
   }
 
-  if (button.dataset.loadingOriginalHtml !== undefined) {
-    button.innerHTML = button.dataset.loadingOriginalHtml;
-    if (button.tagName === "BUTTON") {
-      button.disabled = button.dataset.loadingOriginalDisabled === "true";
-    }
-    delete button.dataset.loadingOriginalHtml;
-    delete button.dataset.loadingOriginalDisabled;
+  const fallbackTimer = ctaFallbackTimers.get(button);
+  if (fallbackTimer) window.clearTimeout(fallbackTimer);
+  ctaFallbackTimers.delete(button);
+
+  const originalHtml = button.dataset.loadingOriginalHtml ?? button.dataset.originalHtml;
+  if (originalHtml !== undefined) {
+    button.innerHTML = originalHtml;
   }
+  if (button.tagName === "BUTTON") {
+    const originalDisabled = button.dataset.loadingOriginalDisabled
+      ?? button.dataset.originalDisabled;
+    button.disabled = originalDisabled === "true";
+  }
+  if (button.dataset.loadingOriginalClassName !== undefined) {
+    button.className = button.dataset.loadingOriginalClassName;
+  } else {
+    button.classList.remove("is-loading", "loading", "is-disabled", "disabled");
+  }
+  if (button.dataset.loadingOriginalPointerEvents !== undefined) {
+    button.style.pointerEvents = button.dataset.loadingOriginalPointerEvents;
+  } else {
+    button.style.removeProperty("pointer-events");
+  }
+  delete button.dataset.loadingOriginalHtml;
+  delete button.dataset.loadingOriginalDisabled;
+  delete button.dataset.loadingOriginalClassName;
+  delete button.dataset.loadingOriginalPointerEvents;
   button.removeAttribute("aria-busy");
   button.removeAttribute("aria-disabled");
 };
@@ -188,8 +211,35 @@ document.querySelectorAll("a.btn[href]").forEach((link) => {
       || event.shiftKey || event.altKey || link.target || link.hasAttribute("download")) return;
     const destination = new URL(link.href, window.location.href);
     if (destination.origin !== window.location.origin || destination.hash) return;
+    if (link.getAttribute("aria-busy") === "true") return;
+    if (link.dataset.loadingOriginalHtml === undefined) {
+      link.dataset.originalHtml = link.innerHTML;
+    }
     window.setButtonLoading(link, true, "Opening...");
+    // If a click does not complete navigation, remove its spinner instead of leaving it stuck.
+    const fallbackTimer = window.setTimeout(() => {
+      window.setButtonLoading(link, false);
+    }, 4000);
+    ctaFallbackTimers.set(link, fallbackTimer);
   });
+});
+
+// pageshow runs on both normal loads and bfcache restores, clearing stale CTA loading states on Back.
+function restoreLoadingActionStates() {
+  document.querySelectorAll(
+    "[data-original-html], [data-loading-original-html], [aria-busy=\"true\"]",
+  ).forEach((button) => {
+    window.setButtonLoading(button, false);
+  });
+}
+
+window.addEventListener("pageshow", restoreLoadingActionStates);
+
+// Restore actions when a tab becomes visible again, including mobile browser Back/Forward returns.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    restoreLoadingActionStates();
+  }
 });
 
 // The dashboard drawer is keyboard- and touch-operable and closes after navigation or Escape.
