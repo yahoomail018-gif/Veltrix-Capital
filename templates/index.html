@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Top Navigation -->
+  <!-- Header improvement: compact brand and consistently sized action controls -->
   <header class="navbar">
     <div class="container nav-inner">
       <a href="index.html" class="brand">
@@ -16,11 +16,28 @@
       </a>
 
       <nav class="nav-links">
-        <a href="#plans">Plans</a>
-        <a href="#calculator">Calculator</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="login.html" class="btn btn-outline">Login</a>
-        <a href="register.html" class="btn btn-primary">Get Started</a>
+        <div class="nav-section-links">
+          <a href="#plans">Plans</a>
+          <a href="#calculator">Calculator</a>
+          <a href="#how-it-works">How It Works</a>
+        </div>
+
+        <details class="mobile-menu">
+          <summary aria-label="Open navigation menu">
+            <span class="menu-icon" aria-hidden="true"></span>
+            <span class="menu-label">Menu</span>
+          </summary>
+          <div class="mobile-menu-links">
+            <a href="#plans">Plans</a>
+            <a href="#calculator">Calculator</a>
+            <a href="#how-it-works">How It Works</a>
+          </div>
+        </details>
+
+        <div class="nav-actions">
+          <a href="login.html" class="btn btn-outline nav-login">Login</a>
+          <a href="register.html" class="btn btn-primary nav-start">Get Started</a>
+        </div>
       </nav>
     </div>
   </header>
@@ -209,17 +226,35 @@
     </div>
   </section>
 
-  <!-- Footer -->
+  <!-- Footer improvement: spacious, responsive brand/navigation/disclaimer layout -->
   <footer class="footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>Veltrix Capital</strong> — Global Crypto Investment Platform
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <strong>Veltrix Capital</strong>
+          <p>A global digital asset investment platform for structured crypto plans and transparent profit tracking.</p>
+        </div>
+
+        <nav class="footer-column" aria-label="Platform links">
+          <h3>Platform</h3>
+          <a href="#plans">Plans</a>
+          <a href="#calculator">Calculator</a>
+          <a href="#how-it-works">How It Works</a>
+        </nav>
+
+        <nav class="footer-column" aria-label="Account links">
+          <h3>Account</h3>
+          <a href="login.html">Login</a>
+          <a href="register.html">Register</a>
+          <a href="dashboard.html">Dashboard</a>
+        </nav>
       </div>
-      <div class="footer-links">
-        <a href="login.html">Login</a>
-        <a href="register.html">Register</a>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="admin.html">Admin</a>
+
+      <div class="footer-bottom">
+        <p class="risk-disclaimer">
+          <strong>Risk notice:</strong> Cryptocurrency investments are volatile and may result in loss. Returns are not guaranteed; invest only what you can afford to lose.
+        </p>
+        <p class="copyright">&copy; 2026 Veltrix Capital. All rights reserved.</p>
       </div>
     </div>
   </footer>
