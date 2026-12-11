@@ -130,6 +130,16 @@ def init_db():
             # Migrate existing deposit tables without disturbing previously stored receipt records.
             cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS crypto_amount NUMERIC(30, 12);")
             cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS crypto_symbol VARCHAR(12);")
+            # Ensure older databases also gain the exact approval timestamp used for live profit accrual.
+            cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS approved_at TIMESTAMP;")
+
+            # Backfill legacy approved rows safely: created_at is the nearest reliable
+            # timestamp available for deposits approved before approval tracking existed.
+            cur.execute("""
+                UPDATE deposits
+                SET approved_at = created_at
+                WHERE status = 'Approved' AND approved_at IS NULL;
+            """)
 
             # Stores investor profit withdrawal requests
             cur.execute("""
@@ -186,6 +196,39 @@ def create_alert(cur, user_id, title, message):
         INSERT INTO notifications (user_id, title, message)
         VALUES (%s, %s, %s);
     """, (user_id, title, message))
+
+
+# Profit accrues continuously from the exact approval timestamp.
+# The calculation is proportionally linear across elapsed seconds, so approved
+# deposits immediately show real profit without a cron job or stored counter update.
+def calculate_accrued_profit(deposits, now=None):
+    now = now or datetime.utcnow()
+    total = Decimal("0.00")
+    timing = []
+
+    for deposit in deposits:
+        if deposit.get("status") != "Approved":
+            continue
+
+        approved_at = deposit.get("approved_at")
+        if approved_at is None:
+            approved_at = deposit.get("created_at")
+        if not isinstance(approved_at, datetime):
+            continue
+
+        elapsed_seconds = max(0.0, (now - approved_at).total_seconds())
+        amount = Decimal(str(deposit.get("amount") or "0"))
+        daily_rate = Decimal(str(deposit.get("daily_rate") or "0"))
+        accrued = amount * daily_rate * Decimal(str(elapsed_seconds)) / Decimal("86400")
+        accrued = accrued.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        total += accrued
+
+        deposit["accrued_profit"] = float(accrued)
+        deposit["approved_at"] = approved_at.isoformat() + ("Z" if approved_at.tzinfo is None else "")
+        timing.append(approved_at)
+
+    total = total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return float(total), timing
 
 
 # Determine plan tier, daily ROI rate, and profit lock days from deposit amount
@@ -428,12 +471,17 @@ def api_dashboard():
             cur.execute("""
                 SELECT id, amount, tier_name, daily_rate, lock_days, crypto_network,
                        crypto_amount, crypto_symbol, tx_reference, receipt_filename,
-                       status, unlock_at, created_at
+                       status, approved_at, unlock_at, created_at
                 FROM deposits
                 WHERE user_id = %s
                 ORDER BY created_at DESC;
             """, (user["id"],))
             deposits = cur.fetchall()
+
+            # Calculate live accrual at response time from each exact approval timestamp.
+            live_accrued_profit, approval_times = calculate_accrued_profit(deposits)
+            earliest_approval = min(approval_times).isoformat() + "Z" if approval_times else None
+            latest_approval = max(approval_times).isoformat() + "Z" if approval_times else None
 
             cur.execute("""
                 SELECT id, title, message, is_read, created_at
@@ -450,6 +498,13 @@ def api_dashboard():
                 "wallets": wallets,
                 "deposits": deposits,
                 "notifications": notifications,
+                "profit": {
+                    "live_accrued_profit": live_accrued_profit,
+                    "earliest_approved_at": earliest_approval,
+                    "latest_approved_at": latest_approval,
+                    "calculated_at": datetime.utcnow().isoformat() + "Z",
+                    "method": "daily_rate * approved_amount * elapsed_seconds / 86400",
+                },
             })
     finally:
         conn.close()

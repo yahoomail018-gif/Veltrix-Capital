@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Investor Dashboard — Veltrix Capital</title>
+  <!-- Shared stylesheet supplies the professional dashboard/footer visual system. -->
+  <link rel="stylesheet" href="style.css" />
   <style>
     :root {
       --bg-main: #0b1120;
@@ -198,6 +200,19 @@
       padding: 0.9rem 1.15rem;
       margin-bottom: 1.5rem;
       font-size: 0.92rem;
+    }
+
+    .alert-banner > div {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    /* View All stays a compact, single-line action and never shrinks its text. */
+    .alert-banner .btn {
+      flex: 0 0 auto;
+      min-height: 38px;
+      white-space: nowrap;
+      padding: 0.48rem 0.85rem;
     }
 
     /* Stats Grid */
@@ -469,11 +484,22 @@
       letter-spacing: 0.04em;
     }
 
+    .deposit-history-table th:last-child,
+    .deposit-history-table td:last-child {
+      white-space: nowrap;
+      min-width: 92px;
+    }
+
     .status-badge {
       padding: 0.22rem 0.55rem;
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .status-pending {
@@ -550,6 +576,62 @@
     .text-gold { color: var(--gold); }
     .text-cyan { color: var(--cyan); }
 
+    /* Polished footer layout shared with the dashboard's dark visual system. */
+    .dashboard-footer {
+      border-top: 1px solid var(--border-subtle);
+      background: #080d19;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .dashboard-footer .dashboard-footer-inner {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 1.25rem 2rem;
+      margin: 0 auto;
+      padding: 2.25rem 0 1.35rem;
+    }
+
+    .dashboard-footer-brand strong {
+      display: block;
+      color: var(--text-primary);
+      font-size: 1.05rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .dashboard-footer-links {
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .dashboard-footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .dashboard-footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .dashboard-risk {
+      max-width: 760px;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .dashboard-copyright {
+      align-self: end;
+      justify-self: end;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+      width: 100%;
+      text-align: right;
+    }
+
     /* Compact navigation and actions into viewport-sized columns on phones. */
     @media (max-width: 900px) {
       .stats-grid,
@@ -561,20 +643,43 @@
 
     @media (max-width: 640px) {
       .topbar {
-        align-items: flex-start;
+        min-height: 60px;
+        padding: 0.55rem 3%;
+        align-items: center;
+        flex-wrap: nowrap;
+      }
+
+      .brand {
+        gap: 0.42rem;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        width: 30px;
+        height: 30px;
       }
 
       .top-actions {
-        display: grid;
-        width: 100%;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.5rem;
+        display: flex;
+        width: auto;
+        flex-wrap: nowrap;
+        gap: 0.35rem;
+        margin-left: auto;
+      }
+
+      .top-actions .btn:nth-of-type(2),
+      .top-actions a:nth-of-type(1) {
+        display: none;
       }
 
       .top-actions .btn {
-        width: 100%;
-        padding: 0.5rem 0.35rem;
+        width: auto;
+        min-height: 38px;
+        padding: 0.42rem 0.55rem;
         text-align: center;
+        white-space: nowrap;
+        font-size: 0.78rem;
       }
 
       .container {
@@ -583,7 +688,74 @@
       }
 
       .card {
-        padding: 1.1rem;
+        padding: 1.15rem;
+        border-radius: 12px;
+      }
+
+      .card h2 {
+        font-size: 1.08rem;
+        line-height: 1.35;
+        margin-bottom: 0.55rem;
+      }
+
+      .card .desc {
+        line-height: 1.55;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .stat-card {
+        padding: 1rem 0.85rem;
+        min-height: 116px;
+      }
+
+      .stat-card:first-child,
+      .stat-card:nth-child(2) {
+        min-height: 108px;
+      }
+
+      .stat-value {
+        font-size: 1.25rem;
+      }
+
+      .stat-sub {
+        font-size: 0.76rem;
+        line-height: 1.45;
+        margin-top: 0.3rem;
+      }
+
+      .alert-banner {
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.75rem;
+        font-size: 0.84rem;
+      }
+
+      .alert-banner .btn {
+        min-height: 36px;
+        padding: 0.42rem 0.7rem;
+        font-size: 0.78rem;
+      }
+
+      .dashboard-footer .dashboard-footer-inner {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding: 1.75rem 0 1.15rem;
+      }
+
+      .dashboard-footer-links {
+        justify-content: flex-start;
+        gap: 0.75rem 1rem;
+      }
+
+      .dashboard-risk,
+      .dashboard-copyright {
+        text-align: left;
+        justify-self: start;
       }
 
       .tabs {
@@ -877,6 +1049,26 @@
     </section>
   </main>
 
+  <!-- Footer improvement: structured dashboard footer with brand, links, risk notice, and copyright. -->
+  <footer class="dashboard-footer">
+    <div class="container dashboard-footer-inner">
+      <div class="dashboard-footer-brand">
+        <strong>Veltrix Capital</strong>
+        <p>Structured crypto investment plans and transparent account profit tracking.</p>
+      </div>
+      <nav class="dashboard-footer-links" aria-label="Dashboard footer navigation">
+        <a href="#tab-deposit" onclick="switchTab('deposit')">Deposit</a>
+        <a href="#tab-withdraw" onclick="switchTab('withdraw')">Withdraw</a>
+        <a href="#tab-alerts" onclick="switchTab('alerts')">Alerts</a>
+        <a href="login.html">Sign Out</a>
+      </nav>
+      <p class="dashboard-risk">
+        <strong>Risk notice:</strong> Cryptocurrency investments are volatile and may result in loss. Returns are not guaranteed; invest only what you can afford to lose.
+      </p>
+      <p class="dashboard-copyright">&copy; 2026 Veltrix Capital. All rights reserved.</p>
+    </div>
+  </footer>
+
   <script>
     // Wallet destinations are loaded from the server with the rest of the user's dashboard data.
     let walletAddresses = {};
@@ -951,7 +1143,18 @@
 
         document.getElementById("statAvailable").textContent = formatMoney(user.available_balance);
         document.getElementById("statInvested").textContent = formatMoney(user.total_invested);
-        document.getElementById("statProfit").textContent = formatMoney(user.accumulated_profit);
+        // Live profit is calculated in the browser as a real-time view of the server's
+        // approval-timestamp accrual, while accumulated_profit retains manual/admin edits.
+        if (typeof window.refreshDashboardLiveProfit === "function") {
+          window.refreshDashboardLiveProfit(
+            user.accumulated_profit,
+            dashboardData.deposits,
+            dashboardData.profit
+          );
+        } else {
+          document.getElementById("statProfit").textContent =
+            formatMoney(Number(user.accumulated_profit) + Number(dashboardData.profit?.live_accrued_profit || 0));
+        }
 
         const activeTier = user.active_tier || "None";
         const dailyRate = Number(user.daily_rate);

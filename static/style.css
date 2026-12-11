@@ -816,3 +816,36 @@ canvas {
     white-space: normal;
   }
 }
+
+/* Dashboard-specific footer and 393px header/card safeguards. */
+.dashboard-footer {
+  border-top: 1px solid var(--border-subtle);
+  background: #080d19;
+  color: var(--text-muted);
+}
+
+.dashboard-footer-inner {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: 1.25rem 2rem;
+  margin: 0 auto;
+  padding: 2.25rem 0 1.35rem;
+}
+
+.dashboard-footer-brand strong,
+.dashboard-footer-links a,
+.dashboard-risk,
+.dashboard-copyright {
+  white-space: normal;
+}
+
+@media (max-width: 640px) {
+  .dashboard-footer-inner {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .dashboard-footer-links {
+    justify-content: flex-start;
+  }
+}

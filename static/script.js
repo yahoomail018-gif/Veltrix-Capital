@@ -181,6 +181,66 @@ document.querySelectorAll("a.btn[href]").forEach((link) => {
   });
 });
 
+// Dashboard-only live profit timer: approved deposits continue accruing from the exact
+// server approval timestamp, while manual accumulated-profit edits remain base balance.
+const dashboardProfitElement = document.getElementById("statProfit");
+if (dashboardProfitElement) {
+  window.dashboardLiveProfitState = {
+    baseProfit: 0,
+    deposits: [],
+    profitTiming: null,
+  };
+
+  window.refreshDashboardLiveProfit = (baseProfit, deposits, profitTiming) => {
+    const parsedBase = Number(baseProfit);
+    window.dashboardLiveProfitState.baseProfit = Number.isFinite(parsedBase) ? parsedBase : 0;
+    window.dashboardLiveProfitState.deposits = Array.isArray(deposits) ? deposits : [];
+    window.dashboardLiveProfitState.profitTiming = profitTiming || null;
+    window.updateDashboardLiveProfit();
+  };
+
+  window.updateDashboardLiveProfit = () => {
+    const state = window.dashboardLiveProfitState;
+    const nowMs = Date.now();
+    let liveProfit = 0;
+
+    // Recalculate continuously in the browser as a presentation layer only.
+    // The backend /api/dashboard response is the authoritative exact calculation.
+    state.deposits.forEach((deposit) => {
+      if (deposit.status !== "Approved" || !deposit.approved_at) return;
+      const amount = Number(deposit.amount);
+      const dailyRate = Number(deposit.daily_rate);
+      const approvedMs = Date.parse(deposit.approved_at);
+      if (!Number.isFinite(amount) || !Number.isFinite(dailyRate)
+        || !Number.isFinite(approvedMs)) return;
+      const elapsedSeconds = Math.max(0, (nowMs - approvedMs) / 1000);
+      liveProfit += amount * dailyRate * elapsedSeconds / 86400;
+    });
+
+    const total = state.baseProfit + liveProfit;
+    dashboardProfitElement.textContent = `$${total.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+
+    const liveSubtext = document.getElementById("statLockStatus");
+    if (liveSubtext) {
+      liveSubtext.textContent = liveProfit > 0
+        ? "Live profit • accruing from approval time"
+        : "No approved deposit profit yet";
+    }
+  };
+
+  window.setInterval(window.updateDashboardLiveProfit, 1000);
+
+  // Refetch at a low interval so approval changes and manual admin edits stay in sync.
+  window.setInterval(() => {
+    if (typeof window.loadDashboardSummary === "function") {
+      window.loadDashboardSummary();
+    }
+  }, 30000);
+}
+
 // Admin panel state and all displayed records come from the protected database overview API.
 const adminGate = document.getElementById("adminGate");
 if (adminGate) {
