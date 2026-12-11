@@ -1,7 +1,7 @@
 import json
 import math
 import os
-import random
+import secrets
 import threading
 import time
 import urllib.request
@@ -439,21 +439,34 @@ def api_login():
         conn.close()
 
 
-# Generate a temporary 6-digit password reset code
+# Generate a temporary 6-digit password reset code for a registered email or phone.
 @app.route("/api/forgot-password/request", methods=["POST"])
 def api_forgot_request():
-    data = request.get_json(force=True)
-    email = (data.get("email") or "").strip().lower()
-    code = f"{random.randint(100000, 999999)}"
-    expiry = datetime.utcnow() + timedelta(minutes=20)
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Choose email or phone and enter your registered contact."}), 400
+    raw_method = data.get("method")
+    method = raw_method.strip().lower() if isinstance(raw_method, str) else ""
+    raw_identifier = data.get("identifier") or data.get("email") or data.get("phone") or ""
+    identifier = raw_identifier.strip() if isinstance(raw_identifier, str) else ""
+    if not method:
+        method = "phone" if data.get("phone") else "email"
+    if method not in {"email", "phone"} or not identifier:
+        return jsonify({"error": "Choose email or phone and enter your registered contact."}), 400
+
+    code = f"{secrets.randbelow(900000) + 100000}"
+    expiry = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=20)
 
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT id FROM users WHERE email = %s;", (email,))
+            if method == "email":
+                cur.execute("SELECT id FROM users WHERE LOWER(email) = LOWER(%s);", (identifier.lower(),))
+            else:
+                cur.execute("SELECT id FROM users WHERE phone = %s;", (identifier,))
             user = cur.fetchone()
             if not user:
-                return jsonify({"error": "No account found with that email."}), 404
+                return jsonify({"error": f"No account found with that {method}."}), 404
 
             cur.execute("""
                 UPDATE users
@@ -461,30 +474,64 @@ def api_forgot_request():
                 WHERE id = %s;
             """, (code, expiry, user["id"]))
         conn.commit()
-        return jsonify({"message": "Reset code generated.", "preview_code": code})
+        if method == "phone":
+            return jsonify({
+                "message": "SMS delivery is not configured; use the demo code below.",
+                "channel": "phone",
+                "delivery_status": "demo",
+                "preview_code": code,
+            })
+        return jsonify({
+            "message": "Email delivery is not configured; use the demo code below.",
+            "channel": "email",
+            "delivery_status": "demo",
+            "preview_code": code,
+        })
     finally:
         conn.close()
 
 
-# Verify reset code and save the new password
+# Verify a stored reset code by email or phone, then consume it while changing the password.
 @app.route("/api/forgot-password/reset", methods=["POST"])
 def api_forgot_reset():
-    data = request.get_json(force=True)
-    email = (data.get("email") or "").strip().lower()
-    code = (data.get("code") or "").strip()
-    new_password = data.get("new_password") or ""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Enter your registered contact, reset code, and new password."}), 400
+    raw_method = data.get("method")
+    method = raw_method.strip().lower() if isinstance(raw_method, str) else ""
+    raw_identifier = data.get("identifier") or data.get("email") or data.get("phone") or ""
+    identifier = raw_identifier.strip() if isinstance(raw_identifier, str) else ""
+    raw_code = data.get("code")
+    code = raw_code.strip() if isinstance(raw_code, str) else ""
+    new_password = data.get("new_password")
+    if not method:
+        method = "phone" if data.get("phone") else "email"
 
-    if len(new_password) < 6:
+    if method not in {"email", "phone"} or not identifier:
+        return jsonify({"error": "Choose email or phone and enter the registered contact."}), 400
+    if not code.isdigit() or len(code) != 6:
+        return jsonify({"error": "Enter the 6-digit reset code."}), 400
+    if not isinstance(new_password, str) or len(new_password) < 6:
         return jsonify({"error": "New password must be at least 6 characters."}), 400
 
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT id, reset_code, reset_expiry FROM users WHERE email = %s;", (email,))
+            if method == "email":
+                cur.execute(
+                    "SELECT id, reset_code, reset_expiry FROM users WHERE LOWER(email) = LOWER(%s);",
+                    (identifier.lower(),),
+                )
+            else:
+                cur.execute(
+                    "SELECT id, reset_code, reset_expiry FROM users WHERE phone = %s;",
+                    (identifier,),
+                )
             user = cur.fetchone()
             if not user or user["reset_code"] != code:
                 return jsonify({"error": "Invalid reset code."}), 400
-            if user["reset_expiry"] and datetime.utcnow() > user["reset_expiry"]:
+            now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+            if not user["reset_expiry"] or now_utc >= user["reset_expiry"]:
                 return jsonify({"error": "Reset code has expired."}), 400
 
             cur.execute("""
@@ -599,6 +646,54 @@ def api_dashboard():
                 conn.close()
             except Exception:
                 app.logger.exception("Unable to close dashboard database connection.")
+
+
+# Persist the current investor's read state when alerts are opened or explicitly cleared.
+@app.route("/api/notifications/read-all", methods=["POST"])
+def api_mark_notifications_read():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"error": "Sign in to update alerts."}), 401
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                UPDATE notifications
+                SET is_read = TRUE
+                WHERE user_id = %s AND is_read = FALSE
+                RETURNING id;
+            """, (user_id,))
+            updated_count = len(cur.fetchall())
+        conn.commit()
+        return jsonify({"message": "All alerts marked as read.", "updated_count": updated_count})
+    finally:
+        conn.close()
+
+
+# Let investors persist a single alert's read state without affecting other notifications.
+@app.route("/api/notifications/<int:notification_id>/read", methods=["POST"])
+def api_mark_notification_read(notification_id: int):
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"error": "Sign in to update alerts."}), 401
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                UPDATE notifications
+                SET is_read = TRUE
+                WHERE id = %s AND user_id = %s
+                RETURNING id;
+            """, (notification_id, user_id))
+            notification = cur.fetchone()
+            if not notification:
+                return jsonify({"error": "Alert not found."}), 404
+        conn.commit()
+        return jsonify({"message": "Alert marked as read.", "notification_id": notification_id})
+    finally:
+        conn.close()
 
 
 # Submit a new deposit ($100 minimum) with transaction receipt image data

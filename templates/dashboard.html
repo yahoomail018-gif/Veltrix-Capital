@@ -242,33 +242,6 @@
       color: var(--gold);
     }
 
-    /* Alert Banner */
-    .alert-banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 12px;
-      padding: 0.9rem 1.15rem;
-      margin-bottom: 1.5rem;
-      font-size: 0.92rem;
-    }
-
-    .alert-banner > div {
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    /* View All stays a compact, single-line action and never shrinks its text. */
-    .alert-banner .btn {
-      flex: 0 0 auto;
-      min-height: 38px;
-      white-space: nowrap;
-      padding: 0.48rem 0.85rem;
-    }
-
     /* Stats Grid */
     .stats-grid {
       display: grid;
@@ -647,12 +620,13 @@
       margin-bottom: 0.75rem;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 1rem;
     }
 
     .notif-item.unread {
       border-left: 3px solid var(--emerald);
+      background: linear-gradient(100deg, rgba(16, 185, 129, 0.07), var(--bg-main) 38%);
     }
 
     .notif-title {
@@ -664,6 +638,8 @@
     .notif-msg {
       color: var(--text-muted);
       font-size: 0.86rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
     }
 
     .feedback {
@@ -885,19 +861,6 @@
         margin-top: 0.3rem;
       }
 
-      .alert-banner {
-        align-items: center;
-        gap: 0.65rem;
-        padding: 0.75rem;
-        font-size: 0.84rem;
-      }
-
-      .alert-banner .btn {
-        min-height: 36px;
-        padding: 0.42rem 0.7rem;
-        font-size: 0.78rem;
-      }
-
       .dashboard-footer .dashboard-footer-inner {
         grid-template-columns: 1fr;
         gap: 1rem;
@@ -933,10 +896,11 @@
 </head>
 <body>
   <header class="topbar">
-    <a href="index.html" class="brand">
+    <!-- The logo is intentionally non-navigating; use Back to Home in the menu instead. -->
+    <div class="brand">
       <span class="brand-mark">V</span>
       <span>Veltrix <strong>Capital</strong></span>
-    </a>
+    </div>
 
     <div class="top-actions">
       <button type="button" class="btn btn-outline" onclick="switchTab('alerts')">
@@ -959,6 +923,7 @@
         <button type="button" onclick="switchTab('profile')">Profile</button>
         <a href="/admin.html">Admin View</a>
         <a href="/logout">Sign Out</a>
+        <a href="/">Back to Home</a>
       </div>
     </nav>
   </header>
@@ -972,13 +937,17 @@
       <span id="activeTierBadge" class="tier-pill">Active Plan: None</span>
     </div>
 
-    <!-- Latest Alert Banner -->
+    <!-- A clean latest-alert preview links into the persistent alerts panel below. -->
     <div class="alert-banner" id="latestAlertBanner">
-      <div>
-        <strong class="text-emerald">Latest Alert:</strong>
-        <span id="latestAlertText">No alerts yet</span>
+      <div class="latest-alert-copy">
+        <p class="latest-alert-label">Latest account alert</p>
+        <h2 id="latestAlertTitle">No recent alerts</h2>
+        <p id="latestAlertText">Account updates will appear here.</p>
+        <time id="latestAlertDate"></time>
       </div>
-      <button type="button" class="btn btn-outline" onclick="switchTab('alerts')">View All</button>
+      <button type="button" class="btn btn-outline" onclick="switchTab('alerts')">
+        View Alerts <span class="unread-count" aria-label="unread alerts">0</span>
+      </button>
     </div>
 
     <!-- Balance & Lock Summary -->
@@ -1168,7 +1137,7 @@
     <!-- TAB 3: ALERTS & NOTIFICATIONS -->
     <section id="tab-alerts" class="tab-panel">
       <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <div class="alerts-toolbar">
           <div>
             <h2>Account Alerts & Balance Notifications</h2>
             <p class="desc" style="margin-bottom: 0;">Alerts appear here whenever your balance is edited by admin or a deposit/withdrawal is updated.</p>
@@ -1180,6 +1149,7 @@
         <div id="notificationsList">
           <p class="notif-msg">No alerts yet</p>
         </div>
+        <div id="alertsFeedback" class="feedback" role="status" aria-live="polite"></div>
       </div>
     </section>
 
@@ -1480,20 +1450,23 @@
     function renderNotifications(notifications) {
       const list = document.getElementById("notificationsList");
       const unreadCount = notifications.filter((notification) => !notification.is_read).length;
-      document.querySelectorAll(".unread-count").forEach((badge) => {
-        badge.textContent = String(unreadCount);
-      });
+      updateUnreadCount(unreadCount);
       list.replaceChildren();
 
       if (notifications.length === 0) {
         list.textContent = "No alerts yet";
-        document.getElementById("latestAlertText").textContent = "No alerts yet";
+        document.getElementById("latestAlertTitle").textContent = "No recent alerts";
+        document.getElementById("latestAlertText").textContent = "Account updates will appear here.";
+        document.getElementById("latestAlertDate").textContent = "";
         return;
       }
 
       const latest = notifications[0];
-      document.getElementById("latestAlertText").textContent =
-        `${latest.title || "Alert"}: ${latest.message || ""}`;
+      document.getElementById("latestAlertTitle").textContent = latest.title || "Account alert";
+      document.getElementById("latestAlertText").textContent = latest.message || "";
+      const latestDate = latest.created_at ? new Date(latest.created_at) : null;
+      document.getElementById("latestAlertDate").textContent =
+        latestDate && !Number.isNaN(latestDate.getTime()) ? latestDate.toLocaleString() : "";
 
       notifications.forEach((notification) => {
         const isUnread = !notification.is_read;
@@ -1501,6 +1474,7 @@
         item.className = `notif-item${isUnread ? " unread" : ""}`;
 
         const details = document.createElement("div");
+        details.className = "notif-content";
         const title = document.createElement("div");
         title.className = "notif-title";
         title.textContent = notification.title || "Alert";
@@ -1508,13 +1482,76 @@
         message.className = "notif-msg";
         message.textContent = notification.message || "";
         details.append(title, message);
+        const notificationDate = notification.created_at ? new Date(notification.created_at) : null;
+        if (notificationDate && !Number.isNaN(notificationDate.getTime())) {
+          const date = document.createElement("time");
+          date.className = "notif-meta";
+          date.dateTime = notificationDate.toISOString();
+          date.textContent = notificationDate.toLocaleString();
+          details.append(date);
+        }
 
         const badge = document.createElement("span");
         badge.className = `status-badge ${isUnread ? "status-approved" : "status-read"}`;
         badge.textContent = isUnread ? "New" : "Read";
-        item.append(details, badge);
+        const actions = document.createElement("div");
+        actions.className = "notif-actions";
+        actions.append(badge);
+        if (isUnread) {
+          const readButton = document.createElement("button");
+          readButton.type = "button";
+          readButton.className = "notif-read-button";
+          readButton.textContent = "Mark read";
+          readButton.setAttribute("aria-label", `Mark ${notification.title || "alert"} as read`);
+          readButton.addEventListener("click", () => markNotificationRead(notification.id, readButton));
+          actions.append(readButton);
+        }
+        item.append(details, actions);
         list.append(item);
       });
+
+      // If the investor opened Alerts before the snapshot arrived, persist that read action now.
+      if (document.getElementById("tab-alerts").classList.contains("active") && unreadCount > 0) {
+        markAllRead();
+      }
+    }
+
+    function updateUnreadCount(count = document.querySelectorAll(".notif-item.unread").length) {
+      window.setUnreadAlertCount(count);
+    }
+
+    let alertReadRequestInProgress = false;
+
+    async function markNotificationRead(notificationId, button) {
+      if (!notificationId) return;
+      const status = document.getElementById("alertsFeedback");
+      window.setButtonLoading(button, true, "Saving...");
+      try {
+        const response = await fetch(`/api/notifications/${encodeURIComponent(notificationId)}/read`, {
+          method: "POST",
+          credentials: "same-origin",
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Unable to update this alert.");
+
+        const item = button.closest(".notif-item");
+        if (item) {
+          item.classList.remove("unread");
+          const badge = item.querySelector(".status-badge");
+          if (badge) {
+            badge.className = "status-badge status-read";
+            badge.textContent = "Read";
+          }
+          button.remove();
+        }
+        updateUnreadCount();
+        window.showStatusMessage(status, "Alert marked as read.", "success");
+        await loadDashboardSummary();
+      } catch (error) {
+        console.error("Unable to mark alert as read:", error);
+        window.showStatusMessage(status, error.message || "Unable to update this alert.", "error");
+        window.setButtonLoading(button, false);
+      }
     }
 
     // Show a real empty state until the authenticated deposit history has been loaded.
@@ -1607,6 +1644,9 @@
         p.classList.remove("active");
       });
       document.getElementById(`tab-${tabName}`).classList.add("active");
+      if (tabName === "alerts") {
+        markAllRead();
+      }
     }
 
     function updateDepositAddress() {
@@ -1866,21 +1906,41 @@
       window.setButtonLoading(submitButton, false);
     });
 
-    // Marking notifications is synchronous locally, but still reflects the action immediately.
-    function markAllRead(button) {
-      window.setButtonLoading(button, true, "Updating...");
-      document.querySelectorAll(".notif-item.unread").forEach((item) => {
-        item.classList.remove("unread");
-        const badge = item.querySelector(".status-badge");
-        if (badge) {
-          badge.className = "status-badge status-read";
-          badge.textContent = "Read";
-        }
-      });
-      document.querySelectorAll(".unread-count").forEach((badge) => {
-        badge.textContent = "0";
-      });
-      window.setButtonLoading(button, false);
+    // Persist the read-all action first, then refresh from the backend's canonical alert state.
+    async function markAllRead(button) {
+      if (alertReadRequestInProgress
+        || document.querySelectorAll(".notif-item.unread").length === 0) return;
+
+      alertReadRequestInProgress = true;
+      const status = document.getElementById("alertsFeedback");
+      if (button) window.setButtonLoading(button, true, "Updating...");
+      try {
+        const response = await fetch("/api/notifications/read-all", {
+          method: "POST",
+          credentials: "same-origin",
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Unable to mark alerts as read.");
+
+        document.querySelectorAll(".notif-item.unread").forEach((item) => {
+          item.classList.remove("unread");
+          const badge = item.querySelector(".status-badge");
+          if (badge) {
+            badge.className = "status-badge status-read";
+            badge.textContent = "Read";
+          }
+          item.querySelector(".notif-read-button")?.remove();
+        });
+        updateUnreadCount(0);
+        window.showStatusMessage(status, "All alerts marked as read.", "success");
+        await loadDashboardSummary();
+      } catch (error) {
+        console.error("Unable to mark alerts as read:", error);
+        window.showStatusMessage(status, error.message || "Unable to mark alerts as read.", "error");
+      } finally {
+        alertReadRequestInProgress = false;
+        if (button) window.setButtonLoading(button, false);
+      }
     }
 
     updateDepositAddress();

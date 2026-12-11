@@ -166,6 +166,17 @@ window.clearStatusMessage = (element) => {
   element.textContent = "";
 };
 
+// Keep every desktop, mobile, and latest-alert unread badge synchronized from one count.
+window.setUnreadAlertCount = (count) => {
+  const parsedCount = Number(count);
+  const displayCount = Number.isFinite(parsedCount)
+    ? String(Math.max(0, Math.floor(parsedCount)))
+    : "0";
+  document.querySelectorAll(".unread-count").forEach((badge) => {
+    badge.textContent = displayCount;
+  });
+};
+
 // Retain the auth helper names as backwards-compatible aliases to the shared implementation.
 window.setAuthButtonLoading = (button, message) => window.setButtonLoading(button, true, message);
 window.restoreAuthButton = (button) => window.setButtonLoading(button, false);
