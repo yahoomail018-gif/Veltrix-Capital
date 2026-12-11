@@ -5,9 +5,9 @@ import random
 import threading
 import time
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
-from flask import Flask, jsonify, render_template, request, session
+from flask import Flask, jsonify, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -198,11 +198,13 @@ def create_alert(cur, user_id, title, message):
     """, (user_id, title, message))
 
 
-# Profit accrues continuously from the exact approval timestamp.
-# The calculation is proportionally linear across elapsed seconds, so approved
-# deposits immediately show real profit without a cron job or stored counter update.
+# Accrue profit only for fully completed 24-hour periods from the exact approval timestamp.
 def calculate_accrued_profit(deposits, now=None):
-    now = now or datetime.utcnow()
+    now_utc = now or datetime.now(timezone.utc)
+    if now_utc.tzinfo is None:
+        now_utc = now_utc.replace(tzinfo=timezone.utc)
+    else:
+        now_utc = now_utc.astimezone(timezone.utc)
     total = Decimal("0.00")
     timing = []
 
@@ -216,19 +218,72 @@ def calculate_accrued_profit(deposits, now=None):
         if not isinstance(approved_at, datetime):
             continue
 
-        elapsed_seconds = max(0.0, (now - approved_at).total_seconds())
+        if approved_at.tzinfo is None:
+            approved_at_utc = approved_at.replace(tzinfo=timezone.utc)
+        else:
+            approved_at_utc = approved_at.astimezone(timezone.utc)
+        completed_days = max(
+            0,
+            int((now_utc - approved_at_utc).total_seconds() // 86400),
+        )
         amount = Decimal(str(deposit.get("amount") or "0"))
         daily_rate = Decimal(str(deposit.get("daily_rate") or "0"))
-        accrued = amount * daily_rate * Decimal(str(elapsed_seconds)) / Decimal("86400")
+        accrued = amount * daily_rate * Decimal(completed_days)
         accrued = accrued.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         total += accrued
 
         deposit["accrued_profit"] = float(accrued)
-        deposit["approved_at"] = approved_at.isoformat() + ("Z" if approved_at.tzinfo is None else "")
-        timing.append(approved_at)
+        deposit["approved_at"] = approved_at_utc.isoformat().replace("+00:00", "Z")
+        if not deposit.get("unlock_at") and deposit.get("lock_days") is not None:
+            deposit["unlock_at"] = approved_at_utc + timedelta(days=int(deposit["lock_days"]))
+        timing.append(approved_at_utc.replace(tzinfo=None))
 
     total = total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     return float(total), timing
+
+
+def dashboard_timestamp(value):
+    """Serialize database timestamps as UTC ISO strings for consistent browser parsing."""
+    if not isinstance(value, datetime):
+        return value
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    else:
+        value = value.astimezone(timezone.utc)
+    return value.isoformat().replace("+00:00", "Z")
+
+
+def dashboard_number(value):
+    """Keep dashboard balance fields numeric and finite even if legacy rows are malformed."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+    return number if math.isfinite(number) else 0.0
+
+
+def empty_dashboard_payload():
+    """Provide one complete, safe response shape for signed-out and database-error cases."""
+    now_utc = datetime.now(timezone.utc)
+    return {
+        "user": None,
+        "balances": {
+            "available_balance": 0.0,
+            "total_invested": 0.0,
+            "accumulated_profit": 0.0,
+        },
+        "wallets": {},
+        "deposits": [],
+        "notifications": [],
+        "profit": {
+            "live_accrued_profit": 0.0,
+            "earliest_approved_at": None,
+            "latest_approved_at": None,
+            "calculated_at": dashboard_timestamp(now_utc),
+            "method": "daily_rate * approved_amount * completed_24_hour_periods",
+        },
+        "error": None,
+    }
 
 
 # Determine plan tier, daily ROI rate, and profit lock days from deposit amount
@@ -289,6 +344,13 @@ def forgot_password():
 @app.route("/dashboard.html")
 def dashboard():
     return render_template("dashboard.html")
+
+
+@app.route("/logout")
+def logout():
+    # Clear the authenticated session before sending the visitor to the login page.
+    session.clear()
+    return redirect("/login.html")
 
 
 @app.route("/admin.html")
@@ -447,14 +509,14 @@ def api_crypto_rates():
     return jsonify({"rates": get_crypto_rates()})
 
 
-# Fetch user profile, balances, deposit wallets, deposit history, and notifications
+# Fetch a complete dashboard snapshot with safe defaults when the session or database is unavailable.
 @app.route("/api/dashboard", methods=["GET"])
 def api_dashboard():
-    conn = get_db()
+    payload = empty_dashboard_payload()
+    conn = None
     try:
+        conn = get_db()
         with conn.cursor() as cur:
-            # Only return a balance for the account in this session; the dashboard must not
-            # fall back to another user's record when no one is signed in.
             user_id = session.get("user_id")
             if user_id:
                 cur.execute("SELECT * FROM users WHERE id = %s;", (user_id,))
@@ -463,10 +525,13 @@ def api_dashboard():
                 user = None
 
             cur.execute("SELECT network_key, wallet_address FROM platform_wallets;")
-            wallets = {row["network_key"]: row["wallet_address"] for row in cur.fetchall()}
+            payload["wallets"] = {
+                row["network_key"]: row["wallet_address"]
+                for row in cur.fetchall()
+            }
 
             if not user:
-                return jsonify({"user": None, "wallets": wallets, "deposits": [], "notifications": []})
+                return jsonify(payload)
 
             cur.execute("""
                 SELECT id, amount, tier_name, daily_rate, lock_days, crypto_network,
@@ -478,10 +543,16 @@ def api_dashboard():
             """, (user["id"],))
             deposits = cur.fetchall()
 
-            # Calculate live accrual at response time from each exact approval timestamp.
-            live_accrued_profit, approval_times = calculate_accrued_profit(deposits)
-            earliest_approval = min(approval_times).isoformat() + "Z" if approval_times else None
-            latest_approval = max(approval_times).isoformat() + "Z" if approval_times else None
+            # Use one UTC instant for both the discrete accrual calculation and the response.
+            now_utc = datetime.now(timezone.utc)
+            live_accrued_profit, approval_times = calculate_accrued_profit(deposits, now_utc)
+            for deposit in deposits:
+                deposit["amount"] = dashboard_number(deposit.get("amount"))
+                deposit["daily_rate"] = dashboard_number(deposit.get("daily_rate"))
+                deposit["accrued_profit"] = dashboard_number(deposit.get("accrued_profit"))
+                deposit["lock_days"] = int(dashboard_number(deposit.get("lock_days")))
+                for field in ("approved_at", "unlock_at", "created_at"):
+                    deposit[field] = dashboard_timestamp(deposit.get(field))
 
             cur.execute("""
                 SELECT id, title, message, is_read, created_at
@@ -490,24 +561,44 @@ def api_dashboard():
                 ORDER BY created_at DESC;
             """, (user["id"],))
             notifications = cur.fetchall()
+            for notification in notifications:
+                notification["created_at"] = dashboard_timestamp(notification.get("created_at"))
 
-            # Remove password hash before sending user info to the browser
+            # Exclude credentials and normalize all account amounts to finite JSON numbers.
             user.pop("password_hash", None)
-            return jsonify({
-                "user": user,
-                "wallets": wallets,
-                "deposits": deposits,
-                "notifications": notifications,
-                "profit": {
-                    "live_accrued_profit": live_accrued_profit,
-                    "earliest_approved_at": earliest_approval,
-                    "latest_approved_at": latest_approval,
-                    "calculated_at": datetime.utcnow().isoformat() + "Z",
-                    "method": "daily_rate * approved_amount * elapsed_seconds / 86400",
-                },
-            })
+            balance_fields = ("available_balance", "total_invested", "accumulated_profit")
+            for field in balance_fields:
+                user[field] = dashboard_number(user.get(field))
+            user["daily_rate"] = dashboard_number(user.get("daily_rate"))
+            user["lock_days"] = int(dashboard_number(user.get("lock_days")))
+            user["created_at"] = dashboard_timestamp(user.get("created_at"))
+            payload["user"] = user
+            payload["balances"] = {
+                field: user[field]
+                for field in balance_fields
+            }
+            payload["deposits"] = deposits
+            payload["notifications"] = notifications
+            payload["profit"] = {
+                "live_accrued_profit": live_accrued_profit,
+                "earliest_approved_at": dashboard_timestamp(min(approval_times)) if approval_times else None,
+                "latest_approved_at": dashboard_timestamp(max(approval_times)) if approval_times else None,
+                "calculated_at": dashboard_timestamp(now_utc),
+                "method": "daily_rate * approved_amount * completed_24_hour_periods",
+            }
+            return jsonify(payload)
+    except Exception:
+        # Return a whole, machine-readable default payload; never expose a partial database snapshot.
+        app.logger.exception("Unable to load dashboard data.")
+        payload = empty_dashboard_payload()
+        payload["error"] = "Dashboard data is temporarily unavailable."
+        return jsonify(payload), 503
     finally:
-        conn.close()
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                app.logger.exception("Unable to close dashboard database connection.")
 
 
 # Submit a new deposit ($100 minimum) with transaction receipt image data

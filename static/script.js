@@ -181,8 +181,31 @@ document.querySelectorAll("a.btn[href]").forEach((link) => {
   });
 });
 
-// Dashboard-only live profit timer: approved deposits continue accruing from the exact
-// server approval timestamp, while manual accumulated-profit edits remain base balance.
+// The dashboard drawer is keyboard- and touch-operable and closes after navigation or Escape.
+document.querySelectorAll("[data-mobile-menu-toggle]").forEach((toggle) => {
+  const menu = document.getElementById(toggle.getAttribute("aria-controls"));
+  if (!menu) return;
+
+  const setMenuOpen = (isOpen) => {
+    toggle.setAttribute("aria-expanded", String(isOpen));
+    menu.classList.toggle("is-open", isOpen);
+  };
+
+  toggle.addEventListener("click", () => {
+    setMenuOpen(toggle.getAttribute("aria-expanded") !== "true");
+  });
+  menu.querySelectorAll("a, button").forEach((item) => {
+    item.addEventListener("click", () => setMenuOpen(false));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setMenuOpen(false);
+  });
+  document.addEventListener("click", (event) => {
+    if (!menu.contains(event.target) && !toggle.contains(event.target)) setMenuOpen(false);
+  });
+});
+
+// Dashboard profit advances only after each approved deposit completes another 24-hour period.
 const dashboardProfitElement = document.getElementById("statProfit");
 if (dashboardProfitElement) {
   window.dashboardLiveProfitState = {
@@ -204,8 +227,7 @@ if (dashboardProfitElement) {
     const nowMs = Date.now();
     let liveProfit = 0;
 
-    // Recalculate continuously in the browser as a presentation layer only.
-    // The backend /api/dashboard response is the authoritative exact calculation.
+    // Keep browser rendering consistent with the server's whole-day accrual calculation.
     state.deposits.forEach((deposit) => {
       if (deposit.status !== "Approved" || !deposit.approved_at) return;
       const amount = Number(deposit.amount);
@@ -213,8 +235,8 @@ if (dashboardProfitElement) {
       const approvedMs = Date.parse(deposit.approved_at);
       if (!Number.isFinite(amount) || !Number.isFinite(dailyRate)
         || !Number.isFinite(approvedMs)) return;
-      const elapsedSeconds = Math.max(0, (nowMs - approvedMs) / 1000);
-      liveProfit += amount * dailyRate * elapsedSeconds / 86400;
+      const completedDays = Math.max(0, Math.floor((nowMs - approvedMs) / 86400000));
+      liveProfit += amount * dailyRate * completedDays;
     });
 
     const total = state.baseProfit + liveProfit;
@@ -226,19 +248,25 @@ if (dashboardProfitElement) {
     const liveSubtext = document.getElementById("statLockStatus");
     if (liveSubtext) {
       liveSubtext.textContent = liveProfit > 0
-        ? "Live profit • accruing from approval time"
+        ? "Profit posts every 24 hours from approval"
         : "No approved deposit profit yet";
+    }
+    if (typeof window.updateActivePlanCountdowns === "function") {
+      window.updateActivePlanCountdowns(nowMs);
     }
   };
 
   window.setInterval(window.updateDashboardLiveProfit, 1000);
 
-  // Refetch at a low interval so approval changes and manual admin edits stay in sync.
-  window.setInterval(() => {
+  // Retry dashboard refreshes in the background without interrupting the last valid display.
+  const scheduleDashboardRefresh = () => window.setTimeout(() => {
     if (typeof window.loadDashboardSummary === "function") {
-      window.loadDashboardSummary();
+      Promise.resolve(window.loadDashboardSummary()).finally(scheduleDashboardRefresh);
+    } else {
+      scheduleDashboardRefresh();
     }
   }, 30000);
+  scheduleDashboardRefresh();
 }
 
 // Admin panel state and all displayed records come from the protected database overview API.

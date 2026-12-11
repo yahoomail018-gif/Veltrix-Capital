@@ -150,6 +150,22 @@ canvas {
   white-space: nowrap;
 }
 
+/* Keep the unread-alert badge legible and consistent in both dashboard headers. */
+.unread-count {
+  display: inline-grid;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  margin-left: 0.35rem;
+  padding: 0 0.32rem;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  color: var(--emerald);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
 .mobile-menu {
   display: none;
   position: relative;
@@ -508,7 +524,7 @@ canvas {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr;
   gap: 2.5rem;
   align-items: start;
   padding-bottom: 2.25rem;
@@ -566,6 +582,13 @@ canvas {
   line-height: 1.65;
 }
 
+/* Give the institutional assurance copy the same readable footer treatment on each page. */
+.institutional-security-statement {
+  max-width: 760px;
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
 .copyright {
   flex-shrink: 0;
   font-size: 0.82rem;
@@ -594,6 +617,11 @@ canvas {
 
 .footer-links a:hover {
   color: var(--text-primary);
+}
+
+.dashboard-footer .institutional-security-statement {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
 }
 
 /* Utility Colors */
@@ -834,7 +862,7 @@ canvas {
 
 .dashboard-footer-brand strong,
 .dashboard-footer-links a,
-.dashboard-risk,
+.dashboard-security-copy,
 .dashboard-copyright {
   white-space: normal;
 }
