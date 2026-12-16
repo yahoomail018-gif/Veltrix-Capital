@@ -33,6 +33,8 @@ body {
   color: var(--text-primary);
   line-height: 1.6;
   overflow-wrap: anywhere;
+  /* Reserve room for the fixed site-wide action bar at every viewport size. */
+  padding-bottom: 5.25rem;
 }
 
 main,
@@ -617,6 +619,53 @@ canvas {
 
 .footer-links a:hover {
   color: var(--text-primary);
+}
+
+/* Keep the primary Deposit, Withdrawal, and Support actions fixed above mobile browser safe areas. */
+.fixed-action-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 999;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  padding: 0.65rem max(4%, env(safe-area-inset-right)) calc(0.65rem + env(safe-area-inset-bottom)) max(4%, env(safe-area-inset-left));
+  border-top: 1px solid #334155;
+  background: rgba(8, 13, 25, 0.98);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32);
+}
+
+.fixed-action-bar a,
+.fixed-action-bar button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.4rem;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #111827;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.87rem;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.fixed-action-bar a:first-child,
+.fixed-action-bar button:first-child {
+  border-color: var(--emerald);
+  background: var(--emerald);
+  color: #04130d;
+}
+
+.fixed-action-bar a:hover,
+.fixed-action-bar button:hover {
+  filter: brightness(1.12);
 }
 
 .dashboard-footer .institutional-security-statement {

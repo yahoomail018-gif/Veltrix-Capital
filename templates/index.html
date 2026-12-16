@@ -66,15 +66,15 @@
         <h3>Tier Snapshot</h3>
         <div class="snapshot-row">
           <span>Standard ($100–$499)</span>
-          <strong class="text-cyan">6.250% / day • 2 wks lock</strong>
+          <strong class="text-cyan">6.250% / day • 30-day lock</strong>
         </div>
         <div class="snapshot-row">
           <span>Pro ($500–$1,999)</span>
-          <strong class="text-emerald">8.000% / day • 1 wk lock</strong>
+          <strong class="text-emerald">8.000% / day • 30-day lock</strong>
         </div>
         <div class="snapshot-row">
           <span>VIP ($2,000+)</span>
-          <strong class="text-gold">10.000% / day • 2 days lock</strong>
+          <strong class="text-gold">10.000% / day • 30-day lock</strong>
         </div>
       </div>
     </div>
@@ -99,13 +99,13 @@
           <div class="form-group">
             <label>Select Plan Tier</label>
             <div class="tier-buttons" id="tierButtons">
-              <button type="button" class="tier-btn" data-rate="0.0625" data-lock="14 days (2 weeks)" data-name="Standard">
+              <button type="button" class="tier-btn" data-rate="0.0625" data-lock="30 days" data-name="Standard">
                 Standard (6.250%)
               </button>
-              <button type="button" class="tier-btn active" data-rate="0.08" data-lock="7 days (1 week)" data-name="Pro">
+              <button type="button" class="tier-btn active" data-rate="0.08" data-lock="30 days" data-name="Pro">
                 Pro (8.000%)
               </button>
-              <button type="button" class="tier-btn" data-rate="0.10" data-lock="2 days" data-name="VIP">
+              <button type="button" class="tier-btn" data-rate="0.10" data-lock="30 days" data-name="VIP">
                 VIP (10.000%)
               </button>
             </div>
@@ -130,7 +130,7 @@
             <strong id="resMonthly" class="text-gold">$1,200.00</strong>
           </div>
         </div>
-        <p id="resLockNote" class="lock-note">Profit withdrawal unlocks after 7 days (1 week) of deposit.</p>
+        <p id="resLockNote" class="lock-note">Withdrawal unlocks after 30 full days from admin approval.</p>
       </div>
     </div>
   </section>
@@ -140,7 +140,7 @@
     <div class="container">
       <div class="section-header">
         <h2>Investment Plans</h2>
-        <p>Every plan has its own daily profit rate and profit withdrawal waiting period.</p>
+        <p>Every plan has its own daily profit rate and a 30-day withdrawal lock from admin approval.</p>
       </div>
 
       <div class="plans-grid">
@@ -151,7 +151,7 @@
           <p class="plan-range">Deposit: <strong>$100 – $499</strong></p>
           <ul class="plan-list">
             <li>Minimum deposit: <strong>$100</strong></li>
-            <li>Profit withdrawal after: <strong>2 weeks (14 days)</strong></li>
+            <li>Withdrawal unlocks after: <strong>30 full days from approval</strong></li>
             <li>Global crypto support</li>
           </ul>
           <a href="register.html?plan=standard" class="btn btn-outline btn-full">Choose Standard</a>
@@ -164,7 +164,7 @@
           <p class="plan-range">Deposit: <strong>$500 – $1,999</strong></p>
           <ul class="plan-list">
             <li>Minimum deposit: <strong>$500</strong></li>
-            <li>Profit withdrawal after: <strong>1 week (7 days)</strong></li>
+            <li>Withdrawal unlocks after: <strong>30 full days from approval</strong></li>
             <li>Priority deposit & payout review</li>
           </ul>
           <a href="register.html?plan=pro" class="btn btn-primary btn-full">Choose Pro</a>
@@ -177,8 +177,8 @@
           <p class="plan-range">Deposit: <strong>$2,000+</strong></p>
           <ul class="plan-list">
             <li>Minimum deposit: <strong>$2,000</strong></li>
-            <li>Profit withdrawal after: <strong>2 days</strong></li>
-            <li>Fastest profit unlock window</li>
+            <li>Withdrawal unlocks after: <strong>30 full days from approval</strong></li>
+            <li>Admin-reviewed withdrawal requests</li>
           </ul>
           <a href="register.html?plan=vip" class="btn btn-gold btn-full">Choose VIP</a>
         </article>
@@ -256,6 +256,13 @@
       </div>
     </div>
   </footer>
+
+  <!-- Fixed quick actions remain visible while scrolling and route visitors toward sign-in. -->
+  <nav class="fixed-action-bar" aria-label="Quick actions">
+    <a href="/login.html?action=deposit">Deposit</a>
+    <a href="/login.html?action=withdraw">Withdrawal</a>
+    <a href="mailto:support@veltrixcapital.com">Support</a>
+  </nav>
 
   <!-- The shared script adds immediate loading feedback to in-app CTA navigation links. -->
   <script src="script.js"></script>

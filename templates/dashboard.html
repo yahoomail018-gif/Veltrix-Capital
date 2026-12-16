@@ -991,15 +991,14 @@
 
     <!-- Navigation Tabs -->
     <div class="tabs">
-      <button type="button" class="tab-btn active" data-tab="deposit" onclick="switchTab('deposit')">Deposit & Receipt</button>
-      <button type="button" class="tab-btn" data-tab="withdraw" onclick="switchTab('withdraw')">Withdraw Profit</button>
+      <button type="button" class="tab-btn" data-tab="deposit" onclick="switchTab('deposit')">Deposit & Receipt</button>
+      <button type="button" class="tab-btn" data-tab="withdraw" onclick="switchTab('withdraw')">Withdrawal</button>
       <button type="button" class="tab-btn" data-tab="alerts" onclick="switchTab('alerts')">Alerts & Notifications</button>
-      <button type="button" class="tab-btn" data-tab="profile" onclick="switchTab('profile')">Edit Profile</button>
     </div>
 
-    <!-- TAB 1: DEPOSIT & RECEIPT UPLOAD -->
-    <section id="tab-deposit" class="tab-panel active">
-      <div class="two-col">
+    <!-- Deposit and withdrawal panels stay collapsed until the user chooses an action. -->
+    <section id="tab-deposit" class="tab-panel" data-action-panel="deposit">
+      <div class="two-col" id="deposit-panel">
         <div class="card">
           <h2>Submit Crypto Deposit & Receipt</h2>
           <p class="desc">Minimum deposit is <strong>$100</strong>. Send payment to the wallet address shown, then upload your transaction receipt.</p>
@@ -1063,25 +1062,25 @@
 
         <div class="card">
           <h2>Plan Tier & Lock Rules</h2>
-          <p class="desc">Your deposit amount determines your daily profit rate and profit withdrawal waiting period.</p>
+          <p class="desc">Your deposit amount determines the daily profit rate. Every plan unlocks withdrawals after 30 full days from admin approval.</p>
 
           <div class="wallet-box" style="border-style: solid; border-color: #1f2937;">
             <strong class="text-cyan">Standard ($100 – $499)</strong>
-            <p class="notif-msg">6.250% daily profit • Profit withdrawal unlocked after <strong>2 weeks (14 days)</strong>.</p>
+            <p class="notif-msg">6.250% daily profit • Withdrawal unlocks after <strong>30 full days</strong>.</p>
           </div>
 
           <div class="wallet-box" style="border-style: solid; border-color: #1f2937;">
             <strong class="text-emerald">Pro ($500 – $1,999)</strong>
-            <p class="notif-msg">8.000% daily profit • Profit withdrawal unlocked after <strong>1 week (7 days)</strong>.</p>
+            <p class="notif-msg">8.000% daily profit • Withdrawal unlocks after <strong>30 full days</strong>.</p>
           </div>
 
           <div class="wallet-box" style="border-style: solid; border-color: #1f2937;">
             <strong class="text-gold">VIP ($2,000+)</strong>
-            <p class="notif-msg">10.000% daily profit • Profit withdrawal unlocked after <strong>2 days</strong>.</p>
+            <p class="notif-msg">10.000% daily profit • Withdrawal unlocks after <strong>30 full days</strong>.</p>
           </div>
 
           <div id="tierAutoMatch" class="notif-msg" style="color: var(--emerald); font-weight: 600;">
-            $500 matches Pro (8.000% daily • 7 days lock).
+            $500 matches Pro (8.000% daily • 30 days lock).
           </div>
         </div>
       </div>
@@ -1111,19 +1110,24 @@
       </div>
     </section>
 
-    <!-- TAB 2: WITHDRAW PROFIT -->
-    <section id="tab-withdraw" class="tab-panel">
-      <div class="card" style="max-width: 640px;">
-        <h2>Withdraw Profit</h2>
+    <section id="tab-withdraw" class="tab-panel" data-action-panel="withdraw">
+      <div class="card" id="withdrawal-panel" style="max-width: 640px;">
+        <h2>Request a Withdrawal</h2>
         <p class="desc">
-          Profit withdrawal lock rules: <strong>Standard</strong> after <strong>2 weeks (14 days)</strong>,
-          <strong>Pro</strong> after <strong>1 week (7 days)</strong>, and <strong>VIP</strong> after <strong>2 days</strong>.
+          Select an individual plan marked <strong>Withdrawal Unlocked</strong>. Requests remain pending until an administrator reviews them.
         </p>
 
         <form id="withdrawForm">
           <div class="form-group">
+            <label for="withdrawDeposit">Unlocked Plan</label>
+            <select id="withdrawDeposit" required>
+              <option value="">No unlocked plans available</option>
+            </select>
+          </div>
+
+          <div class="form-group">
             <label for="withdrawAmount">Withdrawal Amount (USD $)</label>
-            <input type="number" id="withdrawAmount" min="10" step="0.01" placeholder="Enter profit amount" required />
+            <input type="number" id="withdrawAmount" min="0.01" step="0.01" placeholder="Enter unlocked plan profit" required />
           </div>
 
           <div class="form-group">
@@ -1131,9 +1135,23 @@
             <input type="text" id="withdrawWallet" placeholder="Enter your USDT / BTC / ETH wallet address" required />
           </div>
 
-          <button type="submit" class="btn btn-gold" style="padding: 0.78rem 1.3rem;">Request Profit Withdrawal</button>
+          <button type="submit" class="btn btn-gold" style="padding: 0.78rem 1.3rem;">Submit for Admin Approval</button>
           <div id="withdrawFeedback" class="feedback" role="status" aria-live="polite"></div>
         </form>
+      </div>
+
+      <div class="card">
+        <h2>Withdrawal Request History</h2>
+        <div class="table-responsive">
+          <table class="deposit-history-table">
+            <thead>
+              <tr><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th></tr>
+            </thead>
+            <tbody id="withdrawalHistoryBody">
+              <tr><td colspan="4">No withdrawal requests yet</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -1156,7 +1174,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: EDIT PROFILE -->
+    <!-- Profile stays hidden until opened from the existing account menu. -->
     <section id="tab-profile" class="tab-panel">
       <div class="card" style="max-width: 720px;">
         <h2>Edit Profile & Payout Details</h2>
@@ -1222,6 +1240,13 @@
     </div>
   </footer>
 
+  <!-- Fixed dashboard actions reveal the relevant panels without exposing forms on first load. -->
+  <nav class="fixed-action-bar" aria-label="Quick actions">
+    <button type="button" data-action-bar-tab="deposit">Deposit</button>
+    <button type="button" data-action-bar-tab="withdraw">Withdrawal</button>
+    <a href="mailto:support@veltrixcapital.com">Support</a>
+  </nav>
+
   <script>
     // Wallet destinations are loaded from the server with the rest of the user's dashboard data.
     let walletAddresses = {};
@@ -1248,6 +1273,9 @@
     }
 
     // Validate the entire snapshot before rendering it; failed refreshes leave the last good view intact.
+    let currentDashboardDeposits = [];
+    let currentDashboardWithdrawals = [];
+
     async function loadDashboardSummary() {
       try {
         const controller = new AbortController();
@@ -1267,6 +1295,7 @@
 
         const dashboardData = await response.json();
         if (!dashboardData || !Array.isArray(dashboardData.deposits)
+          || !Array.isArray(dashboardData.withdrawals)
           || !Array.isArray(dashboardData.notifications)
           || !dashboardData.wallets || typeof dashboardData.wallets !== "object"
           || !dashboardData.profit) {
@@ -1299,8 +1328,12 @@
         }
 
         walletAddresses = dashboardData.wallets;
+        currentDashboardDeposits = dashboardData.deposits;
+        currentDashboardWithdrawals = dashboardData.withdrawals;
         updateDepositAddress();
         renderDepositHistory(dashboardData.deposits);
+        renderWithdrawalHistory(dashboardData.withdrawals, dashboardData.deposits);
+        renderWithdrawalOptions(dashboardData.deposits, dashboardData.withdrawals);
         renderNotifications(dashboardData.notifications);
         renderActivePlans(dashboardData.deposits);
 
@@ -1336,7 +1369,7 @@
 
         const lockDays = Number(user.lock_days);
         document.getElementById("statLockStatus").textContent = hasActivePlan && lockDays > 0
-          ? `Lock: ${lockDays} days from deposit`
+          ? `Lock: ${lockDays} days from approval`
           : "No active lock";
 
         // Only approved deposits carry an unlock timestamp; pending deposits must not start a lock.
@@ -1432,7 +1465,93 @@
         const minutes = Math.floor((remainingMs % 3600000) / 60000);
         badge.textContent = `Withdrawal unlocks in ${days}d ${hours}h ${minutes}m`;
       });
+      renderWithdrawalOptions(currentDashboardDeposits, currentDashboardWithdrawals, nowMs);
     };
+
+    // Populate withdrawal choices only from individually unlocked plans and reserve pending/paid amounts.
+    function renderWithdrawalOptions(deposits, withdrawals, nowMs = Date.now()) {
+      const select = document.getElementById("withdrawDeposit");
+      if (!select) return;
+      const previousSelection = select.value;
+      select.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "No unlocked plans with available profit";
+      select.append(placeholder);
+
+      deposits.forEach((deposit) => {
+        const unlockAt = Date.parse(deposit.unlock_at || "");
+        if (deposit.status !== "Approved" || !Number.isFinite(unlockAt) || unlockAt > nowMs) return;
+        const reserved = withdrawals
+          .filter((withdrawal) => Number(withdrawal.deposit_id) === Number(deposit.id)
+            && ["Pending", "Approved"].includes(withdrawal.status))
+          .reduce((sum, withdrawal) => sum + Number(withdrawal.amount || 0), 0);
+        const available = Math.max(0, Number(deposit.accrued_profit || 0) - reserved);
+        if (!Number.isFinite(available) || available < 0.01) return;
+
+        const option = document.createElement("option");
+        option.value = String(deposit.id);
+        option.dataset.available = available.toFixed(2);
+        option.textContent = `${deposit.tier_name || "Plan"} #${deposit.id} — ${formatDashboardMoney(available)} available`;
+        select.append(option);
+      });
+
+      if ([...select.options].some((option) => option.value === previousSelection)) {
+        select.value = previousSelection;
+      }
+      updateWithdrawalAmountBounds();
+    }
+
+    function updateWithdrawalAmountBounds() {
+      const select = document.getElementById("withdrawDeposit");
+      const amount = document.getElementById("withdrawAmount");
+      const selected = select.options[select.selectedIndex];
+      const available = Number(selected && selected.dataset.available);
+      amount.max = Number.isFinite(available) && available > 0 ? available.toFixed(2) : "";
+      amount.placeholder = Number.isFinite(available) && available > 0
+        ? `Up to ${formatDashboardMoney(available)}`
+        : "Select an unlocked plan first";
+      document.querySelector('#withdrawForm button[type="submit"]').disabled =
+        !Number.isFinite(available) || available < 0.01;
+    }
+
+    // Keep requests visible with their plan and current admin-review status.
+    function renderWithdrawalHistory(withdrawals, deposits) {
+      const tbody = document.getElementById("withdrawalHistoryBody");
+      tbody.replaceChildren();
+      if (!withdrawals.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 4;
+        cell.textContent = "No withdrawal requests yet";
+        row.append(cell);
+        tbody.append(row);
+        return;
+      }
+
+      withdrawals.forEach((withdrawal) => {
+        const row = document.createElement("tr");
+        const date = withdrawal.created_at ? new Date(withdrawal.created_at) : null;
+        const plan = deposits.find((deposit) => Number(deposit.id) === Number(withdrawal.deposit_id));
+        [
+          date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() : "—",
+          plan ? `${plan.tier_name} #${plan.id}` : "Plan",
+          formatDashboardMoney(Number(withdrawal.amount || 0)),
+        ].forEach((value) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        });
+        const statusCell = document.createElement("td");
+        const status = document.createElement("span");
+        const statusText = withdrawal.status || "Pending";
+        status.className = `status-badge ${statusText === "Approved" ? "status-approved" : statusText === "Rejected" ? "status-rejected" : "status-pending"}`;
+        status.textContent = statusText;
+        statusCell.append(status);
+        row.append(statusCell);
+        tbody.append(row);
+      });
+    }
 
     // A valid signed-out response clears values; transient refresh errors never do.
     function resetDashboardSummary() {
@@ -1651,6 +1770,7 @@
         markAllRead();
       }
     }
+    window.switchTab = switchTab;
 
     function updateDepositAddress() {
       const net = document.getElementById("depositNetwork").value;
@@ -1771,13 +1891,13 @@
         matchEl.textContent = "Minimum deposit is $100.";
       } else if (amt < 500) {
         matchEl.style.color = "#38bdf8";
-        matchEl.textContent = `$${amt.toFixed(2)} matches Standard (6.250% daily • 14 days / 2 weeks lock).`;
+        matchEl.textContent = `$${amt.toFixed(2)} matches Standard (6.250% daily • 30 days lock).`;
       } else if (amt < 2000) {
         matchEl.style.color = "#10b981";
-        matchEl.textContent = `$${amt.toFixed(2)} matches Pro (8.000% daily • 7 days / 1 week lock).`;
+        matchEl.textContent = `$${amt.toFixed(2)} matches Pro (8.000% daily • 30 days lock).`;
       } else {
         matchEl.style.color = "#f59e0b";
-        matchEl.textContent = `$${amt.toFixed(2)} matches VIP (10.000% daily • 2 days lock).`;
+        matchEl.textContent = `$${amt.toFixed(2)} matches VIP (10.000% daily • 30 days lock).`;
       }
       updateCryptoAmount();
     }
@@ -1881,18 +2001,48 @@
       }
     });
 
-    // Keep the existing lock-window response while showing the requested submit feedback.
-    document.getElementById("withdrawForm").addEventListener("submit", function (e) {
+    document.getElementById("withdrawDeposit").addEventListener("change", updateWithdrawalAmountBounds);
+
+    // Submit a plan-specific request to the server; approval remains an explicit admin action.
+    document.getElementById("withdrawForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const fb = document.getElementById("withdrawFeedback");
       const submitButton = this.querySelector('button[type="submit"]');
+      const amount = Number(document.getElementById("withdrawAmount").value);
+      const depositId = document.getElementById("withdrawDeposit").value;
+      const walletAddress = document.getElementById("withdrawWallet").value.trim();
+      if (!depositId || !Number.isFinite(amount) || amount <= 0 || !walletAddress) {
+        window.showStatusMessage(fb, "Select an unlocked plan and enter a valid amount and wallet.", "error");
+        return;
+      }
+
       window.setButtonLoading(submitButton, true, "Submitting Request...");
-      window.showStatusMessage(
-        fb,
-        "Profit withdrawal is still inside the plan lock window (Standard: 2 weeks, Pro: 1 week, VIP: 2 days).",
-        "error",
-      );
-      window.setButtonLoading(submitButton, false);
+      try {
+        const response = await fetch("/api/withdrawals", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            deposit_id: depositId,
+            amount,
+            wallet_address: walletAddress,
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          window.showStatusMessage(fb, result.error || "Unable to submit withdrawal request.", "error");
+          return;
+        }
+
+        window.showStatusMessage(fb, "Withdrawal request submitted and pending admin approval.", "success");
+        document.getElementById("withdrawAmount").value = "";
+        await loadDashboardSummary();
+      } catch (error) {
+        console.error("Withdrawal request failed:", error);
+        window.showStatusMessage(fb, "Unable to submit withdrawal request. Please try again.", "error");
+      } finally {
+        window.setButtonLoading(submitButton, false);
+      }
     });
 
     document.getElementById("profileForm").addEventListener("submit", function (e) {
@@ -1944,6 +2094,15 @@
         alertReadRequestInProgress = false;
         if (button) window.setButtonLoading(button, false);
       }
+    }
+
+    // Deep links from the fixed actions open the requested panel on arrival.
+    const actionTab = { "#deposit-panel": "deposit", "#withdrawal-panel": "withdraw" }[window.location.hash];
+    if (actionTab) {
+      switchTab(actionTab);
+      window.setTimeout(() => {
+        document.querySelector(`[data-action-panel="${actionTab}"]`)?.scrollIntoView({ behavior: "smooth" });
+      }, 0);
     }
 
     updateDepositAddress();

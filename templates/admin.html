@@ -40,6 +40,8 @@
       line-height: 1.55;
       min-height: 100vh;
       overflow-wrap: anywhere;
+      /* Keep the admin page content clear of the fixed site-wide quick actions. */
+      padding-bottom: 5.25rem;
     }
 
     /* Clip page-level overflow while responsive table containers keep local scrolling. */
@@ -439,6 +441,44 @@
       padding: 1.5rem;
     }
 
+    /* Keep Deposit, Withdrawal, and Support available while the admin console scrolls. */
+    .fixed-action-bar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 999;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.55rem;
+      padding: 0.65rem 4% calc(0.65rem + env(safe-area-inset-bottom));
+      border-top: 1px solid #334155;
+      background: rgba(8, 13, 25, 0.98);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .fixed-action-bar a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 0.4rem;
+      border: 1px solid #475569;
+      border-radius: 9px;
+      background: #111827;
+      color: var(--text-primary);
+      font-size: 0.87rem;
+      font-weight: 750;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .fixed-action-bar a:first-child {
+      border-color: var(--emerald);
+      background: var(--emerald);
+      color: #04130d;
+    }
+
     .receipt-mock {
       background: var(--bg-main);
       border: 1px solid var(--border-subtle);
@@ -574,7 +614,7 @@
     <!-- Deposit Receipts Review Table -->
     <section class="card">
       <h2>Pending Deposit & Transaction Receipts</h2>
-      <p class="desc">Inspect uploaded payment receipts before approving. Approving starts the tier's withdrawal lock timer (Standard: 14 days, Pro: 7 days, VIP: 2 days).</p>
+      <p class="desc">Inspect uploaded payment receipts before approving. Approval starts the same 30-full-day withdrawal lock for every tier.</p>
 
       <div class="table-wrap table-responsive">
         <table class="admin-data-table">
@@ -594,6 +634,29 @@
         </table>
       </div>
       <div id="depositFeedback" class="feedback" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Withdrawal requests remain pending here until an admin explicitly approves or rejects them. -->
+    <section class="card">
+      <h2>Pending Withdrawal Requests</h2>
+      <p class="desc">Review each unlocked-plan request and its destination wallet before deciding.</p>
+      <div class="table-wrap table-responsive">
+        <table class="admin-data-table">
+          <thead>
+            <tr>
+              <th>Investor</th>
+              <th>Amount</th>
+              <th>Plan</th>
+              <th>Destination Wallet</th>
+              <th>Requested</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="withdrawalsTableBody"></tbody>
+        </table>
+      </div>
+      <div id="withdrawalFeedback" class="feedback" role="status" aria-live="polite"></div>
     </section>
 
     <!-- Two Column: Edit User Balance + Send Alert | Platform Wallet Addresses -->
@@ -715,6 +778,13 @@
       <button type="button" class="btn btn-primary" style="width: 100%;" onclick="closeReceiptModal()">Done Reviewing</button>
     </div>
   </div>
+
+  <!-- Fixed quick actions carry the requested panel through sign-in and retain a support contact. -->
+  <nav class="fixed-action-bar" aria-label="Quick actions">
+    <a href="/login.html?action=deposit">Deposit</a>
+    <a href="/login.html?action=withdraw">Withdrawal</a>
+    <a href="mailto:support@veltrixcapital.com">Support</a>
+  </nav>
 
   <!-- The shared script handles admin mutations plus consistent loading and timed status feedback. -->
   <script src="/script.js"></script>

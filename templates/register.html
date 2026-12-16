@@ -39,6 +39,8 @@
       display: flex;
       flex-direction: column;
       overflow-wrap: anywhere;
+      /* Keep auth content clear of the fixed site-wide quick actions. */
+      padding-bottom: 5.25rem;
     }
 
     /* Bound page wrappers without interfering with their responsive content. */
@@ -249,6 +251,44 @@
       color: var(--emerald);
       text-decoration: none;
       font-weight: 600;
+    }
+
+    /* Mobile-first fixed actions stay available without covering the auth form. */
+    .fixed-action-bar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 999;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.55rem;
+      padding: 0.65rem 4% calc(0.65rem + env(safe-area-inset-bottom));
+      border-top: 1px solid #334155;
+      background: rgba(8, 13, 25, 0.98);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .fixed-action-bar a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 0.4rem;
+      border: 1px solid #475569;
+      border-radius: 9px;
+      background: #111827;
+      color: var(--text-primary);
+      font-size: 0.87rem;
+      font-weight: 750;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .fixed-action-bar a:first-child {
+      border-color: var(--emerald);
+      background: var(--emerald);
+      color: #04130d;
     }
 
     /* Reduce card padding and keep auth navigation/actions comfortable on small screens. */
@@ -592,6 +632,13 @@
     </div>
   </main>
 
+  <!-- Fixed quick actions route unauthenticated users toward account access and support. -->
+  <nav class="fixed-action-bar" aria-label="Quick actions">
+    <a href="/register.html?action=deposit">Deposit</a>
+    <a href="/login.html?action=withdraw">Withdrawal</a>
+    <a href="mailto:support@veltrixcapital.com">Support</a>
+  </nav>
+
   <script>
     // Pre-select plan if user clicked a plan button on index.html
     const params = new URLSearchParams(window.location.search);
@@ -654,7 +701,10 @@
         localStorage.setItem("veltrix_preview_user", JSON.stringify(userData));
         window.showStatusMessage(statusBox, "Account created! Redirecting to your dashboard...", "success");
         registrationSucceeded = true;
-        window.location.href = "dashboard.html";
+        // Continue to the requested panel when registration came from a fixed action.
+        const action = new URLSearchParams(window.location.search).get("action");
+        const target = action === "deposit" ? "#deposit-panel" : action === "withdraw" ? "#withdrawal-panel" : "";
+        window.location.href = `/dashboard.html${target}`;
       } catch (error) {
         console.error("Registration request failed:", error);
         window.showStatusMessage(statusBox, "Unable to connect. Please try again.", "error");

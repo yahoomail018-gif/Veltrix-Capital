@@ -140,18 +140,40 @@ def init_db():
                 SET approved_at = created_at
                 WHERE status = 'Approved' AND approved_at IS NULL;
             """)
+            # Every tier uses the same full 30-day withdrawal lock from approval.
+            cur.execute("UPDATE deposits SET lock_days = 30 WHERE lock_days IS DISTINCT FROM 30;")
+            cur.execute("""
+                UPDATE users
+                SET lock_days = 30
+                WHERE lock_days > 0
+                   OR EXISTS (
+                       SELECT 1 FROM deposits
+                       WHERE deposits.user_id = users.id AND deposits.status = 'Approved'
+                   );
+            """)
+            cur.execute("""
+                UPDATE deposits
+                SET unlock_at = approved_at + INTERVAL '30 days'
+                WHERE status = 'Approved' AND approved_at IS NOT NULL
+                  AND unlock_at IS DISTINCT FROM approved_at + INTERVAL '30 days';
+            """)
 
             # Stores investor profit withdrawal requests
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS withdrawals (
                     id SERIAL PRIMARY KEY,
                     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    deposit_id INTEGER REFERENCES deposits(id) ON DELETE SET NULL,
                     amount NUMERIC(12, 2) NOT NULL,
                     wallet_address VARCHAR(200) NOT NULL,
                     status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+                    reviewed_at TIMESTAMP,
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                 );
             """)
+            # Preserve older requests while associating new ones with an approved plan.
+            cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS deposit_id INTEGER REFERENCES deposits(id) ON DELETE SET NULL;")
+            cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP;")
 
             # Stores persistent alerts/notifications shown on the investor dashboard
             cur.execute("""
@@ -274,6 +296,7 @@ def empty_dashboard_payload():
         },
         "wallets": {},
         "deposits": [],
+        "withdrawals": [],
         "notifications": [],
         "profit": {
             "live_accrued_profit": 0.0,
@@ -286,16 +309,13 @@ def empty_dashboard_payload():
     }
 
 
-# Determine plan tier, daily ROI rate, and profit lock days from deposit amount
+# Determine plan tier and daily ROI rate; all tiers now share one 30-day lock.
 def classify_tier(amount: Decimal):
-    # VIP: $2,000+ -> 10.000% daily, 2 days withdrawal lock
     if amount >= Decimal("2000.00"):
-        return ("VIP", Decimal("0.1000"), 2)
-    # Pro: $500 - $1,999 -> 8.000% daily, 7 days (1 week) withdrawal lock
+        return ("VIP", Decimal("0.1000"), 30)
     if amount >= Decimal("500.00"):
-        return ("Pro", Decimal("0.0800"), 7)
-    # Standard: $100 - $499 -> 6.250% daily, 14 days (2 weeks) withdrawal lock
-    return ("Standard", Decimal("0.0625"), 14)
+        return ("Pro", Decimal("0.0800"), 30)
+    return ("Standard", Decimal("0.0625"), 30)
 
 
 # Helper to fetch the currently logged-in user (or fallback to first user during early testing)
@@ -617,6 +637,17 @@ def api_dashboard():
             for notification in notifications:
                 notification["created_at"] = dashboard_timestamp(notification.get("created_at"))
 
+            cur.execute("""
+                SELECT id, deposit_id, amount, wallet_address, status, created_at
+                FROM withdrawals
+                WHERE user_id = %s
+                ORDER BY created_at DESC;
+            """, (user["id"],))
+            withdrawals = cur.fetchall()
+            for withdrawal in withdrawals:
+                withdrawal["amount"] = dashboard_number(withdrawal.get("amount"))
+                withdrawal["created_at"] = dashboard_timestamp(withdrawal.get("created_at"))
+
             # Exclude credentials and normalize all account amounts to finite JSON numbers.
             user.pop("password_hash", None)
             balance_fields = ("available_balance", "total_invested", "accumulated_profit")
@@ -631,6 +662,7 @@ def api_dashboard():
                 for field in balance_fields
             }
             payload["deposits"] = deposits
+            payload["withdrawals"] = withdrawals
             payload["notifications"] = notifications
             payload["profit"] = {
                 "live_accrued_profit": live_accrued_profit,
@@ -785,60 +817,91 @@ def api_create_deposit():
         conn.close()
 
 
-# Request profit withdrawal (enforces 14d Standard, 7d Pro, and 2d VIP unlock timestamps)
+# Queue a plan-specific withdrawal for admin approval after its 30-day lock expires.
 @app.route("/api/withdrawals", methods=["POST"])
 def api_withdraw():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"error": "Sign in to request a withdrawal."}), 401
+
     data = request.get_json(force=True)
     try:
-        amount = Decimal(str(data.get("amount", "0")))
+        amount = Decimal(str(data.get("amount", "0"))).quantize(
+            Decimal("0.01"),
+            rounding=ROUND_HALF_UP,
+        )
     except Exception:
         return jsonify({"error": "Invalid withdrawal amount."}), 400
 
     wallet_address = (data.get("wallet_address") or "").strip()
-    if amount <= Decimal("0.00") or not wallet_address:
+    try:
+        deposit_id = int(data.get("deposit_id"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Select an eligible plan for this withdrawal."}), 400
+    if not amount.is_finite() or amount <= Decimal("0.00") or not wallet_address:
         return jsonify({"error": "Enter a valid amount and destination wallet address."}), 400
 
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            user = get_current_user(cur)
+            cur.execute("SELECT id FROM users WHERE id = %s;", (user_id,))
+            user = cur.fetchone()
             if not user:
                 return jsonify({"error": "User account not found."}), 404
 
-            # Check the latest approved deposit's unlock timestamp
             cur.execute("""
-                SELECT unlock_at FROM deposits
-                WHERE user_id = %s AND status = 'Approved' AND unlock_at IS NOT NULL
-                ORDER BY unlock_at DESC LIMIT 1;
-            """, (user["id"],))
-            latest_dep = cur.fetchone()
-            if latest_dep and datetime.utcnow() < latest_dep["unlock_at"]:
+                SELECT id, amount, daily_rate, tier_name, lock_days, status, approved_at, unlock_at, created_at
+                FROM deposits
+                WHERE id = %s AND user_id = %s AND status = 'Approved'
+                FOR UPDATE;
+            """, (deposit_id, user["id"]))
+            deposit = cur.fetchone()
+            if not deposit:
+                return jsonify({"error": "Approved plan not found."}), 404
+
+            approved_at = deposit.get("approved_at") or deposit.get("created_at")
+            if not isinstance(approved_at, datetime):
+                return jsonify({"error": "This plan does not have a valid approval timestamp."}), 400
+            unlock_at = approved_at + timedelta(days=30)
+            if datetime.utcnow() < unlock_at:
                 return jsonify({
-                    "error": f"Profit withdrawal is locked until {latest_dep['unlock_at'].strftime('%Y-%m-%d %H:%M UTC')}."
+                    "error": f"Withdrawal is locked until {unlock_at.strftime('%Y-%m-%d %H:%M UTC')}."
                 }), 400
 
-            if Decimal(str(user["accumulated_profit"])) < amount:
-                return jsonify({"error": "Insufficient profit balance available for withdrawal."}), 400
+            accrued_profit, _ = calculate_accrued_profit(
+                [deposit],
+                datetime.now(timezone.utc),
+            )
+            cur.execute("""
+                SELECT COALESCE(SUM(amount), 0) AS reserved
+                FROM withdrawals
+                WHERE deposit_id = %s AND status IN ('Pending', 'Approved');
+            """, (deposit_id,))
+            reserved = Decimal(str(cur.fetchone()["reserved"] or "0"))
+            available_profit = Decimal(str(accrued_profit)) - reserved
+            if amount > available_profit:
+                return jsonify({
+                    "error": "Withdrawal amount exceeds the unlocked, unrequested profit for this plan."
+                }), 400
 
             cur.execute("""
-                UPDATE users
-                SET accumulated_profit = accumulated_profit - %s
-                WHERE id = %s;
-            """, (amount, user["id"]))
-
-            cur.execute("""
-                INSERT INTO withdrawals (user_id, amount, wallet_address)
-                VALUES (%s, %s, %s);
-            """, (user["id"], amount, wallet_address))
+                INSERT INTO withdrawals (user_id, deposit_id, amount, wallet_address)
+                VALUES (%s, %s, %s, %s)
+                RETURNING id, status;
+            """, (user["id"], deposit_id, amount, wallet_address))
+            withdrawal = cur.fetchone()
 
             create_alert(
                 cur,
                 user["id"],
                 "Profit Withdrawal Requested",
-                f"Withdrawal request for ${amount} to {wallet_address} has been logged.",
+                f"Your ${amount} withdrawal request for the {deposit['tier_name']} plan is pending admin approval.",
             )
         conn.commit()
-        return jsonify({"message": "Withdrawal request submitted."})
+        return jsonify({
+            "message": "Withdrawal request submitted for admin approval.",
+            "withdrawal": withdrawal,
+        }), 201
     finally:
         conn.close()
 
@@ -920,6 +983,18 @@ def api_admin_overview():
             """)
             deposits = cur.fetchall()
 
+            cur.execute("""
+                SELECT w.id, w.user_id, w.deposit_id, u.full_name, u.email,
+                       w.amount, w.wallet_address, w.status, w.created_at,
+                       d.tier_name
+                FROM withdrawals w
+                JOIN users u ON u.id = w.user_id
+                LEFT JOIN deposits d ON d.id = w.deposit_id
+                WHERE w.status = 'Pending'
+                ORDER BY w.created_at ASC;
+            """)
+            withdrawals = cur.fetchall()
+
             cur.execute("SELECT network_key, wallet_address FROM platform_wallets;")
             wallets = {row["network_key"]: row["wallet_address"] for row in cur.fetchall()}
 
@@ -939,6 +1014,7 @@ def api_admin_overview():
             return jsonify({
                 "users": users,
                 "deposits": deposits,
+                "withdrawals": withdrawals,
                 "wallets": wallets,
                 "stats": {
                     "total_investors": totals["total_investors"],
@@ -993,14 +1069,15 @@ def api_review_deposit(deposit_id: int):
                 return jsonify({"error": "Deposit record not found."}), 404
 
             now = datetime.utcnow()
-            # Adds 14 days (Standard), 7 days (Pro), or 2 days (VIP) from approval time
-            unlock_at = now + timedelta(days=int(dep["lock_days"])) if decision == "Approved" else None
+            # Start the universal 30-day lock at the exact admin approval time.
+            lock_days = 30
+            unlock_at = now + timedelta(days=lock_days) if decision == "Approved" else None
 
             cur.execute("""
                 UPDATE deposits
-                SET status = %s, approved_at = %s, unlock_at = %s
+                SET status = %s, lock_days = %s, approved_at = %s, unlock_at = %s
                 WHERE id = %s;
-            """, (decision, now if decision == "Approved" else None, unlock_at, deposit_id))
+            """, (decision, lock_days, now if decision == "Approved" else None, unlock_at, deposit_id))
 
             if decision == "Approved":
                 cur.execute("""
@@ -1016,14 +1093,14 @@ def api_review_deposit(deposit_id: int):
                     dep["amount"],
                     dep["tier_name"],
                     dep["daily_rate"],
-                    dep["lock_days"],
+                    lock_days,
                     dep["user_id"],
                 ))
                 create_alert(
                     cur,
                     dep["user_id"],
                     f"Deposit Approved — {dep['tier_name']} Tier",
-                    f"${dep['amount']} approved. Profit withdrawal unlocks in {dep['lock_days']} days.",
+                    f"${dep['amount']} approved. Withdrawal unlocks after {lock_days} full days.",
                 )
             else:
                 create_alert(
@@ -1034,6 +1111,49 @@ def api_review_deposit(deposit_id: int):
                 )
         conn.commit()
         return jsonify({"message": f"Deposit {decision.lower()}."})
+    finally:
+        conn.close()
+
+
+# Approve or reject queued withdrawals without paying out automatically.
+@app.route("/api/admin/withdrawals/<int:withdrawal_id>/review", methods=["POST"])
+def api_review_withdrawal(withdrawal_id: int):
+    if not verify_admin(request):
+        return jsonify({"error": "Unauthorized."}), 401
+
+    data = request.get_json(force=True)
+    decision = data.get("decision")
+    if decision not in ("Approved", "Rejected"):
+        return jsonify({"error": "Decision must be Approved or Rejected."}), 400
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT id, user_id, amount, status
+                FROM withdrawals
+                WHERE id = %s
+                FOR UPDATE;
+            """, (withdrawal_id,))
+            withdrawal = cur.fetchone()
+            if not withdrawal:
+                return jsonify({"error": "Withdrawal request not found."}), 404
+            if withdrawal["status"] != "Pending":
+                return jsonify({"error": "This withdrawal request has already been reviewed."}), 409
+
+            cur.execute("""
+                UPDATE withdrawals
+                SET status = %s, reviewed_at = %s
+                WHERE id = %s;
+            """, (decision, datetime.utcnow(), withdrawal_id))
+            create_alert(
+                cur,
+                withdrawal["user_id"],
+                f"Withdrawal {decision}",
+                f"Your ${withdrawal['amount']} withdrawal request was {decision.lower()} by admin.",
+            )
+        conn.commit()
+        return jsonify({"message": f"Withdrawal {decision.lower()}."})
     finally:
         conn.close()
 

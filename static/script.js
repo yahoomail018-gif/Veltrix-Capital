@@ -11,7 +11,7 @@ const resLockNote = document.getElementById("resLockNote");
 // Keep the calculator limited to pages that have its controls so this file can host shared password toggles.
 if (amountInput && amountNotice && resPlan && resDaily && resWeekly && resMonthly && resLockNote && tierButtons.length) {
   let currentRate = 0.08;
-  let currentLock = "7 days (1 week)";
+  let currentLock = "30 days";
   let currentPlanName = "Pro";
 
   function formatMoney(value) {
@@ -41,7 +41,7 @@ if (amountInput && amountNotice && resPlan && resDaily && resWeekly && resMonthl
     resDaily.textContent = formatMoney(daily);
     resWeekly.textContent = formatMoney(weekly);
     resMonthly.textContent = formatMoney(monthly);
-    resLockNote.textContent = `Profit withdrawal unlocks after ${currentLock} of deposit.`;
+    resLockNote.textContent = `Withdrawal unlocks after ${currentLock} from admin approval.`;
   }
 
   tierButtons.forEach((btn) => {
@@ -60,6 +60,17 @@ if (amountInput && amountNotice && resPlan && resDaily && resWeekly && resMonthl
 
   updateCalculator();
 }
+
+// Route the fixed dashboard actions through the existing tab system and reveal their panels before scrolling.
+document.querySelectorAll("[data-action-bar-tab]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const tabName = button.dataset.actionBarTab;
+    if (typeof window.switchTab !== "function") return;
+    window.switchTab(tabName);
+    const panel = document.querySelector(`[data-action-panel="${tabName}"]`);
+    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+});
 
 // Each toggle controls only the password input named by its aria-controls attribute.
 document.querySelectorAll("[data-password-toggle]").forEach((button) => {
@@ -614,8 +625,81 @@ if (adminGate) {
     });
   }
 
+  // Render only pending requests and make each admin decision explicit and auditable.
+  function renderAdminWithdrawals(withdrawals) {
+    const tableBody = document.getElementById("withdrawalsTableBody");
+    tableBody.replaceChildren();
+    if (withdrawals.length === 0) {
+      const row = document.createElement("tr");
+      const cell = appendTextCell(row, "No pending withdrawal requests");
+      cell.colSpan = 7;
+      tableBody.appendChild(row);
+      return;
+    }
+
+    withdrawals.forEach((withdrawal) => {
+      const row = document.createElement("tr");
+      const investorCell = document.createElement("td");
+      const name = document.createElement("strong");
+      name.textContent = withdrawal.full_name || "";
+      const email = document.createElement("span");
+      email.style.cssText = "color:#94a3b8;font-size:0.8rem;";
+      email.textContent = withdrawal.email || "";
+      investorCell.append(name, document.createElement("br"), email);
+      row.appendChild(investorCell);
+      appendTextCell(row, formatAdminMoney(withdrawal.amount));
+      appendTextCell(row, withdrawal.tier_name || "Legacy plan");
+      appendTextCell(row, withdrawal.wallet_address || "");
+      const requestedAt = withdrawal.created_at ? new Date(withdrawal.created_at) : null;
+      appendTextCell(
+        row,
+        requestedAt && !Number.isNaN(requestedAt.getTime()) ? requestedAt.toLocaleString() : "—",
+      );
+      const statusCell = document.createElement("td");
+      const status = document.createElement("span");
+      status.className = "status-badge status-pending";
+      status.textContent = withdrawal.status || "Pending";
+      statusCell.appendChild(status);
+      row.appendChild(statusCell);
+
+      const actionsCell = document.createElement("td");
+      const actionGroup = document.createElement("div");
+      actionGroup.className = "action-group";
+      ["Approved", "Rejected"].forEach((decision) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `btn ${decision === "Approved" ? "btn-primary" : "btn-danger"} btn-sm`;
+        button.textContent = decision === "Approved" ? "Approve" : "Reject";
+        button.addEventListener("click", async () => {
+          window.setButtonLoading(button, true, decision === "Approved" ? "Approving..." : "Rejecting...");
+          try {
+            await adminRequest(`/api/admin/withdrawals/${encodeURIComponent(withdrawal.id)}/review`, {
+              method: "POST",
+              body: JSON.stringify({ decision }),
+            });
+            showAdminFeedback(
+              document.getElementById("withdrawalFeedback"),
+              `Withdrawal ${decision.toLowerCase()} successfully.`,
+              false,
+            );
+            await loadAdminOverview();
+          } catch (error) {
+            showAdminFeedback(document.getElementById("withdrawalFeedback"), error.message, true);
+          } finally {
+            window.setButtonLoading(button, false);
+          }
+        });
+        actionGroup.appendChild(button);
+      });
+      actionsCell.appendChild(actionGroup);
+      row.appendChild(actionsCell);
+      tableBody.appendChild(row);
+    });
+  }
+
   function renderAdminOverview(data) {
-    if (!Array.isArray(data.users) || !Array.isArray(data.deposits) || !data.wallets || !data.stats) {
+    if (!Array.isArray(data.users) || !Array.isArray(data.deposits)
+      || !Array.isArray(data.withdrawals) || !data.wallets || !data.stats) {
       throw new Error("The admin overview response is incomplete.");
     }
 
@@ -625,6 +709,7 @@ if (adminGate) {
     document.getElementById("statAlertsSent").textContent = String(data.stats.alerts_sent_today || 0);
 
     renderAdminDeposits(data.deposits);
+    renderAdminWithdrawals(data.withdrawals);
     renderAdminUsers(data.users);
     document.getElementById("cfgUsdt").value = data.wallets["USDT (TRC20)"] || "";
     document.getElementById("cfgBtc").value = data.wallets["Bitcoin (BTC)"] || "";
