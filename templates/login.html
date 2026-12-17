@@ -67,6 +67,17 @@
       min-width: 0;
     }
 
+    .language-select {
+      max-width: 130px;
+      min-height: 38px;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font: inherit;
+    }
+
     .brand {
       display: flex;
       align-items: center;
@@ -313,6 +324,11 @@
         padding: 1rem 5%;
       }
 
+      .language-select {
+        max-width: 110px;
+        font-size: 0.8rem;
+      }
+
       .auth-wrapper {
         padding: 1.5rem 0.75rem;
       }
@@ -330,6 +346,17 @@
       <span class="brand-mark">V</span>
       <span>Veltrix <strong>Capital</strong></span>
     </div>
+    <select class="language-select" data-language-selector aria-label="Select language">
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="pl">Polski</option>
+      <option value="uk">Українська</option>
+      <option value="ru">Русский</option>
+      <option value="pt">Português</option>
+      <option value="ig">Igbo (ig)</option>
+    </select>
     <a href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem;">← Back to Home</a>
   </header>
 

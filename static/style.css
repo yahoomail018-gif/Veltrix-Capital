@@ -136,6 +136,25 @@ canvas {
   gap: 0.6rem;
 }
 
+.language-select {
+  width: auto;
+  max-width: 130px;
+  min-height: 38px;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.language-select:focus-visible {
+  border-color: var(--emerald);
+  outline: 2px solid rgba(16, 185, 129, 0.28);
+  outline-offset: 2px;
+}
+
 .nav-section-links a {
   color: var(--text-muted);
   text-decoration: none;
@@ -1095,9 +1114,22 @@ canvas {
 
 @media (max-width: 640px) {
   .nav-inner {
+    flex-wrap: wrap;
     min-height: 60px;
     padding: 0.55rem 0;
     gap: 0.5rem;
+  }
+
+  .language-select {
+    max-width: 105px;
+    min-height: 36px;
+    padding: 0.35rem 0.4rem;
+    font-size: 0.78rem;
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: flex-end;
   }
 
   .brand {

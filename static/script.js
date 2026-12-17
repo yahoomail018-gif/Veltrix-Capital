@@ -1,3 +1,518 @@
+// Language preferences stay in this browser; no preference is sent to the server.
+const translations = {
+  es: {
+    "Select language": "Seleccionar idioma", "Plans": "Planes", "Calculator": "Calculadora",
+    "How It Works": "Cómo funciona", "Menu": "Menú", "Login": "Iniciar sesión",
+    "Get Started": "Comenzar", "Back to Home": "Volver al inicio", "Sign Out": "Cerrar sesión",
+    "Grow Your Digital Assets With Structured Daily Returns": "Haz crecer tus activos digitales con rendimientos diarios estructurados",
+    "Start Investing ($100 Min)": "Empieza a invertir (mínimo $100)", "Calculate Earnings": "Calcular ganancias",
+    "Tier Snapshot": "Resumen de niveles", "How Your Money Makes Profit": "Cómo genera ganancias tu dinero",
+    "Choose Standard": "Elegir Standard", "Choose Pro": "Elegir Pro", "Choose VIP": "Elegir VIP",
+    "Welcome Back": "Te damos la bienvenida", "Welcome,": "Te damos la bienvenida,",
+    "Sign in to manage your Standard, Pro, or VIP investments.": "Inicia sesión para gestionar tus inversiones Standard, Pro o VIP.",
+    "Email Address or Phone Number": "Correo electrónico o número de teléfono",
+    "Enter email address or phone number": "Introduce tu correo electrónico o número de teléfono",
+    "Password": "Contraseña", "Forgot Password?": "¿Olvidaste tu contraseña?",
+    "Enter your password": "Introduce tu contraseña", "Show": "Mostrar", "Hide": "Ocultar",
+    "Sign In to Dashboard": "Iniciar sesión en el panel", "New to Veltrix Capital?": "¿Nuevo en Veltrix Capital?",
+    "Create an Account": "Crear una cuenta", "Create Investor Account": "Crear cuenta de inversor",
+    "Full Name": "Nombre completo", "Email Address": "Correo electrónico",
+    "Phone Number": "Número de teléfono", "Country": "País", "Preferred Tier": "Nivel preferido",
+    "Confirm Password": "Confirmar contraseña", "Create Account": "Crear cuenta",
+    "Already have an account?": "¿Ya tienes una cuenta?", "Sign In": "Iniciar sesión",
+    "Deposit": "Depósito", "Withdrawal": "Retiro", "Support": "Soporte", "Profile": "Perfil",
+    "Alerts": "Alertas", "Dashboard": "Panel", "Available Balance": "Saldo disponible",
+    "Total Invested": "Total invertido", "Accumulated Profit": "Ganancias acumuladas",
+    "Profit Unlock Status": "Estado de desbloqueo de ganancias",
+    "Active Plans & Withdrawal Schedule": "Planes activos y calendario de retiros",
+    "Make a Deposit": "Realizar un depósito", "Select Payment Network": "Seleccionar red de pago",
+    "Copy Address": "Copiar dirección", "Copy Amount": "Copiar importe",
+    "Submit Deposit": "Enviar depósito", "Plan Tier & Lock Rules": "Nivel del plan y reglas de bloqueo",
+    "Recent Deposits": "Depósitos recientes", "Request a Withdrawal": "Solicitar un retiro",
+    "Withdrawal Request History": "Historial de solicitudes de retiro", "Edit Profile & Payout Details": "Editar perfil y datos de pago",
+    "Save Profile Changes": "Guardar cambios del perfil", "Live Support": "Soporte en vivo",
+    "Refresh": "Actualizar", "Message": "Mensaje", "Send message": "Enviar mensaje",
+    "How can we help?": "¿Cómo podemos ayudarte?", "View Alerts": "Ver alertas",
+    "Mark All as Read": "Marcar todo como leído", "Profit Calculator": "Calculadora de ganancias",
+    "Investment Amount (USD $)": "Importe de inversión (USD $)", "Select Plan Tier": "Seleccionar nivel del plan",
+    "Selected Plan": "Plan seleccionado", "Daily Profit": "Ganancia diaria",
+    "Weekly Profit (7d)": "Ganancia semanal (7 días)", "Monthly Profit (30d)": "Ganancia mensual (30 días)",
+    "Investment Plans": "Planes de inversión", "Admin Portal": "Portal de administración",
+  },
+  fr: {
+    "Select language": "Choisir la langue", "Plans": "Offres", "Calculator": "Calculateur",
+    "How It Works": "Fonctionnement", "Menu": "Menu", "Login": "Connexion",
+    "Get Started": "Commencer", "Back to Home": "Retour à l’accueil", "Sign Out": "Déconnexion",
+    "Grow Your Digital Assets With Structured Daily Returns": "Faites fructifier vos actifs numériques grâce à des rendements quotidiens structurés",
+    "Start Investing ($100 Min)": "Commencer à investir (minimum 100 $)", "Calculate Earnings": "Calculer les gains",
+    "Tier Snapshot": "Aperçu des niveaux", "How Your Money Makes Profit": "Comment votre argent génère des bénéfices",
+    "Choose Standard": "Choisir Standard", "Choose Pro": "Choisir Pro", "Choose VIP": "Choisir VIP",
+    "Welcome Back": "Bon retour", "Welcome,": "Bienvenue,",
+    "Sign in to manage your Standard, Pro, or VIP investments.": "Connectez-vous pour gérer vos investissements Standard, Pro ou VIP.",
+    "Email Address or Phone Number": "Adresse e-mail ou numéro de téléphone",
+    "Enter email address or phone number": "Saisissez votre adresse e-mail ou numéro de téléphone",
+    "Password": "Mot de passe", "Forgot Password?": "Mot de passe oublié ?",
+    "Enter your password": "Saisissez votre mot de passe", "Show": "Afficher", "Hide": "Masquer",
+    "Sign In to Dashboard": "Se connecter au tableau de bord", "New to Veltrix Capital?": "Nouveau chez Veltrix Capital ?",
+    "Create an Account": "Créer un compte", "Create Investor Account": "Créer un compte investisseur",
+    "Full Name": "Nom complet", "Email Address": "Adresse e-mail", "Phone Number": "Numéro de téléphone",
+    "Country": "Pays", "Preferred Tier": "Niveau préféré", "Confirm Password": "Confirmer le mot de passe",
+    "Create Account": "Créer un compte", "Already have an account?": "Vous avez déjà un compte ?",
+    "Sign In": "Se connecter", "Deposit": "Dépôt", "Withdrawal": "Retrait", "Support": "Assistance",
+    "Profile": "Profil", "Alerts": "Alertes", "Dashboard": "Tableau de bord",
+    "Available Balance": "Solde disponible", "Total Invested": "Total investi",
+    "Accumulated Profit": "Bénéfices cumulés", "Profit Unlock Status": "État du déblocage des bénéfices",
+    "Active Plans & Withdrawal Schedule": "Plans actifs et calendrier des retraits",
+    "Make a Deposit": "Effectuer un dépôt", "Select Payment Network": "Choisir le réseau de paiement",
+    "Copy Address": "Copier l’adresse", "Copy Amount": "Copier le montant", "Submit Deposit": "Envoyer le dépôt",
+    "Plan Tier & Lock Rules": "Niveau du plan et règles de blocage", "Recent Deposits": "Dépôts récents",
+    "Request a Withdrawal": "Demander un retrait", "Withdrawal Request History": "Historique des demandes de retrait",
+    "Edit Profile & Payout Details": "Modifier le profil et les coordonnées de paiement",
+    "Save Profile Changes": "Enregistrer les modifications", "Live Support": "Assistance en direct",
+    "Refresh": "Actualiser", "Message": "Message", "Send message": "Envoyer le message",
+    "How can we help?": "Comment pouvons-nous vous aider ?", "View Alerts": "Voir les alertes",
+    "Mark All as Read": "Tout marquer comme lu", "Profit Calculator": "Calculateur de bénéfices",
+    "Investment Amount (USD $)": "Montant de l’investissement (USD $)", "Select Plan Tier": "Choisir le niveau du plan",
+    "Selected Plan": "Plan sélectionné", "Daily Profit": "Bénéfice quotidien",
+    "Weekly Profit (7d)": "Bénéfice hebdomadaire (7 j)", "Monthly Profit (30d)": "Bénéfice mensuel (30 j)",
+    "Investment Plans": "Plans d’investissement", "Admin Portal": "Portail administrateur",
+  },
+  de: {
+    "Select language": "Sprache auswählen", "Plans": "Angebote", "Calculator": "Rechner",
+    "How It Works": "So funktioniert es", "Menu": "Menü", "Login": "Anmelden",
+    "Get Started": "Loslegen", "Back to Home": "Zurück zur Startseite", "Sign Out": "Abmelden",
+    "Grow Your Digital Assets With Structured Daily Returns": "Vermehre deine digitalen Vermögenswerte mit strukturierten täglichen Renditen",
+    "Start Investing ($100 Min)": "Jetzt investieren (mindestens 100 $)", "Calculate Earnings": "Erträge berechnen",
+    "Tier Snapshot": "Stufenübersicht", "How Your Money Makes Profit": "So erzielt dein Geld Gewinne",
+    "Choose Standard": "Standard wählen", "Choose Pro": "Pro wählen", "Choose VIP": "VIP wählen",
+    "Welcome Back": "Willkommen zurück", "Welcome,": "Willkommen,",
+    "Sign in to manage your Standard, Pro, or VIP investments.": "Melde dich an, um deine Standard-, Pro- oder VIP-Anlagen zu verwalten.",
+    "Email Address or Phone Number": "E-Mail-Adresse oder Telefonnummer",
+    "Enter email address or phone number": "E-Mail-Adresse oder Telefonnummer eingeben",
+    "Password": "Passwort", "Forgot Password?": "Passwort vergessen?",
+    "Enter your password": "Passwort eingeben", "Show": "Anzeigen", "Hide": "Ausblenden",
+    "Sign In to Dashboard": "Im Dashboard anmelden", "New to Veltrix Capital?": "Neu bei Veltrix Capital?",
+    "Create an Account": "Konto erstellen", "Create Investor Account": "Anlegerkonto erstellen",
+    "Full Name": "Vollständiger Name", "Email Address": "E-Mail-Adresse", "Phone Number": "Telefonnummer",
+    "Country": "Land", "Preferred Tier": "Bevorzugte Stufe", "Confirm Password": "Passwort bestätigen",
+    "Create Account": "Konto erstellen", "Already have an account?": "Du hast bereits ein Konto?",
+    "Sign In": "Anmelden", "Deposit": "Einzahlung", "Withdrawal": "Auszahlung", "Support": "Support",
+    "Profile": "Profil", "Alerts": "Benachrichtigungen", "Dashboard": "Dashboard",
+    "Available Balance": "Verfügbares Guthaben", "Total Invested": "Insgesamt investiert",
+    "Accumulated Profit": "Aufgelaufener Gewinn", "Profit Unlock Status": "Status der Gewinnfreigabe",
+    "Active Plans & Withdrawal Schedule": "Aktive Pläne und Auszahlungsplan",
+    "Make a Deposit": "Einzahlung vornehmen", "Select Payment Network": "Zahlungsnetzwerk auswählen",
+    "Copy Address": "Adresse kopieren", "Copy Amount": "Betrag kopieren", "Submit Deposit": "Einzahlung senden",
+    "Plan Tier & Lock Rules": "Planstufe und Sperrregeln", "Recent Deposits": "Letzte Einzahlungen",
+    "Request a Withdrawal": "Auszahlung beantragen", "Withdrawal Request History": "Auszahlungsverlauf",
+    "Edit Profile & Payout Details": "Profil und Auszahlungsdaten bearbeiten",
+    "Save Profile Changes": "Profiländerungen speichern", "Live Support": "Live-Support",
+    "Refresh": "Aktualisieren", "Message": "Nachricht", "Send message": "Nachricht senden",
+    "How can we help?": "Wie können wir helfen?", "View Alerts": "Benachrichtigungen ansehen",
+    "Mark All as Read": "Alle als gelesen markieren", "Profit Calculator": "Gewinnrechner",
+    "Investment Amount (USD $)": "Anlagebetrag (USD $)", "Select Plan Tier": "Planstufe auswählen",
+    "Selected Plan": "Ausgewählter Plan", "Daily Profit": "Täglicher Gewinn",
+    "Weekly Profit (7d)": "Wöchentlicher Gewinn (7 Tage)", "Monthly Profit (30d)": "Monatlicher Gewinn (30 Tage)",
+    "Investment Plans": "Anlagepläne", "Admin Portal": "Admin-Portal",
+  },
+  pl: {
+    "Select language": "Wybierz język", "Plans": "Plany", "Calculator": "Kalkulator",
+    "How It Works": "Jak to działa", "Menu": "Menu", "Login": "Zaloguj się",
+    "Get Started": "Rozpocznij", "Back to Home": "Wróć na stronę główną", "Sign Out": "Wyloguj się",
+    "Grow Your Digital Assets With Structured Daily Returns": "Pomnażaj swoje cyfrowe aktywa dzięki zaplanowanym codziennym zwrotom",
+    "Start Investing ($100 Min)": "Zacznij inwestować (minimum 100 $)", "Calculate Earnings": "Oblicz zyski",
+    "Tier Snapshot": "Przegląd poziomów", "How Your Money Makes Profit": "Jak Twoje pieniądze generują zysk",
+    "Choose Standard": "Wybierz Standard", "Choose Pro": "Wybierz Pro", "Choose VIP": "Wybierz VIP",
+    "Welcome Back": "Witamy ponownie", "Welcome,": "Witaj,",
+    "Sign in to manage your Standard, Pro, or VIP investments.": "Zaloguj się, aby zarządzać inwestycjami Standard, Pro lub VIP.",
+    "Email Address or Phone Number": "Adres e-mail lub numer telefonu",
+    "Enter email address or phone number": "Wpisz adres e-mail lub numer telefonu",
+    "Password": "Hasło", "Forgot Password?": "Nie pamiętasz hasła?",
+    "Enter your password": "Wpisz hasło", "Show": "Pokaż", "Hide": "Ukryj",
+    "Sign In to Dashboard": "Zaloguj do panelu", "New to Veltrix Capital?": "Nowy w Veltrix Capital?",
+    "Create an Account": "Utwórz konto", "Create Investor Account": "Utwórz konto inwestora",
+    "Full Name": "Imię i nazwisko", "Email Address": "Adres e-mail", "Phone Number": "Numer telefonu",
+    "Country": "Kraj", "Preferred Tier": "Preferowany poziom", "Confirm Password": "Potwierdź hasło",
+    "Create Account": "Utwórz konto", "Already have an account?": "Masz już konto?",
+    "Sign In": "Zaloguj się", "Deposit": "Wpłata", "Withdrawal": "Wypłata", "Support": "Pomoc",
+    "Profile": "Profil", "Alerts": "Alerty", "Dashboard": "Panel",
+    "Available Balance": "Dostępne saldo", "Total Invested": "Łącznie zainwestowano",
+    "Accumulated Profit": "Zgromadzony zysk", "Profit Unlock Status": "Status odblokowania zysku",
+    "Active Plans & Withdrawal Schedule": "Aktywne plany i harmonogram wypłat",
+    "Make a Deposit": "Dokonaj wpłaty", "Select Payment Network": "Wybierz sieć płatności",
+    "Copy Address": "Kopiuj adres", "Copy Amount": "Kopiuj kwotę", "Submit Deposit": "Wyślij wpłatę",
+    "Plan Tier & Lock Rules": "Poziom planu i zasady blokady", "Recent Deposits": "Ostatnie wpłaty",
+    "Request a Withdrawal": "Złóż wniosek o wypłatę", "Withdrawal Request History": "Historia wypłat",
+    "Edit Profile & Payout Details": "Edytuj profil i dane wypłat",
+    "Save Profile Changes": "Zapisz zmiany profilu", "Live Support": "Pomoc na żywo",
+    "Refresh": "Odśwież", "Message": "Wiadomość", "Send message": "Wyślij wiadomość",
+    "How can we help?": "Jak możemy pomóc?", "View Alerts": "Zobacz alerty",
+    "Mark All as Read": "Oznacz wszystko jako przeczytane", "Profit Calculator": "Kalkulator zysków",
+    "Investment Amount (USD $)": "Kwota inwestycji (USD $)", "Select Plan Tier": "Wybierz poziom planu",
+    "Selected Plan": "Wybrany plan", "Daily Profit": "Zysk dzienny",
+    "Weekly Profit (7d)": "Zysk tygodniowy (7 dni)", "Monthly Profit (30d)": "Zysk miesięczny (30 dni)",
+    "Investment Plans": "Plany inwestycyjne", "Admin Portal": "Panel administratora",
+  },
+  uk: {
+    "Select language": "Виберіть мову", "Plans": "Плани", "Calculator": "Калькулятор",
+    "How It Works": "Як це працює", "Menu": "Меню", "Login": "Увійти",
+    "Get Started": "Почати", "Back to Home": "На головну", "Sign Out": "Вийти",
+    "Grow Your Digital Assets With Structured Daily Returns": "Збільшуйте цифрові активи завдяки структурованому щоденному доходу",
+    "Start Investing ($100 Min)": "Почати інвестувати (мінімум $100)", "Calculate Earnings": "Розрахувати прибуток",
+    "Tier Snapshot": "Огляд рівнів", "How Your Money Makes Profit": "Як ваші кошти приносять прибуток",
+    "Choose Standard": "Обрати Standard", "Choose Pro": "Обрати Pro", "Choose VIP": "Обрати VIP",
+    "Welcome Back": "З поверненням", "Welcome,": "Вітаємо,",
+    "Sign in to manage your Standard, Pro, or VIP investments.": "Увійдіть, щоб керувати інвестиціями Standard, Pro або VIP.",
+    "Email Address or Phone Number": "Електронна пошта або номер телефону",
+    "Enter email address or phone number": "Введіть електронну пошту або номер телефону",
+    "Password": "Пароль", "Forgot Password?": "Забули пароль?",
+    "Enter your password": "Введіть пароль", "Show": "Показати", "Hide": "Приховати",
+    "Sign In to Dashboard": "Увійти до панелі", "New to Veltrix Capital?": "Вперше у Veltrix Capital?",
+    "Create an Account": "Створити обліковий запис", "Create Investor Account": "Створити обліковий запис інвестора",
+    "Full Name": "Повне ім’я", "Email Address": "Електронна пошта", "Phone Number": "Номер телефону",
+    "Country": "Країна", "Preferred Tier": "Бажаний рівень", "Confirm Password": "Підтвердьте пароль",
+    "Create Account": "Створити обліковий запис", "Already have an account?": "Вже маєте обліковий запис?",
+    "Sign In": "Увійти", "Deposit": "Депозит", "Withdrawal": "Виведення", "Support": "Підтримка",
+    "Profile": "Профіль", "Alerts": "Сповіщення", "Dashboard": "Панель",
+    "Available Balance": "Доступний баланс", "Total Invested": "Усього інвестовано",
+    "Accumulated Profit": "Накопичений прибуток", "Profit Unlock Status": "Стан розблокування прибутку",
+    "Active Plans & Withdrawal Schedule": "Активні плани та графік виведення",
+    "Make a Deposit": "Зробити депозит", "Select Payment Network": "Виберіть платіжну мережу",
+    "Copy Address": "Копіювати адресу", "Copy Amount": "Копіювати суму", "Submit Deposit": "Надіслати депозит",
+    "Plan Tier & Lock Rules": "Рівень плану та правила блокування", "Recent Deposits": "Останні депозити",
+    "Request a Withdrawal": "Подати запит на виведення", "Withdrawal Request History": "Історія запитів на виведення",
+    "Edit Profile & Payout Details": "Редагувати профіль і платіжні дані",
+    "Save Profile Changes": "Зберегти зміни профілю", "Live Support": "Онлайн-підтримка",
+    "Refresh": "Оновити", "Message": "Повідомлення", "Send message": "Надіслати повідомлення",
+    "How can we help?": "Чим ми можемо допомогти?", "View Alerts": "Переглянути сповіщення",
+    "Mark All as Read": "Позначити все як прочитане", "Profit Calculator": "Калькулятор прибутку",
+    "Investment Amount (USD $)": "Сума інвестиції (USD $)", "Select Plan Tier": "Виберіть рівень плану",
+    "Selected Plan": "Вибраний план", "Daily Profit": "Денний прибуток",
+    "Weekly Profit (7d)": "Тижневий прибуток (7 днів)", "Monthly Profit (30d)": "Місячний прибуток (30 днів)",
+    "Investment Plans": "Інвестиційні плани", "Admin Portal": "Портал адміністратора",
+  },
+  ru: {
+    "Select language": "Выберите язык", "Plans": "Планы", "Calculator": "Калькулятор",
+    "How It Works": "Как это работает", "Menu": "Меню", "Login": "Войти",
+    "Get Started": "Начать", "Back to Home": "На главную", "Sign Out": "Выйти",
+    "Grow Your Digital Assets With Structured Daily Returns": "Увеличивайте цифровые активы благодаря структурированному ежедневному доходу",
+    "Start Investing ($100 Min)": "Начать инвестировать (минимум $100)", "Calculate Earnings": "Рассчитать доход",
+    "Tier Snapshot": "Обзор уровней", "How Your Money Makes Profit": "Как ваши средства приносят прибыль",
+    "Choose Standard": "Выбрать Standard", "Choose Pro": "Выбрать Pro", "Choose VIP": "Выбрать VIP",
+    "Welcome Back": "С возвращением", "Welcome,": "Добро пожаловать,",
+    "Sign in to manage your Standard, Pro, or VIP investments.": "Войдите, чтобы управлять инвестициями Standard, Pro или VIP.",
+    "Email Address or Phone Number": "Электронная почта или номер телефона",
+    "Enter email address or phone number": "Введите электронную почту или номер телефона",
+    "Password": "Пароль", "Forgot Password?": "Забыли пароль?",
+    "Enter your password": "Введите пароль", "Show": "Показать", "Hide": "Скрыть",
+    "Sign In to Dashboard": "Войти в панель", "New to Veltrix Capital?": "Впервые в Veltrix Capital?",
+    "Create an Account": "Создать аккаунт", "Create Investor Account": "Создать аккаунт инвестора",
+    "Full Name": "Полное имя", "Email Address": "Электронная почта", "Phone Number": "Номер телефона",
+    "Country": "Страна", "Preferred Tier": "Предпочитаемый уровень", "Confirm Password": "Подтвердите пароль",
+    "Create Account": "Создать аккаунт", "Already have an account?": "Уже есть аккаунт?",
+    "Sign In": "Войти", "Deposit": "Пополнение", "Withdrawal": "Вывод средств", "Support": "Поддержка",
+    "Profile": "Профиль", "Alerts": "Уведомления", "Dashboard": "Панель",
+    "Available Balance": "Доступный баланс", "Total Invested": "Всего инвестировано",
+    "Accumulated Profit": "Накопленная прибыль", "Profit Unlock Status": "Статус разблокировки прибыли",
+    "Active Plans & Withdrawal Schedule": "Активные планы и график вывода",
+    "Make a Deposit": "Пополнить счёт", "Select Payment Network": "Выберите платёжную сеть",
+    "Copy Address": "Скопировать адрес", "Copy Amount": "Скопировать сумму", "Submit Deposit": "Отправить пополнение",
+    "Plan Tier & Lock Rules": "Уровень плана и правила блокировки", "Recent Deposits": "Последние пополнения",
+    "Request a Withdrawal": "Запросить вывод", "Withdrawal Request History": "История запросов на вывод",
+    "Edit Profile & Payout Details": "Изменить профиль и платёжные данные",
+    "Save Profile Changes": "Сохранить изменения профиля", "Live Support": "Онлайн-поддержка",
+    "Refresh": "Обновить", "Message": "Сообщение", "Send message": "Отправить сообщение",
+    "How can we help?": "Чем мы можем помочь?", "View Alerts": "Посмотреть уведомления",
+    "Mark All as Read": "Отметить всё как прочитанное", "Profit Calculator": "Калькулятор прибыли",
+    "Investment Amount (USD $)": "Сумма инвестиции (USD $)", "Select Plan Tier": "Выберите уровень плана",
+    "Selected Plan": "Выбранный план", "Daily Profit": "Ежедневная прибыль",
+    "Weekly Profit (7d)": "Прибыль за неделю (7 дн.)", "Monthly Profit (30d)": "Прибыль за месяц (30 дн.)",
+    "Investment Plans": "Инвестиционные планы", "Admin Portal": "Портал администратора",
+  },
+  pt: {
+    "Select language": "Selecionar idioma", "Plans": "Planos", "Calculator": "Calculadora",
+    "How It Works": "Como funciona", "Menu": "Menu", "Login": "Entrar",
+    "Get Started": "Começar", "Back to Home": "Voltar ao início", "Sign Out": "Sair",
+    "Grow Your Digital Assets With Structured Daily Returns": "Aumente seus ativos digitais com retornos diários estruturados",
+    "Start Investing ($100 Min)": "Comece a investir (mínimo de $100)", "Calculate Earnings": "Calcular ganhos",
+    "Tier Snapshot": "Resumo dos níveis", "How Your Money Makes Profit": "Como seu dinheiro gera lucro",
+    "Choose Standard": "Escolher Standard", "Choose Pro": "Escolher Pro", "Choose VIP": "Escolher VIP",
+    "Welcome Back": "Boas-vindas de volta", "Welcome,": "Boas-vindas,",
+    "Sign in to manage your Standard, Pro, or VIP investments.": "Entre para gerenciar seus investimentos Standard, Pro ou VIP.",
+    "Email Address or Phone Number": "E-mail ou número de telefone",
+    "Enter email address or phone number": "Digite seu e-mail ou número de telefone",
+    "Password": "Senha", "Forgot Password?": "Esqueceu a senha?",
+    "Enter your password": "Digite sua senha", "Show": "Mostrar", "Hide": "Ocultar",
+    "Sign In to Dashboard": "Entrar no painel", "New to Veltrix Capital?": "Novo na Veltrix Capital?",
+    "Create an Account": "Criar uma conta", "Create Investor Account": "Criar conta de investidor",
+    "Full Name": "Nome completo", "Email Address": "Endereço de e-mail", "Phone Number": "Telefone",
+    "Country": "País", "Preferred Tier": "Nível preferido", "Confirm Password": "Confirmar senha",
+    "Create Account": "Criar conta", "Already have an account?": "Já tem uma conta?",
+    "Sign In": "Entrar", "Deposit": "Depósito", "Withdrawal": "Saque", "Support": "Suporte",
+    "Profile": "Perfil", "Alerts": "Alertas", "Dashboard": "Painel",
+    "Available Balance": "Saldo disponível", "Total Invested": "Total investido",
+    "Accumulated Profit": "Lucro acumulado", "Profit Unlock Status": "Status de liberação do lucro",
+    "Active Plans & Withdrawal Schedule": "Planos ativos e cronograma de saques",
+    "Make a Deposit": "Fazer um depósito", "Select Payment Network": "Selecionar rede de pagamento",
+    "Copy Address": "Copiar endereço", "Copy Amount": "Copiar valor", "Submit Deposit": "Enviar depósito",
+    "Plan Tier & Lock Rules": "Nível do plano e regras de bloqueio", "Recent Deposits": "Depósitos recentes",
+    "Request a Withdrawal": "Solicitar saque", "Withdrawal Request History": "Histórico de solicitações de saque",
+    "Edit Profile & Payout Details": "Editar perfil e dados de pagamento",
+    "Save Profile Changes": "Salvar alterações do perfil", "Live Support": "Suporte ao vivo",
+    "Refresh": "Atualizar", "Message": "Mensagem", "Send message": "Enviar mensagem",
+    "How can we help?": "Como podemos ajudar?", "View Alerts": "Ver alertas",
+    "Mark All as Read": "Marcar tudo como lido", "Profit Calculator": "Calculadora de lucro",
+    "Investment Amount (USD $)": "Valor do investimento (USD $)", "Select Plan Tier": "Selecionar nível do plano",
+    "Selected Plan": "Plano selecionado", "Daily Profit": "Lucro diário",
+    "Weekly Profit (7d)": "Lucro semanal (7 dias)", "Monthly Profit (30d)": "Lucro mensal (30 dias)",
+    "Investment Plans": "Planos de investimento", "Admin Portal": "Portal do administrador",
+  },
+  ig: {
+    "Select language": "Họrọ asụsụ", "Plans": "Atụmatụ", "Calculator": "Ihe mgbako",
+    "How It Works": "Otu o si arụ ọrụ", "Menu": "Nchịkọta nhọrọ", "Login": "Banye",
+    "Get Started": "Malite", "Back to Home": "Laghachi n'ụlọ", "Sign Out": "Pụọ",
+    "Welcome Back": "Nnọọ ọzọ", "Welcome,": "Nnọọ,",
+    "Sign in to manage your Standard, Pro, or VIP investments.": "Banye ka ị jikwaa itinye ego Standard, Pro, ma ọ bụ VIP gị.",
+    "Email Address or Phone Number": "Adreesị ozi ịntanetị ma ọ bụ nọmba ekwentị",
+    "Enter email address or phone number": "Tinye adreesị ozi ịntanetị ma ọ bụ nọmba ekwentị",
+    "Password": "Okwuntughe", "Forgot Password?": "Chefuru okwuntughe?",
+    "Enter your password": "Tinye okwuntughe gị", "Show": "Gosi", "Hide": "Zoo",
+    "Sign In to Dashboard": "Banye na dashboard", "New to Veltrix Capital?": "Ị bụ onye ọhụrụ na Veltrix Capital?",
+    "Create an Account": "Mepụta akaụntụ", "Create Investor Account": "Mepụta akaụntụ onye na-etinye ego",
+    "Start investing globally from $100 across Standard, Pro, or VIP plans.": "Malite itinye ego n'ụwa niile site na $100 n'ime atụmatụ Standard, Pro, ma ọ bụ VIP.",
+    "Tier Snapshot": "Nchịkọta ọkwa",
+    "How Your Money Makes Profit": "Otu ego gị si eweta uru",
+    "A simple breakdown of how deposited funds are put to work.": "Nkọwa dị mfe banyere otu e si eji ego nkwụnye arụ ọrụ.",
+    "Every plan has its own daily profit rate and a 30-day withdrawal lock from admin approval.": "Atụmatụ ọ bụla nwere uru kwa ụbọchị nke ya na mkpọchi iwepụ ego ụbọchị 30 site na nkwado onye nchịkwa.",
+    "Open navigation menu": "Mepee menu igodo", "Close navigation menu": "Mechie menu igodo",
+    "Quick Links": "Njikọ ngwa ngwa", "Connected · Replies refresh automatically every few seconds.": "Ejikọtala · Azịza na-emelite onwe ha kwa sekọnd ole na ole.",
+    "Full Name": "Aha zuru ezu", "Email Address": "Adreesị ozi ịntanetị", "Phone Number": "Nọmba ekwentị",
+    "Country": "Obodo", "Preferred Tier": "Ọkwa atụmatụ masịrị gị", "Confirm Password": "Kwenye okwuntughe",
+    "Choose your country": "Họrọ obodo gị", "Other (Specify below)": "Ndị ọzọ (Kọwaa n'okpuru)",
+    "Enter your country": "Tinye obodo gị", "Minimum 6 characters": "Ọ dịkarịa ala mkpụrụedemede 6",
+    "Re-enter password": "Tinye okwuntughe ọzọ", "← Back to Home": "← Laghachi n'ụlọ",
+    "← Back to Login": "← Laghachi na nbanye",
+    "Create Account": "Mepụta akaụntụ", "Already have an account?": "Ị nweela akaụntụ?",
+    "Sign In": "Banye", "Deposit": "Tinye ego", "Withdrawal": "Wepụ ego", "Support": "Nkwado",
+    "Profile": "Profaịlụ", "Alerts": "Ịma ọkwa", "Dashboard": "Dashboard",
+    "Available Balance": "Ego dị", "Total Invested": "Ego etinyere niile",
+    "Accumulated Profit": "Uru agbakọtara", "Profit Unlock Status": "Ọnọdụ imeghe uru",
+    "No active plan": "Enweghị atụmatụ nọ n'ọrụ", "No active lock": "Enweghị mkpọchi nọ n'ọrụ",
+    "Active Plan: None": "Atụmatụ nọ n'ọrụ: Enweghị",
+    "No approved plans yet.": "Enweghị atụmatụ akwadoro ugbu a.",
+    "Active Plans & Withdrawal Schedule": "Atụmatụ nọ n'ọrụ na usoro iwepụ ego",
+    "Latest account alert": "Ịma ọkwa akaụntụ kacha ọhụrụ", "No recent alerts": "Enweghị ịma ọkwa ọhụrụ",
+    "View Alerts": "Lee ịma ọkwa",
+    "Make a Deposit": "Tinye ego", "Select Payment Network": "Họrọ netwọk ịkwụ ụgwọ",
+    "Minimum deposit is": "Ego nkwụnye kacha nta bụ",
+    "Minimum deposit is $100.": "Ego nkwụnye kacha nta bụ $100.",
+    "Minimum investment is $100. Calculating from $100.": "Ego itinye kacha nta bụ $100. A na-agbakọ site na $100.",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Zipu ụgwọ na adreesị obere akpa egosiri, wee bulite akwụkwọ nnata azụmahịa gị.",
+    "Platform Receiving Wallet Address": "Adreesị obere akpa nnata nke ikpo okwu",
+    "Copy Address": "Detuo adreesị", "Copy Amount": "Detuo ego",
+    "Exact Crypto Amount to Send": "Ego crypto ziri ezi a ga-eziga",
+    "Deposit Amount (USD $, Min $100)": "Ego nkwụnye (USD $, kacha nta $100)",
+    "Transaction Hash / Reference ID": "Hash azụmahịa / NJ ntụaka",
+    "Upload Transaction Receipt (Image)": "Bulite akwụkwọ nnata azụmahịa (onyonyo)",
+    "Submit Deposit": "Zipu ego nkwụnye", "Plan Tier & Lock Rules": "Ọkwa atụmatụ na iwu mkpọchi",
+    "Recent Deposits": "Ego nkwụnye ndị ọhụrụ", "Request a Withdrawal": "Rịọ iwepụ ego",
+    "Withdrawal Request History": "Akụkọ arịrịọ iwepụ ego", "Unlocked Plan": "Atụmatụ emegheela",
+    "Withdrawal Amount (USD $)": "Ego iwepụ (USD $)", "Destination Wallet Address": "Adreesị obere akpa ebe a ga-eziga",
+    "Submit for Admin Approval": "Zipu ka onye nchịkwa kwado", "Alerts appear here whenever your balance is edited by admin or a deposit/withdrawal is updated.": "Ịma ọkwa ga-apụta ebe a mgbe onye nchịkwa dezie ego gị ma ọ bụ emelite nkwụnye/iwepụ ego.",
+    "Mark All as Read": "Kaa ha niile dị ka agụgoro", "No alerts yet": "Enweghị ịma ọkwa ugbu a",
+    "Date": "Ụbọchị", "USD / Crypto Amount": "Ego USD / Crypto", "Tier": "Ọkwa",
+    "Network": "Netwọk", "Receipt": "Akwụkwọ nnata", "Status": "Ọnọdụ",
+    "No deposit submissions yet": "Enweghị nkwụnye ego e zigara ugbu a",
+    "Select an individual plan marked": "Họrọ otu atụmatụ nwere akara",
+    "Requests remain pending until an administrator reviews them.": "Arịrịọ ga-anọ na nchere ruo mgbe onye nchịkwa nyochara ha.",
+    "No unlocked plans available": "Enweghị atụmatụ emegheela",
+    "Enter unlocked plan profit": "Tinye uru atụmatụ emegheela",
+    "Enter your USDT / BTC / ETH wallet address": "Tinye adreesị obere akpa USDT / BTC / ETH gị",
+    "No withdrawal requests yet": "Enweghị arịrịọ iwepụ ego ugbu a",
+    "Edit Profile & Payout Details": "Dezie profaịlụ na nkọwa ịkwụ ụgwọ",
+    "Update your personal information, default withdrawal wallet, or password.": "Melite ozi nkeonwe gị, obere akpa iwepụ ego ndabara, ma ọ bụ okwuntughe gị.",
+    "Your full name": "Aha gị zuru ezu", "Your country": "Obodo gị",
+    "Your phone number": "Nọmba ekwentị gị", "Paste your receiving crypto wallet": "Tapawa adreesị obere akpa crypto nnata gị",
+    "Enter new password if changing": "Tinye okwuntughe ọhụrụ ma ọ bụrụ na ị na-agbanwe ya",
+    "Default Withdrawal Wallet Address": "Adreesị obere akpa ndabara maka iwepụ ego",
+    "New Password (leave blank to keep current)": "Okwuntughe ọhụrụ (hapụ oghere ka ọ dịrị ugbu a)",
+    "Save Profile Changes": "Chekwa mgbanwe profaịlụ", "Live Support": "Nkwado ozugbo",
+    "Send a message to the Veltrix support team. Replies appear here automatically.": "Zigara ndị otu nkwado Veltrix ozi. Azịza ga-apụta ebe a ozugbo.",
+    "Refresh": "Melite", "Connecting to support...": "Na-ejikọta na nkwado...",
+    "Your conversation will appear here.": "Mkparịta ụka gị ga-apụta ebe a.",
+    "Message": "Ozi", "Send message": "Zipu ozi", "How can we help?": "Kedu ka anyị ga-esi nyere gị aka?",
+    "Press Enter to send · Shift+Enter for a new line.": "Pịa Enter ka izipu · Shift+Enter maka ahịrị ọhụrụ.",
+    "Overview": "Nchịkọta",
+    "Reset Your Password": "Tọgharịa okwuntughe gị",
+    "Request a reset code using your registered email address or phone number.": "Rịọ koodu nrụpụta site na adreesị ozi ịntanetị ma ọ bụ nọmba ekwentị ị debanyere aha.",
+    "Send code by": "Zipu koodu site na", "Email": "Ozi ịntanetị",
+    "Registered Email Address": "Adreesị ozi ịntanetị e debanyere aha",
+    "Registered Phone Number": "Nọmba ekwentị e debanyere aha",
+    "Enter phone number": "Tinye nọmba ekwentị",
+    "Send Verification Code": "Zipu koodu nkwenye", "6-Digit Verification Code": "Koodu nkwenye ọnụọgụ isii",
+    "Enter 6-digit code": "Tinye koodu ọnụọgụ isii", "New Password": "Okwuntughe ọhụrụ",
+    "Confirm New Password": "Kwenye okwuntughe ọhụrụ", "Re-enter new password": "Tinye okwuntughe ọhụrụ ọzọ",
+    "Update Password": "Melite okwuntughe", "Remembered your password?": "Ichetala okwuntughe gị?",
+    "Return to Sign In": "Laghachi na nbanye",
+    "Profit Calculator": "Ihe mgbako uru", "Enter any amount from $100 upwards to preview estimated returns.": "Tinye ego ọ bụla malite na $100 iji hụ atụmatụ uru.",
+    "Investment Amount (USD $)": "Ego itinye (USD $)", "Select Plan Tier": "Họrọ ọkwa atụmatụ",
+    "Selected Plan": "Atụmatụ ahọpụtara", "Daily Profit": "Uru kwa ụbọchị",
+    "Weekly Profit (7d)": "Uru kwa izu (ụbọchị 7)", "Monthly Profit (30d)": "Uru kwa ọnwa (ụbọchị 30)",
+    "Investment Plans": "Atụmatụ itinye ego", "Choose Standard": "Họrọ Standard",
+    "Choose Pro": "Họrọ Pro", "Choose VIP": "Họrọ VIP",
+    "Grow Your Digital Assets With Structured Daily Returns": "Mee ka akụ dijitalụ gị too site na uru kwa ụbọchị ahaziri ahazi",
+    "Start Investing ($100 Min)": "Malite itinye ego ($100 kacha nta)",
+    "Calculate Earnings": "Gbakọọ uru", "Quick Links": "Njikọ ngwa ngwa",
+    "Admin Portal": "Portal onye nchịkwa",
+  },
+};
+
+const supportedLanguages = new Set(["en", ...Object.keys(translations)]);
+const translationTextState = new WeakMap();
+const translationAttributeState = new WeakMap();
+
+function getStoredLanguage() {
+  try {
+    const storedLanguage = localStorage.getItem("veltrix_lang");
+    return supportedLanguages.has(storedLanguage) ? storedLanguage : "en";
+  } catch (error) {
+    console.warn("Language preference could not be read from local storage.", error);
+    return "en";
+  }
+}
+
+let activeLanguage = getStoredLanguage();
+
+function localizeTextNode(node, language) {
+  const parent = node.parentElement;
+  if (!parent || parent.closest(".brand, #userDisplayName, .chat-message, [data-no-translate]")) return;
+  if (parent.closest("script, style, time")) return;
+
+  const currentText = node.nodeValue;
+  const state = translationTextState.get(node);
+  const originalText = state && (currentText === state.rendered || currentText === state.original)
+    ? state.original
+    : currentText;
+  const trimmedText = originalText.trim();
+  const translation = translations[language]?.[trimmedText];
+  const leadingSpace = originalText.match(/^\s*/)?.[0] || "";
+  const trailingSpace = originalText.match(/\s*$/)?.[0] || "";
+  const rendered = translation
+    ? `${leadingSpace}${translation}${trailingSpace}`
+    : originalText;
+
+  translationTextState.set(node, { original: originalText, rendered });
+  if (currentText !== rendered) node.nodeValue = rendered;
+}
+
+function localizeAttribute(element, attribute, language) {
+  const currentValue = element.getAttribute(attribute);
+  if (currentValue === null) return;
+
+  let state = translationAttributeState.get(element);
+  if (!state) {
+    state = {};
+    translationAttributeState.set(element, state);
+  }
+  const previous = state[attribute];
+  const original = previous && (currentValue === previous.rendered || currentValue === previous.original)
+    ? previous.original
+    : currentValue;
+  const rendered = translations[language]?.[original] || original;
+
+  state[attribute] = { original, rendered };
+  if (currentValue !== rendered) element.setAttribute(attribute, rendered);
+}
+
+function applyLanguage(language) {
+  const selectedLanguage = supportedLanguages.has(language) ? language : "en";
+  document.documentElement.lang = selectedLanguage;
+  document.querySelectorAll("[data-language-selector]").forEach((selector) => {
+    selector.value = selectedLanguage;
+  });
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let textNode = walker.nextNode();
+  while (textNode) {
+    localizeTextNode(textNode, selectedLanguage);
+    textNode = walker.nextNode();
+  }
+
+  document.querySelectorAll("[placeholder], [aria-label], [title]").forEach((element) => {
+    ["placeholder", "aria-label", "title"].forEach((attribute) => {
+      localizeAttribute(element, attribute, selectedLanguage);
+    });
+  });
+}
+
+function setLanguage(language) {
+  const selectedLanguage = supportedLanguages.has(language) ? language : "en";
+  activeLanguage = selectedLanguage;
+  try {
+    localStorage.setItem("veltrix_lang", selectedLanguage);
+  } catch (error) {
+    console.warn("Language preference could not be saved to local storage.", error);
+  }
+  applyLanguage(selectedLanguage);
+}
+
+document.querySelectorAll("[data-language-selector]").forEach((selector) => {
+  selector.addEventListener("change", () => setLanguage(selector.value));
+});
+
+applyLanguage(activeLanguage);
+
+// Keep dynamically rendered fixed UI in the selected language without touching user messages.
+const languageObserver = new MutationObserver((mutations) => {
+  const language = activeLanguage;
+  mutations.forEach((mutation) => {
+    if (mutation.type === "characterData") {
+      localizeTextNode(mutation.target, language);
+      return;
+    }
+    if (mutation.type === "attributes") {
+      localizeAttribute(mutation.target, mutation.attributeName, language);
+      return;
+    }
+    mutation.addedNodes.forEach((addedNode) => {
+      if (addedNode.nodeType === Node.TEXT_NODE) {
+        localizeTextNode(addedNode, language);
+      } else if (addedNode.nodeType === Node.ELEMENT_NODE) {
+        const walker = document.createTreeWalker(addedNode, NodeFilter.SHOW_TEXT);
+        let textNode = walker.nextNode();
+        while (textNode) {
+          localizeTextNode(textNode, language);
+          textNode = walker.nextNode();
+        }
+        if (addedNode.matches("[placeholder], [aria-label], [title]")) {
+          ["placeholder", "aria-label", "title"].forEach((attribute) => {
+            localizeAttribute(addedNode, attribute, language);
+          });
+        }
+        addedNode.querySelectorAll("[placeholder], [aria-label], [title]").forEach((element) => {
+          ["placeholder", "aria-label", "title"].forEach((attribute) => {
+            localizeAttribute(element, attribute, language);
+          });
+        });
+      }
+    });
+  });
+});
+languageObserver.observe(document.body, {
+  attributes: true,
+  attributeFilter: ["placeholder", "aria-label", "title"],
+  childList: true,
+  characterData: true,
+  subtree: true,
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key === "veltrix_lang") {
+    activeLanguage = getStoredLanguage();
+    applyLanguage(activeLanguage);
+  }
+});
+
 const amountInput = document.getElementById("investmentAmount");
 const tierButtons = document.querySelectorAll(".tier-btn");
 const amountNotice = document.getElementById("amountNotice");
