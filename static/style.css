@@ -33,8 +33,8 @@ body {
   color: var(--text-primary);
   line-height: 1.6;
   overflow-wrap: anywhere;
-  /* Reserve room for the fixed site-wide action bar at every viewport size. */
-  padding-bottom: 5.25rem;
+  /* Reserve room for the taller icon-over-label action bar on every viewport size. */
+  padding-bottom: 6rem;
 }
 
 main,
@@ -621,7 +621,7 @@ canvas {
   color: var(--text-primary);
 }
 
-/* Keep the primary Deposit, Withdrawal, and Support actions fixed above mobile browser safe areas. */
+/* Keep Menu, Deposit, Withdrawal, and Support fixed above mobile browser safe areas. */
 .fixed-action-bar {
   position: fixed;
   right: 0;
@@ -629,9 +629,9 @@ canvas {
   left: 0;
   z-index: 999;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.55rem;
-  padding: 0.65rem max(4%, env(safe-area-inset-right)) calc(0.65rem + env(safe-area-inset-bottom)) max(4%, env(safe-area-inset-left));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.45rem max(3%, env(safe-area-inset-right)) calc(0.45rem + env(safe-area-inset-bottom)) max(3%, env(safe-area-inset-left));
   border-top: 1px solid #334155;
   background: rgba(8, 13, 25, 0.98);
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32);
@@ -639,33 +639,246 @@ canvas {
 
 .fixed-action-bar a,
 .fixed-action-bar button {
-  min-height: 44px;
+  min-height: 58px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0.55rem 0.4rem;
-  border: 1px solid #475569;
+  gap: 0.18rem;
+  padding: 0.35rem 0.15rem;
+  border: 1px solid transparent;
   border-radius: 9px;
-  background: #111827;
+  background: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: 0.87rem;
+  font-size: 0.7rem;
   font-weight: 750;
+  line-height: 1.15;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
 
-.fixed-action-bar a:first-child,
-.fixed-action-bar button:first-child {
-  border-color: var(--emerald);
-  background: var(--emerald);
-  color: #04130d;
+.fixed-action-bar svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .fixed-action-bar a:hover,
-.fixed-action-bar button:hover {
-  filter: brightness(1.12);
+.fixed-action-bar button:hover,
+.fixed-action-bar a:focus-visible,
+.fixed-action-bar button:focus-visible {
+  border-color: var(--emerald);
+  background: rgba(16, 185, 129, 0.12);
+  outline: none;
+}
+
+/* Allow the existing public navigation menu to open from the fixed Menu item. */
+.mobile-menu.is-quick-open {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(6.1rem + env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: block;
+}
+
+.mobile-menu.is-quick-open .mobile-menu-links {
+  display: grid;
+  top: auto;
+  right: 0;
+  bottom: calc(100% + 0.55rem);
+  width: 210px;
+  padding: 0.45rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-card);
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.38);
+}
+
+.mobile-menu.is-quick-open .mobile-menu-links a {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0.55rem 0.7rem;
+  border-radius: 7px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mobile-menu.is-quick-open .mobile-menu-links a:hover {
+  background: var(--bg-elevated);
+}
+
+/* The account drawer is also available on desktop when Menu is tapped in the fixed bar. */
+.dashboard-mobile-nav.is-open {
+  position: fixed;
+  top: auto;
+  right: 1rem;
+  bottom: calc(6.1rem + env(safe-area-inset-bottom));
+  left: auto;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: 1fr;
+  width: min(340px, calc(100vw - 2rem));
+  max-height: min(60vh, 430px);
+  overflow: auto;
+  padding: 0.65rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: rgba(11, 17, 32, 0.98);
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.38);
+  opacity: 1;
+  visibility: visible;
+}
+
+.dashboard-mobile-nav.is-open .dashboard-mobile-nav-inner {
+  display: grid;
+  gap: 0.25rem;
+  max-height: min(60vh, 430px);
+  overflow: auto;
+}
+
+.dashboard-mobile-nav.is-open .dashboard-mobile-nav-inner button,
+.dashboard-mobile-nav.is-open .dashboard-mobile-nav-inner a {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dashboard-mobile-nav.is-open .dashboard-mobile-nav-inner button:hover,
+.dashboard-mobile-nav.is-open .dashboard-mobile-nav-inner a:hover,
+.dashboard-mobile-nav.is-open .dashboard-mobile-nav-inner button:focus-visible,
+.dashboard-mobile-nav.is-open .dashboard-mobile-nav-inner a:focus-visible {
+  background: var(--bg-elevated);
+  outline: none;
+}
+
+.support-chat-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem;
+}
+
+.support-chat-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.chat-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-height: min(55vh, 520px);
+  min-height: 180px;
+  overflow-y: auto;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-main);
+}
+
+.chat-message {
+  max-width: min(82%, 620px);
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-message.investor {
+  align-self: flex-end;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.chat-message.admin {
+  align-self: flex-start;
+}
+
+.chat-message time,
+.chat-status,
+.chat-empty {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.chat-message time {
+  display: block;
+  margin-top: 0.35rem;
+}
+
+.chat-compose {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.chat-compose textarea {
+  width: 100%;
+  min-height: 86px;
+  padding: 0.75rem;
+  border: 1px solid #334155;
+  border-radius: 9px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font: inherit;
+  resize: vertical;
+}
+
+.support-thread-button {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.support-thread-button[aria-current="true"] {
+  border-color: var(--emerald);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.support-thread-preview {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 640px) {
+  .support-chat-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .support-chat-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chat-message {
+    max-width: 94%;
+  }
 }
 
 .dashboard-footer .institutional-security-statement {

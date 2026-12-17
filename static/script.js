@@ -72,6 +72,84 @@ document.querySelectorAll("[data-action-bar-tab]").forEach((button) => {
   });
 });
 
+// Reuse each page's existing navigation control from the fixed Menu item.
+document.querySelectorAll("[data-action-bar-menu]").forEach((actionButton) => {
+  const menu = document.getElementById(actionButton.getAttribute("aria-controls"));
+  if (!menu) return;
+
+  if (menu.matches("details")) {
+    const syncDetailsState = () => {
+      actionButton.setAttribute("aria-expanded", String(menu.open));
+      menu.classList.toggle("is-quick-open", menu.open);
+    };
+    actionButton.addEventListener("click", () => {
+      menu.open = !menu.open;
+      syncDetailsState();
+    });
+    menu.addEventListener("toggle", syncDetailsState);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") menu.open = false;
+    });
+    document.addEventListener("click", (event) => {
+      if (menu.open && !menu.contains(event.target) && !actionButton.contains(event.target)) {
+        menu.open = false;
+      }
+    });
+    return;
+  }
+
+  const dashboardToggle = document.querySelector("[data-mobile-menu-toggle]");
+  if (dashboardToggle && menu.id === "dashboardMobileNav") {
+    const setMenuOpen = (isOpen) => {
+      menu.classList.toggle("is-open", isOpen);
+      dashboardToggle.setAttribute("aria-expanded", String(isOpen));
+      dashboardToggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
+      actionButton.setAttribute("aria-expanded", String(isOpen));
+    };
+    const toggleMenu = () => setMenuOpen(!menu.classList.contains("is-open"));
+    dashboardToggle.addEventListener("click", toggleMenu);
+    actionButton.addEventListener("click", toggleMenu);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    });
+    document.addEventListener("click", (event) => {
+      if (menu.classList.contains("is-open")
+        && !menu.contains(event.target)
+        && !actionButton.contains(event.target)
+        && !dashboardToggle.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    });
+    menu.querySelectorAll("a, button").forEach((item) => {
+      item.addEventListener("click", () => setMenuOpen(false));
+    });
+    return;
+  }
+
+  actionButton.addEventListener("click", () => {
+    menu.hidden = !menu.hidden;
+    actionButton.setAttribute("aria-expanded", String(!menu.hidden));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      menu.hidden = true;
+      actionButton.setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!menu.hidden && !menu.contains(event.target) && !actionButton.contains(event.target)) {
+      menu.hidden = true;
+      actionButton.setAttribute("aria-expanded", "false");
+    }
+  });
+  menu.querySelectorAll("a, button").forEach((item) => {
+    item.addEventListener("click", () => {
+      menu.hidden = true;
+      actionButton.setAttribute("aria-expanded", "false");
+    });
+  });
+});
+
 // Each toggle controls only the password input named by its aria-controls attribute.
 document.querySelectorAll("[data-password-toggle]").forEach((button) => {
   button.addEventListener("click", () => {
@@ -251,30 +329,6 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
     restoreLoadingActionStates();
   }
-});
-
-// The dashboard drawer is keyboard- and touch-operable and closes after navigation or Escape.
-document.querySelectorAll("[data-mobile-menu-toggle]").forEach((toggle) => {
-  const menu = document.getElementById(toggle.getAttribute("aria-controls"));
-  if (!menu) return;
-
-  const setMenuOpen = (isOpen) => {
-    toggle.setAttribute("aria-expanded", String(isOpen));
-    menu.classList.toggle("is-open", isOpen);
-  };
-
-  toggle.addEventListener("click", () => {
-    setMenuOpen(toggle.getAttribute("aria-expanded") !== "true");
-  });
-  menu.querySelectorAll("a, button").forEach((item) => {
-    item.addEventListener("click", () => setMenuOpen(false));
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setMenuOpen(false);
-  });
-  document.addEventListener("click", (event) => {
-    if (!menu.contains(event.target) && !toggle.contains(event.target)) setMenuOpen(false);
-  });
 });
 
 // Dashboard profit advances only after each approved deposit completes another 24-hour period.
@@ -697,9 +751,122 @@ if (adminGate) {
     });
   }
 
+  let selectedSupportUserId = null;
+  let supportChatRequestInProgress = false;
+
+  function renderAdminSupportThreads(threads) {
+    const list = document.getElementById("adminSupportThreads");
+    const selectedId = selectedSupportUserId;
+    list.replaceChildren();
+    if (threads.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "chat-empty";
+      empty.textContent = "No support conversations yet.";
+      list.append(empty);
+      return;
+    }
+
+    threads.forEach((thread) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "support-thread-button";
+      button.setAttribute("aria-current", String(Number(thread.user_id) === Number(selectedId)));
+      const name = document.createElement("strong");
+      name.textContent = thread.full_name || "Investor";
+      const meta = document.createElement("span");
+      meta.className = "support-thread-preview";
+      const lastMessage = thread.latest_message ? new Date(thread.latest_message) : null;
+      const date = lastMessage && !Number.isNaN(lastMessage.getTime())
+        ? lastMessage.toLocaleString()
+        : "Recent conversation";
+      meta.textContent = `${Number(thread.message_count || 0)} messages · ${date}`;
+      button.append(name, meta);
+      button.addEventListener("click", () => {
+        selectedSupportUserId = Number(thread.user_id);
+        renderAdminSupportThreads(threads);
+        loadAdminSupportMessages(selectedSupportUserId);
+      });
+      list.append(button);
+    });
+  }
+
+  function renderAdminSupportMessages(messages) {
+    const list = document.getElementById("adminSupportMessages");
+    list.replaceChildren();
+    if (!messages.length) {
+      const empty = document.createElement("p");
+      empty.className = "chat-empty";
+      empty.textContent = "No messages in this conversation yet.";
+      list.append(empty);
+      return;
+    }
+
+    messages.forEach((message) => {
+      const bubble = document.createElement("article");
+      bubble.className = `chat-message ${message.sender_role === "admin" ? "admin" : "investor"}`;
+      const content = document.createElement("div");
+      content.textContent = message.message || "";
+      const time = document.createElement("time");
+      const sentAt = message.created_at ? new Date(message.created_at) : null;
+      time.textContent = `${message.sender_role === "admin" ? "Support" : "Investor"} · ${
+        sentAt && !Number.isNaN(sentAt.getTime()) ? sentAt.toLocaleString() : ""
+      }`;
+      bubble.append(content, time);
+      list.append(bubble);
+    });
+    list.scrollTop = list.scrollHeight;
+  }
+
+  async function loadAdminSupportMessages(userId, options) {
+    if (!userId || supportChatRequestInProgress) return;
+    supportChatRequestInProgress = true;
+    const status = document.getElementById("adminSupportStatus");
+    try {
+      const result = await adminRequest(
+        `/api/admin/support-chats/${encodeURIComponent(userId)}/messages`,
+        { method: "GET", cache: "no-store" },
+      );
+      if (!result.user || !Array.isArray(result.messages)) {
+        throw new Error("The support conversation response is incomplete.");
+      }
+      document.getElementById("adminSupportTitle").textContent =
+        `${result.user.full_name || "Investor"} · ${result.user.email || ""}`;
+      document.getElementById("adminSupportReply").disabled = false;
+      document.querySelector("#adminSupportReplyForm button[type='submit']").disabled = false;
+      renderAdminSupportMessages(result.messages);
+      status.textContent = "Live updates refresh automatically every few seconds.";
+    } catch (error) {
+      console.error("Unable to load admin support conversation:", error);
+      if (!options || !options.silent) status.textContent = error.message || "Unable to load conversation.";
+    } finally {
+      supportChatRequestInProgress = false;
+    }
+  }
+
+  function showAdminView(viewName) {
+    const isSupport = viewName === "support";
+    document.getElementById("adminOverviewView").hidden = isSupport;
+    document.getElementById("adminSupportView").hidden = !isSupport;
+    if (isSupport && selectedSupportUserId) {
+      loadAdminSupportMessages(selectedSupportUserId);
+    }
+  }
+
+  // The admin menu and fixed Support action switch between the overview and chat inbox.
+  document.querySelectorAll("[data-admin-show-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      showAdminView(button.dataset.adminShowView);
+      const menu = document.getElementById("adminQuickMenu");
+      if (menu) menu.hidden = true;
+      const menuButton = document.querySelector('[data-action-bar-menu][aria-controls="adminQuickMenu"]');
+      if (menuButton) menuButton.setAttribute("aria-expanded", "false");
+    });
+  });
+
   function renderAdminOverview(data) {
     if (!Array.isArray(data.users) || !Array.isArray(data.deposits)
-      || !Array.isArray(data.withdrawals) || !data.wallets || !data.stats) {
+      || !Array.isArray(data.withdrawals) || !Array.isArray(data.support_threads)
+      || !data.wallets || !data.stats) {
       throw new Error("The admin overview response is incomplete.");
     }
 
@@ -710,6 +877,7 @@ if (adminGate) {
 
     renderAdminDeposits(data.deposits);
     renderAdminWithdrawals(data.withdrawals);
+    renderAdminSupportThreads(data.support_threads);
     renderAdminUsers(data.users);
     document.getElementById("cfgUsdt").value = data.wallets["USDT (TRC20)"] || "";
     document.getElementById("cfgBtc").value = data.wallets["Bitcoin (BTC)"] || "";
@@ -821,6 +989,37 @@ if (adminGate) {
       window.setButtonLoading(submitButton, false);
     }
   });
+
+  document.getElementById("adminSupportReplyForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const input = document.getElementById("adminSupportReply");
+    const message = input.value.trim();
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (!selectedSupportUserId || !message) return;
+
+    window.setButtonLoading(button, true, "Sending...");
+    try {
+      await adminRequest(
+        `/api/admin/support-chats/${encodeURIComponent(selectedSupportUserId)}/messages`,
+        { method: "POST", body: JSON.stringify({ message }) },
+      );
+      input.value = "";
+      await loadAdminSupportMessages(selectedSupportUserId);
+      await loadAdminOverview();
+    } catch (error) {
+      document.getElementById("adminSupportStatus").textContent =
+        error.message || "Unable to send support reply.";
+    } finally {
+      window.setButtonLoading(button, false);
+    }
+  });
+
+  window.setInterval(() => {
+    const supportView = document.getElementById("adminSupportView");
+    if (!supportView.hidden && selectedSupportUserId) {
+      loadAdminSupportMessages(selectedSupportUserId, { silent: true });
+    }
+  }, 5000);
 
   document.getElementById("receiptModal").addEventListener("click", (event) => {
     if (event.target.id === "receiptModal") {

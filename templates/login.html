@@ -408,7 +408,9 @@
         loginSucceeded = true;
         // Return users to the panel requested by the fixed action after sign-in.
         const action = new URLSearchParams(window.location.search).get("action");
-        const target = action === "deposit" ? "#deposit-panel" : action === "withdraw" ? "#withdrawal-panel" : "";
+        const target = action === "deposit" ? "#deposit-panel"
+          : action === "withdraw" ? "#withdrawal-panel"
+            : action === "support" ? "#support-view" : "";
         window.location.href = `/dashboard.html${target}`;
       } catch (error) {
         console.error("Login request failed:", error);

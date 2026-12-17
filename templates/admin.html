@@ -41,7 +41,7 @@
       min-height: 100vh;
       overflow-wrap: anywhere;
       /* Keep the admin page content clear of the fixed site-wide quick actions. */
-      padding-bottom: 5.25rem;
+      padding-bottom: 6rem;
     }
 
     /* Clip page-level overflow while responsive table containers keep local scrolling. */
@@ -449,34 +449,240 @@
       left: 0;
       z-index: 999;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.55rem;
-      padding: 0.65rem 4% calc(0.65rem + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.35rem;
+      padding: 0.45rem 3% calc(0.45rem + env(safe-area-inset-bottom));
       border-top: 1px solid #334155;
       background: rgba(8, 13, 25, 0.98);
       box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32);
     }
 
     .fixed-action-bar a {
-      min-height: 44px;
+      min-height: 58px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0.55rem 0.4rem;
-      border: 1px solid #475569;
+      gap: 0.18rem;
+      padding: 0.35rem 0.15rem;
+      border: 1px solid transparent;
       border-radius: 9px;
-      background: #111827;
+      background: transparent;
       color: var(--text-primary);
-      font-size: 0.87rem;
+      font-size: 0.7rem;
       font-weight: 750;
+      line-height: 1.15;
       text-align: center;
       text-decoration: none;
     }
 
-    .fixed-action-bar a:first-child {
+    .fixed-action-bar button {
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.18rem;
+      padding: 0.35rem 0.15rem;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 0.7rem;
+      font-weight: 750;
+      line-height: 1.15;
+      cursor: pointer;
+    }
+
+    .fixed-action-bar svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .fixed-action-bar svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .fixed-action-bar a:hover,
+    .fixed-action-bar button:hover,
+    .fixed-action-bar a:focus-visible,
+    .fixed-action-bar button:focus-visible {
       border-color: var(--emerald);
-      background: var(--emerald);
-      color: #04130d;
+      background: rgba(16, 185, 129, 0.12);
+      outline: none;
+    }
+
+    .admin-quick-menu {
+      position: fixed;
+      right: 1rem;
+      bottom: calc(6.1rem + env(safe-area-inset-bottom));
+      z-index: 1000;
+      display: grid;
+      width: min(300px, calc(100vw - 2rem));
+      gap: 0.25rem;
+      padding: 0.55rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: rgba(11, 17, 32, 0.98);
+      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.38);
+    }
+
+    .admin-quick-menu[hidden] {
+      display: none;
+    }
+
+    .admin-quick-menu a,
+    .admin-quick-menu button {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      padding: 0.55rem 0.7rem;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-primary);
+      font: inherit;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .admin-quick-menu a:hover,
+    .admin-quick-menu button:hover {
+      background: var(--bg-elevated);
+    }
+
+    .support-chat-layout {
+      display: grid;
+      grid-template-columns: minmax(180px, 0.8fr) minmax(0, 2fr);
+      gap: 1rem;
+    }
+
+    .support-chat-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .admin-support-threads {
+      display: grid;
+      align-content: start;
+      gap: 0.5rem;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .chat-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      max-height: min(55vh, 520px);
+      min-height: 180px;
+      overflow-y: auto;
+      padding: 1rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--bg-main);
+    }
+
+    .chat-message {
+      max-width: min(82%, 620px);
+      padding: 0.7rem 0.85rem;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .chat-message.investor {
+      align-self: flex-start;
+    }
+
+    .chat-message.admin {
+      align-self: flex-end;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .chat-message time,
+    .chat-status,
+    .chat-empty {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .chat-message time {
+      display: block;
+      margin-top: 0.35rem;
+    }
+
+    .chat-compose {
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .chat-compose textarea {
+      width: 100%;
+      min-height: 86px;
+      padding: 0.75rem;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font: inherit;
+      resize: vertical;
+    }
+
+    .support-thread-button {
+      display: grid;
+      gap: 0.2rem;
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .support-thread-button[aria-current="true"] {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .support-thread-preview {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 640px) {
+      .support-chat-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .support-chat-heading {
+        flex-direction: column;
+      }
+
+      .chat-message {
+        max-width: 94%;
+      }
     }
 
     .receipt-mock {
@@ -590,7 +796,17 @@
     </div>
   </header>
 
+  <!-- The fixed Menu action provides a compact navigation drawer at every viewport size. -->
+  <nav id="adminQuickMenu" class="admin-quick-menu" aria-label="Admin menu" hidden>
+    <button type="button" data-admin-show-view="overview">Admin Overview</button>
+    <button type="button" data-admin-show-view="support">Support Chats</button>
+    <a href="/login.html?action=deposit">Investor Deposit</a>
+    <a href="/login.html?action=withdraw">Investor Withdrawal</a>
+    <a href="index.html">Home</a>
+  </nav>
+
   <main class="container">
+    <div id="adminOverviewView">
     <!-- KPI values are set from the authenticated admin overview API response. -->
     <section class="stats-grid">
       <div class="stat-card">
@@ -765,6 +981,38 @@
       </div>
       <div id="directoryFeedback" class="feedback" role="status" aria-live="polite"></div>
     </section>
+    </div>
+
+    <!-- Support inbox is a focused admin view backed by the persisted investor conversation API. -->
+    <section id="adminSupportView" class="card" hidden>
+      <div class="support-chat-heading">
+        <div>
+          <h2>Investor Support Chats</h2>
+          <p class="desc">Select a conversation to view its messages and reply to the investor.</p>
+        </div>
+        <button type="button" class="btn btn-outline" data-admin-show-view="overview">Back to Overview</button>
+      </div>
+      <div class="support-chat-layout">
+        <aside>
+          <h3>Conversations</h3>
+          <div id="adminSupportThreads" class="admin-support-threads" aria-label="Support conversations">
+            <p class="chat-empty">No support conversations yet.</p>
+          </div>
+        </aside>
+        <section>
+          <h3 id="adminSupportTitle">Select a conversation</h3>
+          <p id="adminSupportStatus" class="chat-status" role="status" aria-live="polite"></p>
+          <div id="adminSupportMessages" class="chat-thread" aria-live="polite">
+            <p class="chat-empty">Choose an investor to open their conversation.</p>
+          </div>
+          <form id="adminSupportReplyForm" class="chat-compose">
+            <label for="adminSupportReply">Reply</label>
+            <textarea id="adminSupportReply" rows="3" maxlength="4000" placeholder="Write a reply..." required disabled></textarea>
+            <button type="submit" class="btn btn-primary" disabled>Send reply</button>
+          </form>
+        </section>
+      </div>
+    </section>
   </main>
 
   <!-- Receipt Preview Modal -->
@@ -779,11 +1027,20 @@
     </div>
   </div>
 
-  <!-- Fixed quick actions carry the requested panel through sign-in and retain a support contact. -->
+  <!-- Fixed icon navigation exposes quick investor actions and opens the live support inbox. -->
   <nav class="fixed-action-bar" aria-label="Quick actions">
-    <a href="/login.html?action=deposit">Deposit</a>
-    <a href="/login.html?action=withdraw">Withdrawal</a>
-    <a href="mailto:support@veltrixcapital.com">Support</a>
+    <button type="button" data-action-bar-menu aria-controls="adminQuickMenu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>
+    </button>
+    <a href="/login.html?action=deposit">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 19h14"/></svg><span>Deposit</span>
+    </a>
+    <a href="/login.html?action=withdraw">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m0 0 5 5m-5-5-5 5M5 5h14"/></svg><span>Withdrawal</span>
+    </a>
+    <button type="button" data-admin-show-view="support">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1-4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8m-8 3h5"/></svg><span>Support</span>
+    </button>
   </nav>
 
   <!-- The shared script handles admin mutations plus consistent loading and timed status feedback. -->

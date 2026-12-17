@@ -187,6 +187,21 @@ def init_db():
                 );
             """)
 
+            # Persist investor/support replies as one ordered conversation per investor.
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS support_messages (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    sender_role VARCHAR(16) NOT NULL CHECK (sender_role IN ('investor', 'admin')),
+                    message TEXT NOT NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+            """)
+            cur.execute("""
+                CREATE INDEX IF NOT EXISTS idx_support_messages_user_created
+                ON support_messages (user_id, created_at);
+            """)
+
             # Stores receiving crypto wallet addresses shown to investors when depositing
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS platform_wallets (
@@ -318,13 +333,12 @@ def classify_tier(amount: Decimal):
     return ("Standard", Decimal("0.0625"), 30)
 
 
-# Helper to fetch the currently logged-in user (or fallback to first user during early testing)
+# Resolve investor actions only against the account authenticated in this session.
 def get_current_user(cur):
     user_id = session.get("user_id")
-    if user_id:
-        cur.execute("SELECT * FROM users WHERE id = %s;", (user_id,))
-    else:
-        cur.execute("SELECT * FROM users ORDER BY id ASC LIMIT 1;")
+    if not user_id:
+        return None
+    cur.execute("SELECT * FROM users WHERE id = %s;", (user_id,))
     return cur.fetchone()
 
 
@@ -686,6 +700,54 @@ def api_dashboard():
                 app.logger.exception("Unable to close dashboard database connection.")
 
 
+# Return only the signed-in investor's messages and accept their next live-chat message.
+@app.route("/api/support/messages", methods=["GET", "POST"])
+def api_support_messages():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"error": "Sign in to use live support chat."}), 401
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM users WHERE id = %s;", (user_id,))
+            if not cur.fetchone():
+                return jsonify({"error": "Investor account not found."}), 404
+
+            if request.method == "POST":
+                data = request.get_json(silent=True)
+                message = data.get("message") if isinstance(data, dict) else None
+                if not isinstance(message, str) or not message.strip() or len(message.strip()) > 4000:
+                    return jsonify({"error": "Enter a message between 1 and 4,000 characters."}), 400
+                cur.execute("""
+                    INSERT INTO support_messages (user_id, sender_role, message)
+                    VALUES (%s, 'investor', %s)
+                    RETURNING id, sender_role, message, created_at;
+                """, (user_id, message.strip()))
+                saved_message = cur.fetchone()
+                conn.commit()
+                saved_message["created_at"] = dashboard_timestamp(saved_message.get("created_at"))
+                return jsonify({"message": saved_message}), 201
+
+            cur.execute("""
+                SELECT id, sender_role, message, created_at
+                FROM (
+                    SELECT id, sender_role, message, created_at
+                    FROM support_messages
+                    WHERE user_id = %s
+                    ORDER BY created_at DESC, id DESC
+                    LIMIT 100
+                ) recent_messages
+                ORDER BY created_at ASC, id ASC;
+            """, (user_id,))
+            messages = cur.fetchall()
+            for message in messages:
+                message["created_at"] = dashboard_timestamp(message.get("created_at"))
+            return jsonify({"messages": messages})
+    finally:
+        conn.close()
+
+
 # Persist the current investor's read state when alerts are opened or explicitly cleared.
 @app.route("/api/notifications/read-all", methods=["POST"])
 def api_mark_notifications_read():
@@ -790,7 +852,7 @@ def api_create_deposit():
         with conn.cursor() as cur:
             user = get_current_user(cur)
             if not user:
-                return jsonify({"error": "Please register or sign in first."}), 400
+                return jsonify({"error": "Please sign in before submitting a deposit."}), 401
 
             cur.execute("""
                 INSERT INTO deposits (
@@ -921,7 +983,7 @@ def api_update_profile():
         with conn.cursor() as cur:
             user = get_current_user(cur)
             if not user:
-                return jsonify({"error": "User account not found."}), 404
+                return jsonify({"error": "Sign in to update your profile."}), 401
 
             cur.execute("""
                 UPDATE users
@@ -1011,10 +1073,23 @@ def api_admin_overview():
             """)
             alert_totals = cur.fetchone()
 
+            cur.execute("""
+                SELECT u.id AS user_id, u.full_name, u.email,
+                       COUNT(sm.id) AS message_count, MAX(sm.created_at) AS latest_message
+                FROM support_messages sm
+                JOIN users u ON u.id = sm.user_id
+                GROUP BY u.id, u.full_name, u.email
+                ORDER BY MAX(sm.created_at) DESC;
+            """)
+            support_threads = cur.fetchall()
+            for thread in support_threads:
+                thread["latest_message"] = dashboard_timestamp(thread.get("latest_message"))
+
             return jsonify({
                 "users": users,
                 "deposits": deposits,
                 "withdrawals": withdrawals,
+                "support_threads": support_threads,
                 "wallets": wallets,
                 "stats": {
                     "total_investors": totals["total_investors"],
@@ -1023,6 +1098,60 @@ def api_admin_overview():
                     "alerts_sent_today": alert_totals["alerts_sent_today"],
                 },
             })
+    finally:
+        conn.close()
+
+
+# Load one investor's recent conversation for the authenticated admin.
+@app.route("/api/admin/support-chats/<int:user_id>/messages", methods=["GET", "POST"])
+def api_admin_support_messages(user_id: int):
+    if not verify_admin(request):
+        return jsonify({"error": "Unauthorized."}), 401
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id, full_name, email FROM users WHERE id = %s;", (user_id,))
+            user = cur.fetchone()
+            if not user:
+                return jsonify({"error": "Investor account not found."}), 404
+
+            if request.method == "POST":
+                data = request.get_json(silent=True)
+                message = data.get("message") if isinstance(data, dict) else None
+                if not isinstance(message, str) or not message.strip() or len(message.strip()) > 4000:
+                    return jsonify({"error": "Enter a message between 1 and 4,000 characters."}), 400
+                cur.execute("""
+                    INSERT INTO support_messages (user_id, sender_role, message)
+                    VALUES (%s, 'admin', %s)
+                    RETURNING id, sender_role, message, created_at;
+                """, (user_id, message.strip()))
+                saved_message = cur.fetchone()
+                create_alert(
+                    cur,
+                    user_id,
+                    "Support replied",
+                    "A support agent replied to your live chat.",
+                )
+                conn.commit()
+                saved_message["created_at"] = dashboard_timestamp(saved_message.get("created_at"))
+                return jsonify({"message": saved_message}), 201
+
+            cur.execute("""
+                SELECT id, sender_role, message, created_at
+                FROM (
+                    SELECT id, sender_role, message, created_at
+                    FROM support_messages
+                    WHERE user_id = %s
+                    ORDER BY created_at DESC, id DESC
+                    LIMIT 100
+                ) recent_messages
+                ORDER BY created_at ASC, id ASC;
+            """, (user_id,))
+            messages = cur.fetchall()
+            for message in messages:
+                message["created_at"] = dashboard_timestamp(message.get("created_at"))
+            return jsonify({"user": user, "messages": messages})
     finally:
         conn.close()
 

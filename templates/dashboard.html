@@ -42,6 +42,8 @@
       line-height: 1.55;
       min-height: 100vh;
       overflow-wrap: anywhere;
+      /* Keep the footer and last focused-view controls above the fixed action bar. */
+      padding-bottom: 6rem;
     }
 
     /* Clip page-level overflow; table wrappers below own any intentional horizontal scrolling. */
@@ -906,10 +908,6 @@
     </div>
 
     <div class="top-actions">
-      <button type="button" class="btn btn-outline" onclick="switchTab('alerts')">
-        Alerts <span class="unread-count" aria-label="unread alerts">0</span>
-      </button>
-      <button type="button" class="btn btn-outline" onclick="switchTab('profile')">Profile</button>
       <a href="admin.html" class="btn btn-outline">Admin View</a>
       <a href="/logout" class="btn btn-primary">Sign Out</a>
     </div>
@@ -918,20 +916,28 @@
       aria-controls="dashboardMobileNav" aria-expanded="false" aria-label="Open navigation menu">
       <span class="dashboard-menu-icon" aria-hidden="true"></span>
     </button>
-    <nav id="dashboardMobileNav" class="dashboard-mobile-nav" aria-label="Mobile account navigation">
-      <div class="dashboard-mobile-nav-inner">
-        <button type="button" onclick="switchTab('alerts')">
-          Alerts <span class="unread-count" aria-label="unread alerts">0</span>
-        </button>
-        <button type="button" onclick="switchTab('profile')">Profile</button>
-        <a href="/admin.html">Admin View</a>
-        <a href="/logout">Sign Out</a>
-        <a href="/">Back to Home</a>
-      </div>
-    </nav>
   </header>
 
+  <!-- Keep the drawer outside the sticky, blurred header so fixed positioning uses the viewport. -->
+  <nav id="dashboardMobileNav" class="dashboard-mobile-nav" aria-label="Mobile account navigation">
+    <div class="dashboard-mobile-nav-inner">
+      <button type="button" onclick="switchTab('overview')">Overview</button>
+      <button type="button" onclick="switchTab('deposit')">Deposit</button>
+      <button type="button" onclick="switchTab('withdraw')">Withdrawal</button>
+      <button type="button" onclick="switchTab('support')">Support</button>
+      <button type="button" onclick="switchTab('alerts')">
+        Alerts <span class="unread-count" aria-label="unread alerts">0</span>
+      </button>
+      <button type="button" onclick="switchTab('profile')">Profile</button>
+      <a href="/admin.html">Admin View</a>
+      <a href="/logout">Sign Out</a>
+      <a href="/">Back to Home</a>
+    </div>
+  </nav>
+
   <main class="container">
+    <!-- The overview is the only dashboard content shown until a focused view is selected. -->
+    <section id="dashboardOverview" class="dashboard-overview">
     <div class="welcome-row">
       <div>
         <h1>Welcome, <span id="userDisplayName">Investor</span></h1>
@@ -988,19 +994,13 @@
         <p class="stat-sub">No approved plans yet.</p>
       </div>
     </section>
+    </section>
 
-    <!-- Navigation Tabs -->
-    <div class="tabs">
-      <button type="button" class="tab-btn" data-tab="deposit" onclick="switchTab('deposit')">Deposit & Receipt</button>
-      <button type="button" class="tab-btn" data-tab="withdraw" onclick="switchTab('withdraw')">Withdrawal</button>
-      <button type="button" class="tab-btn" data-tab="alerts" onclick="switchTab('alerts')">Alerts & Notifications</button>
-    </div>
-
-    <!-- Deposit and withdrawal panels stay collapsed until the user chooses an action. -->
+    <!-- Deposit is a dedicated view so its forms and history never mix with other dashboard content. -->
     <section id="tab-deposit" class="tab-panel" data-action-panel="deposit">
       <div class="two-col" id="deposit-panel">
         <div class="card">
-          <h2>Submit Crypto Deposit & Receipt</h2>
+          <h2>Make a Deposit</h2>
           <p class="desc">Minimum deposit is <strong>$100</strong>. Send payment to the wallet address shown, then upload your transaction receipt.</p>
 
           <div class="form-group">
@@ -1054,7 +1054,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem;">
-              Submit Deposit & Receipt
+              Submit Deposit
             </button>
             <div id="depositFeedback" class="feedback" role="status" aria-live="polite"></div>
           </form>
@@ -1086,7 +1086,7 @@
       </div>
 
       <div class="card">
-        <h2>Recent Deposit & Receipt Submissions</h2>
+        <h2>Recent Deposits</h2>
         <div class="table-responsive">
           <table class="deposit-history-table">
             <thead>
@@ -1155,12 +1155,12 @@
       </div>
     </section>
 
-    <!-- TAB 3: ALERTS & NOTIFICATIONS -->
-    <section id="tab-alerts" class="tab-panel">
+    <!-- Alerts are a dedicated view and load from the authenticated dashboard snapshot. -->
+    <section id="tab-alerts" class="tab-panel" data-action-panel="alerts">
       <div class="card">
         <div class="alerts-toolbar">
           <div>
-            <h2>Account Alerts & Balance Notifications</h2>
+            <h2>Alerts</h2>
             <p class="desc" style="margin-bottom: 0;">Alerts appear here whenever your balance is edited by admin or a deposit/withdrawal is updated.</p>
           </div>
           <button type="button" class="btn btn-outline" onclick="markAllRead(this)">Mark All as Read</button>
@@ -1175,7 +1175,7 @@
     </section>
 
     <!-- Profile stays hidden until opened from the existing account menu. -->
-    <section id="tab-profile" class="tab-panel">
+    <section id="tab-profile" class="tab-panel" data-action-panel="profile">
       <div class="card" style="max-width: 720px;">
         <h2>Edit Profile & Payout Details</h2>
         <p class="desc">Update your personal information, default withdrawal wallet, or password.</p>
@@ -1184,19 +1184,19 @@
           <div class="form-grid-2">
             <div class="form-group">
               <label for="profName">Full Name</label>
-              <input type="text" id="profName" value="Alex Morgan" required />
+              <input type="text" id="profName" placeholder="Your full name" required />
             </div>
 
             <div class="form-group">
               <label for="profCountry">Country</label>
-              <input type="text" id="profCountry" value="United Kingdom" required />
+              <input type="text" id="profCountry" placeholder="Your country" required />
             </div>
           </div>
 
           <div class="form-grid-2">
             <div class="form-group">
               <label for="profPhone">Phone Number</label>
-              <input type="text" id="profPhone" value="+44 7700 900123" />
+              <input type="text" id="profPhone" placeholder="Your phone number" />
             </div>
 
             <div class="form-group">
@@ -1215,6 +1215,28 @@
 
           <button type="submit" class="btn btn-primary" style="padding: 0.78rem 1.35rem;">Save Profile Changes</button>
           <div id="profileFeedback" class="feedback" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Persisted live support chat occupies its own focused dashboard view. -->
+    <section id="tab-support" class="tab-panel" data-action-panel="support">
+      <div class="card support-chat-panel">
+        <div class="support-chat-heading">
+          <div>
+            <h2>Live Support</h2>
+            <p class="desc">Send a message to the Veltrix support team. Replies appear here automatically.</p>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="loadSupportMessages()">Refresh</button>
+        </div>
+        <p id="supportConnectionStatus" class="chat-status" role="status" aria-live="polite">Connecting to support...</p>
+        <div id="supportMessages" class="chat-thread" aria-live="polite">
+          <p class="chat-empty">Your conversation will appear here.</p>
+        </div>
+        <form id="supportMessageForm" class="chat-compose">
+          <label for="supportMessageInput">Message</label>
+          <textarea id="supportMessageInput" rows="3" maxlength="4000" placeholder="How can we help?" required></textarea>
+          <button type="submit" class="btn btn-primary">Send message</button>
         </form>
       </div>
     </section>
@@ -1240,11 +1262,20 @@
     </div>
   </footer>
 
-  <!-- Fixed dashboard actions reveal the relevant panels without exposing forms on first load. -->
+  <!-- Fixed dashboard actions expose one focused view at a time; icons sit above concise labels. -->
   <nav class="fixed-action-bar" aria-label="Quick actions">
-    <button type="button" data-action-bar-tab="deposit">Deposit</button>
-    <button type="button" data-action-bar-tab="withdraw">Withdrawal</button>
-    <a href="mailto:support@veltrixcapital.com">Support</a>
+    <button type="button" data-action-bar-menu aria-controls="dashboardMobileNav" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>
+    </button>
+    <button type="button" data-action-bar-tab="deposit">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 19h14"/></svg><span>Deposit</span>
+    </button>
+    <button type="button" data-action-bar-tab="withdraw">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m0 0 5 5m-5-5-5 5M5 5h14"/></svg><span>Withdrawal</span>
+    </button>
+    <button type="button" data-action-bar-tab="support">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1-4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8m-8 3h5"/></svg><span>Support</span>
+    </button>
   </nav>
 
   <script>
@@ -1263,18 +1294,71 @@
     };
     let cryptoRates = { ...cryptoRateFallbacks };
 
-    // Load preview user from register.html if present
-    const savedUser = JSON.parse(localStorage.getItem("veltrix_preview_user") || "null");
-    if (savedUser) {
-      document.getElementById("userDisplayName").textContent = savedUser.fullName || "Investor";
-      document.getElementById("userDisplayMeta").textContent = `${savedUser.country || "Global"} • ${savedUser.email || ""}`;
-      document.getElementById("profName").value = savedUser.fullName || "";
-      document.getElementById("profCountry").value = savedUser.country || "";
-    }
-
     // Validate the entire snapshot before rendering it; failed refreshes leave the last good view intact.
     let currentDashboardDeposits = [];
     let currentDashboardWithdrawals = [];
+    let supportMessagesRequestInProgress = false;
+
+    function renderSupportMessages(messages) {
+      const thread = document.getElementById("supportMessages");
+      thread.replaceChildren();
+      if (!messages.length) {
+        const empty = document.createElement("p");
+        empty.className = "chat-empty";
+        empty.textContent = "No messages yet. Send a message to start a conversation.";
+        thread.append(empty);
+        return;
+      }
+
+      messages.forEach((message) => {
+        const bubble = document.createElement("article");
+        bubble.className = `chat-message ${message.sender_role === "investor" ? "investor" : "admin"}`;
+        const content = document.createElement("div");
+        content.textContent = message.message || "";
+        const time = document.createElement("time");
+        const createdAt = message.created_at ? new Date(message.created_at) : null;
+        time.textContent = createdAt && !Number.isNaN(createdAt.getTime())
+          ? `${message.sender_role === "investor" ? "You" : "Support"} · ${createdAt.toLocaleString()}`
+          : message.sender_role === "investor" ? "You" : "Support";
+        bubble.append(content, time);
+        thread.append(bubble);
+      });
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    async function loadSupportMessages(options = {}) {
+      const status = document.getElementById("supportConnectionStatus");
+      if (supportMessagesRequestInProgress
+        || !document.getElementById("tab-support").classList.contains("active")) return;
+      supportMessagesRequestInProgress = true;
+      try {
+        const response = await fetch("/api/support/messages", {
+          cache: "no-store",
+          credentials: "same-origin",
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          if (response.status === 401) {
+            status.textContent = "Sign in to use live support chat.";
+            document.getElementById("supportMessageInput").disabled = true;
+            document.querySelector('#supportMessageForm button[type="submit"]').disabled = true;
+            return;
+          }
+          throw new Error(result.error || "Unable to load support messages.");
+        }
+
+        document.getElementById("supportMessageInput").disabled = false;
+        document.querySelector('#supportMessageForm button[type="submit"]').disabled = false;
+        if (!Array.isArray(result.messages)) throw new Error("Support response is incomplete.");
+        renderSupportMessages(result.messages);
+        status.textContent = "Connected · Replies refresh automatically every few seconds.";
+      } catch (error) {
+        console.error("Unable to refresh support chat:", error);
+        if (!options.silent) status.textContent = error.message || "Unable to load support messages.";
+      } finally {
+        supportMessagesRequestInProgress = false;
+      }
+    }
 
     async function loadDashboardSummary() {
       try {
@@ -1342,6 +1426,14 @@
           resetDashboardSummary();
           return;
         }
+
+        // The authenticated database record is the source of truth for the greeting and profile form.
+        const registeredName = typeof user.full_name === "string" ? user.full_name.trim() : "";
+        document.getElementById("userDisplayName").textContent = registeredName || "Investor";
+        document.getElementById("profName").value = registeredName;
+        document.getElementById("profCountry").value = user.country || "";
+        document.getElementById("profPhone").value = user.phone || "";
+        document.getElementById("profWallet").value = user.default_wallet || "";
 
         document.getElementById("statAvailable").textContent = formatMoney(user.available_balance);
         document.getElementById("statInvested").textContent = formatMoney(user.total_invested);
@@ -1759,15 +1851,23 @@
     }
 
     function switchTab(tabName) {
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === tabName);
-      });
+      if (tabName === "overview") {
+        document.querySelectorAll(".tab-panel").forEach((panel) => panel.classList.remove("active"));
+        document.getElementById("dashboardOverview").hidden = false;
+        return;
+      }
+      const view = document.getElementById(`tab-${tabName}`);
+      if (!view) return;
+      document.getElementById("dashboardOverview").hidden = true;
       document.querySelectorAll(".tab-panel").forEach((p) => {
         p.classList.remove("active");
       });
-      document.getElementById(`tab-${tabName}`).classList.add("active");
+      view.classList.add("active");
       if (tabName === "alerts") {
         markAllRead();
+      }
+      if (tabName === "support") {
+        loadSupportMessages();
       }
     }
     window.switchTab = switchTab;
@@ -2045,18 +2145,65 @@
       }
     });
 
-    document.getElementById("profileForm").addEventListener("submit", function (e) {
-      e.preventDefault();
+    // Send support messages to the server and refresh the conversation after each successful delivery.
+    document.getElementById("supportMessageForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const input = document.getElementById("supportMessageInput");
+      const message = input.value.trim();
       const submitButton = this.querySelector('button[type="submit"]');
-      window.setButtonLoading(submitButton, true, "Saving...");
-      const updatedName = document.getElementById("profName").value.trim();
-      const updatedCountry = document.getElementById("profCountry").value.trim();
-      document.getElementById("userDisplayName").textContent = updatedName;
-      document.getElementById("userDisplayMeta").textContent = `${updatedCountry} • Profile Updated`;
+      if (!message) return;
 
-      const fb = document.getElementById("profileFeedback");
-      window.showStatusMessage(fb, "Profile settings saved.", "success");
-      window.setButtonLoading(submitButton, false);
+      window.setButtonLoading(submitButton, true, "Sending...");
+      try {
+        const response = await fetch("/api/support/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ message }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Unable to send support message.");
+        this.reset();
+        await loadSupportMessages();
+      } catch (error) {
+        console.error("Unable to send support message:", error);
+        document.getElementById("supportConnectionStatus").textContent =
+          error.message || "Unable to send support message.";
+      } finally {
+        window.setButtonLoading(submitButton, false);
+      }
+    });
+
+    // Save account changes through Flask so the database remains the source of truth.
+    document.getElementById("profileForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const submitButton = this.querySelector('button[type="submit"]');
+      const feedback = document.getElementById("profileFeedback");
+      window.setButtonLoading(submitButton, true, "Saving...");
+      try {
+        const response = await fetch("/api/profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            full_name: document.getElementById("profName").value.trim(),
+            country: document.getElementById("profCountry").value.trim(),
+            phone: document.getElementById("profPhone").value.trim(),
+            default_wallet: document.getElementById("profWallet").value.trim(),
+            new_password: document.getElementById("profNewPassword").value,
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Unable to save profile changes.");
+        document.getElementById("profNewPassword").value = "";
+        window.showStatusMessage(feedback, result.message || "Profile settings saved.", "success");
+        await loadDashboardSummary();
+      } catch (error) {
+        console.error("Unable to save profile:", error);
+        window.showStatusMessage(feedback, error.message || "Unable to save profile changes.", "error");
+      } finally {
+        window.setButtonLoading(submitButton, false);
+      }
     });
 
     // Persist the read-all action first, then refresh from the backend's canonical alert state.
@@ -2097,7 +2244,11 @@
     }
 
     // Deep links from the fixed actions open the requested panel on arrival.
-    const actionTab = { "#deposit-panel": "deposit", "#withdrawal-panel": "withdraw" }[window.location.hash];
+    const actionTab = {
+      "#deposit-panel": "deposit",
+      "#withdrawal-panel": "withdraw",
+      "#support-view": "support",
+    }[window.location.hash];
     if (actionTab) {
       switchTab(actionTab);
       window.setTimeout(() => {
@@ -2109,6 +2260,11 @@
     previewTierFromAmount();
     loadDashboardSummary();
     loadCryptoRates();
+    window.setInterval(() => {
+      if (document.getElementById("tab-support").classList.contains("active")) {
+        loadSupportMessages({ silent: true });
+      }
+    }, 5000);
   </script>
   <!-- Shared script supplies reusable loading states and auto-dismissing status feedback. -->
   <script src="/script.js"></script>

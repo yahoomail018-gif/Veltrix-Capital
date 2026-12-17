@@ -26,7 +26,7 @@
           <a href="#how-it-works">How It Works</a>
         </div>
 
-        <details class="mobile-menu">
+        <details class="mobile-menu" id="publicNavigationMenu">
           <summary aria-label="Open navigation menu">
             <span class="menu-icon" aria-hidden="true"></span>
             <span class="menu-label">Menu</span>
@@ -257,11 +257,20 @@
     </div>
   </footer>
 
-  <!-- Fixed quick actions remain visible while scrolling and route visitors toward sign-in. -->
+  <!-- Fixed icon navigation keeps the four principal site actions reachable while scrolling. -->
   <nav class="fixed-action-bar" aria-label="Quick actions">
-    <a href="/login.html?action=deposit">Deposit</a>
-    <a href="/login.html?action=withdraw">Withdrawal</a>
-    <a href="mailto:support@veltrixcapital.com">Support</a>
+    <button type="button" data-action-bar-menu aria-controls="publicNavigationMenu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>
+    </button>
+    <a href="/login.html?action=deposit">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 19h14"/></svg><span>Deposit</span>
+    </a>
+    <a href="/login.html?action=withdraw">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m0 0 5 5m-5-5-5 5M5 5h14"/></svg><span>Withdrawal</span>
+    </a>
+    <a href="/login.html?action=support">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1-4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8m-8 3h5"/></svg><span>Support</span>
+    </a>
   </nav>
 
   <!-- The shared script adds immediate loading feedback to in-app CTA navigation links. -->
