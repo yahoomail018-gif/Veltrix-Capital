@@ -194,12 +194,22 @@ def init_db():
                     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                     sender_role VARCHAR(16) NOT NULL CHECK (sender_role IN ('investor', 'admin')),
                     message TEXT NOT NULL,
+                    is_read BOOLEAN NOT NULL DEFAULT FALSE,
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                 );
+            """)
+            # Add read state to existing conversations without discarding their history.
+            cur.execute("""
+                ALTER TABLE support_messages
+                ADD COLUMN IF NOT EXISTS is_read BOOLEAN NOT NULL DEFAULT FALSE;
             """)
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_support_messages_user_created
                 ON support_messages (user_id, created_at);
+            """)
+            cur.execute("""
+                CREATE INDEX IF NOT EXISTS idx_support_messages_unread
+                ON support_messages (user_id, sender_role, is_read);
             """)
 
             # Stores receiving crypto wallet addresses shown to investors when depositing
@@ -348,6 +358,43 @@ def verify_admin(req):
     provided = req.headers.get("X-Admin-Passcode") or (req.get_json(silent=True) or {}).get("passcode")
     # Trim both values so whitespace in an environment setting or submitted passcode does not lock out the admin.
     return isinstance(provided, str) and provided.strip() == expected
+
+
+def fetch_admin_support_conversations(cur):
+    """Fetch one latest message and the unread investor count for every support thread."""
+    cur.execute("""
+        WITH latest_messages AS (
+            SELECT DISTINCT ON (user_id)
+                   user_id, message AS last_message, created_at AS last_message_at
+            FROM support_messages
+            ORDER BY user_id, created_at DESC, id DESC
+        ),
+        unread_messages AS (
+            SELECT user_id, COUNT(*) AS unread_count
+            FROM support_messages
+            WHERE sender_role = 'investor' AND is_read = FALSE
+            GROUP BY user_id
+        )
+        SELECT u.id AS user_id, u.full_name, u.email,
+               latest_messages.last_message, latest_messages.last_message_at,
+               COALESCE(unread_messages.unread_count, 0) AS unread_count
+        FROM latest_messages
+        JOIN users u ON u.id = latest_messages.user_id
+        LEFT JOIN unread_messages ON unread_messages.user_id = u.id
+        WHERE EXISTS (
+            SELECT 1
+            FROM support_messages investor_messages
+            WHERE investor_messages.user_id = u.id
+              AND investor_messages.sender_role = 'investor'
+        )
+        ORDER BY latest_messages.last_message_at DESC, u.id DESC;
+    """)
+    conversations = cur.fetchall()
+    for conversation in conversations:
+        conversation["last_message_at"] = dashboard_timestamp(
+            conversation.get("last_message_at")
+        )
+    return conversations
 
 
 # ==========================================
@@ -728,9 +775,9 @@ def api_support_messages():
                 if not isinstance(message, str) or not message.strip() or len(message.strip()) > 4000:
                     return jsonify({"error": "Enter a message between 1 and 4,000 characters."}), 400
                 cur.execute("""
-                    INSERT INTO support_messages (user_id, sender_role, message)
-                    VALUES (%s, 'investor', %s)
-                    RETURNING id, sender_role, message, created_at;
+                    INSERT INTO support_messages (user_id, sender_role, message, is_read)
+                    VALUES (%s, 'investor', %s, FALSE)
+                    RETURNING id, sender_role, message, is_read, created_at;
                 """, (user_id, message.strip()))
                 saved_message = cur.fetchone()
                 conn.commit()
@@ -738,14 +785,15 @@ def api_support_messages():
                 return jsonify({"message": saved_message}), 201
 
             cur.execute("""
-                SELECT id, sender_role, message, created_at
-                FROM (
-                    SELECT id, sender_role, message, created_at
-                    FROM support_messages
-                    WHERE user_id = %s
-                    ORDER BY created_at DESC, id DESC
-                    LIMIT 100
-                ) recent_messages
+                UPDATE support_messages
+                SET is_read = TRUE
+                WHERE user_id = %s AND sender_role = 'admin' AND is_read = FALSE;
+            """, (user_id,))
+            conn.commit()
+            cur.execute("""
+                SELECT id, sender_role, message, is_read, created_at
+                FROM support_messages
+                WHERE user_id = %s
                 ORDER BY created_at ASC, id ASC;
             """, (user_id,))
             messages = cur.fetchall()
@@ -1081,17 +1129,7 @@ def api_admin_overview():
             """)
             alert_totals = cur.fetchone()
 
-            cur.execute("""
-                SELECT u.id AS user_id, u.full_name, u.email,
-                       COUNT(sm.id) AS message_count, MAX(sm.created_at) AS latest_message
-                FROM support_messages sm
-                JOIN users u ON u.id = sm.user_id
-                GROUP BY u.id, u.full_name, u.email
-                ORDER BY MAX(sm.created_at) DESC;
-            """)
-            support_threads = cur.fetchall()
-            for thread in support_threads:
-                thread["latest_message"] = dashboard_timestamp(thread.get("latest_message"))
+            support_threads = fetch_admin_support_conversations(cur)
 
             return jsonify({
                 "users": users,
@@ -1110,7 +1148,23 @@ def api_admin_overview():
         conn.close()
 
 
-# Load one investor's recent conversation for the authenticated admin.
+# Return the latest preview and unread count for every investor support conversation.
+@app.route("/api/admin/support/conversations", methods=["GET"])
+def api_admin_support_conversations():
+    if not verify_admin(request):
+        return jsonify({"error": "Unauthorized."}), 401
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            conversations = fetch_admin_support_conversations(cur)
+        return jsonify({"conversations": conversations})
+    finally:
+        conn.close()
+
+
+# Load a full investor conversation, mark incoming messages read, or save an admin reply.
+@app.route("/api/admin/support/messages/<int:user_id>", methods=["GET", "POST"])
 @app.route("/api/admin/support-chats/<int:user_id>/messages", methods=["GET", "POST"])
 def api_admin_support_messages(user_id: int):
     if not verify_admin(request):
@@ -1130,9 +1184,9 @@ def api_admin_support_messages(user_id: int):
                 if not isinstance(message, str) or not message.strip() or len(message.strip()) > 4000:
                     return jsonify({"error": "Enter a message between 1 and 4,000 characters."}), 400
                 cur.execute("""
-                    INSERT INTO support_messages (user_id, sender_role, message)
-                    VALUES (%s, 'admin', %s)
-                    RETURNING id, sender_role, message, created_at;
+                    INSERT INTO support_messages (user_id, sender_role, message, is_read)
+                    VALUES (%s, 'admin', %s, FALSE)
+                    RETURNING id, sender_role, message, is_read, created_at;
                 """, (user_id, message.strip()))
                 saved_message = cur.fetchone()
                 create_alert(
@@ -1146,14 +1200,15 @@ def api_admin_support_messages(user_id: int):
                 return jsonify({"message": saved_message}), 201
 
             cur.execute("""
-                SELECT id, sender_role, message, created_at
-                FROM (
-                    SELECT id, sender_role, message, created_at
-                    FROM support_messages
-                    WHERE user_id = %s
-                    ORDER BY created_at DESC, id DESC
-                    LIMIT 100
-                ) recent_messages
+                UPDATE support_messages
+                SET is_read = TRUE
+                WHERE user_id = %s AND sender_role = 'investor' AND is_read = FALSE;
+            """, (user_id,))
+            conn.commit()
+            cur.execute("""
+                SELECT id, sender_role, message, is_read, created_at
+                FROM support_messages
+                WHERE user_id = %s
                 ORDER BY created_at ASC, id ASC;
             """, (user_id,))
             messages = cur.fetchall()

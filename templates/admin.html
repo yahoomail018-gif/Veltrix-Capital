@@ -671,6 +671,33 @@
       font-size: 0.78rem;
     }
 
+    .support-thread-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .support-unread-badge {
+      display: inline-flex;
+      min-width: 1.4rem;
+      min-height: 1.4rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0.35rem;
+      border-radius: 999px;
+      background: var(--emerald);
+      color: #04130d;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .support-thread-timestamp,
+    .chat-compose-hint {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+    }
+
     @media (max-width: 640px) {
       .support-chat-layout {
         grid-template-columns: minmax(0, 1fr);
@@ -987,7 +1014,7 @@
     <section id="adminSupportView" class="card" hidden>
       <div class="support-chat-heading">
         <div>
-          <h2>Investor Support Chats</h2>
+          <h2>Support Chat</h2>
           <p class="desc">Select a conversation to view its messages and reply to the investor.</p>
         </div>
         <button type="button" class="btn btn-outline" data-admin-show-view="overview">Back to Overview</button>
@@ -1008,6 +1035,7 @@
           <form id="adminSupportReplyForm" class="chat-compose">
             <label for="adminSupportReply">Reply</label>
             <textarea id="adminSupportReply" rows="3" maxlength="4000" placeholder="Write a reply..." required disabled></textarea>
+            <p class="chat-compose-hint">Press Enter to send · Shift+Enter for a new line.</p>
             <button type="submit" class="btn btn-primary" disabled>Send reply</button>
           </form>
         </section>

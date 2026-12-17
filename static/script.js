@@ -180,6 +180,15 @@ document.querySelectorAll("[data-password-toggle]").forEach((button) => {
   });
 });
 
+// Enter sends a chat message; Shift+Enter remains available for a multiline message.
+document.querySelectorAll(".chat-compose textarea").forEach((input) => {
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    input.form?.requestSubmit();
+  });
+});
+
 // Shared action feedback keeps loading states and timed banners consistent on every page.
 const feedbackTimers = new WeakMap();
 const ctaFallbackTimers = new WeakMap();
@@ -769,8 +778,11 @@ if (adminGate) {
 
   let selectedSupportUserId = null;
   let supportChatRequestInProgress = false;
+  let supportConversationsRequestInProgress = false;
+  let currentSupportConversations = [];
 
   function renderAdminSupportThreads(threads) {
+    currentSupportConversations = threads;
     const list = document.getElementById("adminSupportThreads");
     const selectedId = selectedSupportUserId;
     list.replaceChildren();
@@ -787,19 +799,33 @@ if (adminGate) {
       button.type = "button";
       button.className = "support-thread-button";
       button.setAttribute("aria-current", String(Number(thread.user_id) === Number(selectedId)));
+      const heading = document.createElement("span");
+      heading.className = "support-thread-heading";
       const name = document.createElement("strong");
       name.textContent = thread.full_name || "Investor";
-      const meta = document.createElement("span");
-      meta.className = "support-thread-preview";
-      const lastMessage = thread.latest_message ? new Date(thread.latest_message) : null;
-      const date = lastMessage && !Number.isNaN(lastMessage.getTime())
-        ? lastMessage.toLocaleString()
+      heading.append(name);
+      const unreadCount = Number(thread.unread_count) || 0;
+      if (unreadCount > 0) {
+        const unreadBadge = document.createElement("span");
+        unreadBadge.className = "support-unread-badge";
+        unreadBadge.textContent = String(unreadCount);
+        unreadBadge.setAttribute("aria-label", `${unreadCount} unread messages`);
+        heading.append(unreadBadge);
+      }
+
+      const preview = document.createElement("span");
+      preview.className = "support-thread-preview";
+      preview.textContent = thread.last_message || "No messages yet.";
+      const timestamp = document.createElement("time");
+      timestamp.className = "support-thread-timestamp";
+      const lastMessageAt = thread.last_message_at ? new Date(thread.last_message_at) : null;
+      timestamp.textContent = lastMessageAt && !Number.isNaN(lastMessageAt.getTime())
+        ? lastMessageAt.toLocaleString()
         : "Recent conversation";
-      meta.textContent = `${Number(thread.message_count || 0)} messages · ${date}`;
-      button.append(name, meta);
+      button.append(heading, preview, timestamp);
       button.addEventListener("click", () => {
         selectedSupportUserId = Number(thread.user_id);
-        renderAdminSupportThreads(threads);
+        renderAdminSupportThreads(currentSupportConversations);
         loadAdminSupportMessages(selectedSupportUserId);
       });
       list.append(button);
@@ -839,7 +865,7 @@ if (adminGate) {
     const status = document.getElementById("adminSupportStatus");
     try {
       const result = await adminRequest(
-        `/api/admin/support-chats/${encodeURIComponent(userId)}/messages`,
+        `/api/admin/support/messages/${encodeURIComponent(userId)}`,
         { method: "GET", cache: "no-store" },
       );
       if (!result.user || !Array.isArray(result.messages)) {
@@ -851,6 +877,7 @@ if (adminGate) {
       document.querySelector("#adminSupportReplyForm button[type='submit']").disabled = false;
       renderAdminSupportMessages(result.messages);
       status.textContent = "Live updates refresh automatically every few seconds.";
+      await loadAdminSupportConversations({ silent: true });
     } catch (error) {
       console.error("Unable to load admin support conversation:", error);
       if (!options || !options.silent) status.textContent = error.message || "Unable to load conversation.";
@@ -859,12 +886,37 @@ if (adminGate) {
     }
   }
 
+  async function loadAdminSupportConversations(options) {
+    if (supportConversationsRequestInProgress) return;
+    supportConversationsRequestInProgress = true;
+    try {
+      const result = await adminRequest("/api/admin/support/conversations", {
+        method: "GET",
+        cache: "no-store",
+      });
+      if (!Array.isArray(result.conversations)) {
+        throw new Error("The support conversation list is incomplete.");
+      }
+      currentSupportConversations = result.conversations;
+      renderAdminSupportThreads(currentSupportConversations);
+    } catch (error) {
+      console.error("Unable to refresh admin support conversations:", error);
+      if (!options || !options.silent) {
+        document.getElementById("adminSupportStatus").textContent =
+          error.message || "Unable to load support conversations.";
+      }
+    } finally {
+      supportConversationsRequestInProgress = false;
+    }
+  }
+
   function showAdminView(viewName) {
     const isSupport = viewName === "support";
     document.getElementById("adminOverviewView").hidden = isSupport;
     document.getElementById("adminSupportView").hidden = !isSupport;
-    if (isSupport && selectedSupportUserId) {
-      loadAdminSupportMessages(selectedSupportUserId);
+    if (isSupport) {
+      loadAdminSupportConversations();
+      if (selectedSupportUserId) loadAdminSupportMessages(selectedSupportUserId);
     }
   }
 
@@ -905,6 +957,7 @@ if (adminGate) {
     renderAdminOverview(overview);
     adminGate.style.display = "none";
     lockAdminButton.hidden = false;
+    await loadAdminSupportConversations({ silent: true });
   }
 
   document.getElementById("gateForm").addEventListener("submit", async (event) => {
@@ -1016,12 +1069,12 @@ if (adminGate) {
     window.setButtonLoading(button, true, "Sending...");
     try {
       await adminRequest(
-        `/api/admin/support-chats/${encodeURIComponent(selectedSupportUserId)}/messages`,
+        `/api/admin/support/messages/${encodeURIComponent(selectedSupportUserId)}`,
         { method: "POST", body: JSON.stringify({ message }) },
       );
       input.value = "";
       await loadAdminSupportMessages(selectedSupportUserId);
-      await loadAdminOverview();
+      await loadAdminSupportConversations({ silent: true });
     } catch (error) {
       document.getElementById("adminSupportStatus").textContent =
         error.message || "Unable to send support reply.";
@@ -1032,10 +1085,13 @@ if (adminGate) {
 
   window.setInterval(() => {
     const supportView = document.getElementById("adminSupportView");
-    if (!supportView.hidden && selectedSupportUserId) {
-      loadAdminSupportMessages(selectedSupportUserId, { silent: true });
+    if (!supportView.hidden && !lockAdminButton.hidden) {
+      loadAdminSupportConversations({ silent: true });
+      if (selectedSupportUserId) {
+        loadAdminSupportMessages(selectedSupportUserId, { silent: true });
+      }
     }
-  }, 5000);
+  }, 4000);
 
   document.getElementById("receiptModal").addEventListener("click", (event) => {
     if (event.target.id === "receiptModal") {
