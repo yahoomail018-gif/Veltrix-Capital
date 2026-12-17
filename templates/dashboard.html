@@ -741,9 +741,14 @@
     @media (max-width: 640px) {
       .topbar {
         min-height: 60px;
-        padding: 0.55rem 3%;
+        padding: 0.55rem 2%;
         align-items: center;
+        gap: 0.4rem;
         flex-wrap: nowrap;
+      }
+
+      .language-select {
+        flex: 0 0 180px;
       }
 
       .brand {
@@ -908,15 +913,14 @@
     </div>
 
     <select class="language-select" data-language-selector aria-label="Select language">
-      <option value="en">English</option>
-      <option value="es">Español</option>
-      <option value="fr">Français</option>
-      <option value="de">Deutsch</option>
-      <option value="pl">Polski</option>
-      <option value="uk">Українська</option>
-      <option value="ru">Русский</option>
-      <option value="pt">Português</option>
-      <option value="ig">Igbo (ig)</option>
+      <option value="en">🌐 English</option>
+      <option value="es">🌐 Español</option>
+      <option value="fr">🌐 Français</option>
+      <option value="de">🌐 Deutsch</option>
+      <option value="pl">🌐 Polski</option>
+      <option value="uk">🌐 Українська</option>
+      <option value="ru">🌐 Русский</option>
+      <option value="pt">🌐 Português</option>
     </select>
 
     <div class="top-actions">

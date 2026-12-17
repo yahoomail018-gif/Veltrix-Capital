@@ -267,110 +267,11 @@ const translations = {
     "Weekly Profit (7d)": "Lucro semanal (7 dias)", "Monthly Profit (30d)": "Lucro mensal (30 dias)",
     "Investment Plans": "Planos de investimento", "Admin Portal": "Portal do administrador",
   },
-  ig: {
-    "Select language": "Họrọ asụsụ", "Plans": "Atụmatụ", "Calculator": "Ihe mgbako",
-    "How It Works": "Otu o si arụ ọrụ", "Menu": "Nchịkọta nhọrọ", "Login": "Banye",
-    "Get Started": "Malite", "Back to Home": "Laghachi n'ụlọ", "Sign Out": "Pụọ",
-    "Welcome Back": "Nnọọ ọzọ", "Welcome,": "Nnọọ,",
-    "Sign in to manage your Standard, Pro, or VIP investments.": "Banye ka ị jikwaa itinye ego Standard, Pro, ma ọ bụ VIP gị.",
-    "Email Address or Phone Number": "Adreesị ozi ịntanetị ma ọ bụ nọmba ekwentị",
-    "Enter email address or phone number": "Tinye adreesị ozi ịntanetị ma ọ bụ nọmba ekwentị",
-    "Password": "Okwuntughe", "Forgot Password?": "Chefuru okwuntughe?",
-    "Enter your password": "Tinye okwuntughe gị", "Show": "Gosi", "Hide": "Zoo",
-    "Sign In to Dashboard": "Banye na dashboard", "New to Veltrix Capital?": "Ị bụ onye ọhụrụ na Veltrix Capital?",
-    "Create an Account": "Mepụta akaụntụ", "Create Investor Account": "Mepụta akaụntụ onye na-etinye ego",
-    "Start investing globally from $100 across Standard, Pro, or VIP plans.": "Malite itinye ego n'ụwa niile site na $100 n'ime atụmatụ Standard, Pro, ma ọ bụ VIP.",
-    "Tier Snapshot": "Nchịkọta ọkwa",
-    "How Your Money Makes Profit": "Otu ego gị si eweta uru",
-    "A simple breakdown of how deposited funds are put to work.": "Nkọwa dị mfe banyere otu e si eji ego nkwụnye arụ ọrụ.",
-    "Every plan has its own daily profit rate and a 30-day withdrawal lock from admin approval.": "Atụmatụ ọ bụla nwere uru kwa ụbọchị nke ya na mkpọchi iwepụ ego ụbọchị 30 site na nkwado onye nchịkwa.",
-    "Open navigation menu": "Mepee menu igodo", "Close navigation menu": "Mechie menu igodo",
-    "Quick Links": "Njikọ ngwa ngwa", "Connected · Replies refresh automatically every few seconds.": "Ejikọtala · Azịza na-emelite onwe ha kwa sekọnd ole na ole.",
-    "Full Name": "Aha zuru ezu", "Email Address": "Adreesị ozi ịntanetị", "Phone Number": "Nọmba ekwentị",
-    "Country": "Obodo", "Preferred Tier": "Ọkwa atụmatụ masịrị gị", "Confirm Password": "Kwenye okwuntughe",
-    "Choose your country": "Họrọ obodo gị", "Other (Specify below)": "Ndị ọzọ (Kọwaa n'okpuru)",
-    "Enter your country": "Tinye obodo gị", "Minimum 6 characters": "Ọ dịkarịa ala mkpụrụedemede 6",
-    "Re-enter password": "Tinye okwuntughe ọzọ", "← Back to Home": "← Laghachi n'ụlọ",
-    "← Back to Login": "← Laghachi na nbanye",
-    "Create Account": "Mepụta akaụntụ", "Already have an account?": "Ị nweela akaụntụ?",
-    "Sign In": "Banye", "Deposit": "Tinye ego", "Withdrawal": "Wepụ ego", "Support": "Nkwado",
-    "Profile": "Profaịlụ", "Alerts": "Ịma ọkwa", "Dashboard": "Dashboard",
-    "Available Balance": "Ego dị", "Total Invested": "Ego etinyere niile",
-    "Accumulated Profit": "Uru agbakọtara", "Profit Unlock Status": "Ọnọdụ imeghe uru",
-    "No active plan": "Enweghị atụmatụ nọ n'ọrụ", "No active lock": "Enweghị mkpọchi nọ n'ọrụ",
-    "Active Plan: None": "Atụmatụ nọ n'ọrụ: Enweghị",
-    "No approved plans yet.": "Enweghị atụmatụ akwadoro ugbu a.",
-    "Active Plans & Withdrawal Schedule": "Atụmatụ nọ n'ọrụ na usoro iwepụ ego",
-    "Latest account alert": "Ịma ọkwa akaụntụ kacha ọhụrụ", "No recent alerts": "Enweghị ịma ọkwa ọhụrụ",
-    "View Alerts": "Lee ịma ọkwa",
-    "Make a Deposit": "Tinye ego", "Select Payment Network": "Họrọ netwọk ịkwụ ụgwọ",
-    "Minimum deposit is": "Ego nkwụnye kacha nta bụ",
-    "Minimum deposit is $100.": "Ego nkwụnye kacha nta bụ $100.",
-    "Minimum investment is $100. Calculating from $100.": "Ego itinye kacha nta bụ $100. A na-agbakọ site na $100.",
-    "Send payment to the wallet address shown, then upload your transaction receipt.": "Zipu ụgwọ na adreesị obere akpa egosiri, wee bulite akwụkwọ nnata azụmahịa gị.",
-    "Platform Receiving Wallet Address": "Adreesị obere akpa nnata nke ikpo okwu",
-    "Copy Address": "Detuo adreesị", "Copy Amount": "Detuo ego",
-    "Exact Crypto Amount to Send": "Ego crypto ziri ezi a ga-eziga",
-    "Deposit Amount (USD $, Min $100)": "Ego nkwụnye (USD $, kacha nta $100)",
-    "Transaction Hash / Reference ID": "Hash azụmahịa / NJ ntụaka",
-    "Upload Transaction Receipt (Image)": "Bulite akwụkwọ nnata azụmahịa (onyonyo)",
-    "Submit Deposit": "Zipu ego nkwụnye", "Plan Tier & Lock Rules": "Ọkwa atụmatụ na iwu mkpọchi",
-    "Recent Deposits": "Ego nkwụnye ndị ọhụrụ", "Request a Withdrawal": "Rịọ iwepụ ego",
-    "Withdrawal Request History": "Akụkọ arịrịọ iwepụ ego", "Unlocked Plan": "Atụmatụ emegheela",
-    "Withdrawal Amount (USD $)": "Ego iwepụ (USD $)", "Destination Wallet Address": "Adreesị obere akpa ebe a ga-eziga",
-    "Submit for Admin Approval": "Zipu ka onye nchịkwa kwado", "Alerts appear here whenever your balance is edited by admin or a deposit/withdrawal is updated.": "Ịma ọkwa ga-apụta ebe a mgbe onye nchịkwa dezie ego gị ma ọ bụ emelite nkwụnye/iwepụ ego.",
-    "Mark All as Read": "Kaa ha niile dị ka agụgoro", "No alerts yet": "Enweghị ịma ọkwa ugbu a",
-    "Date": "Ụbọchị", "USD / Crypto Amount": "Ego USD / Crypto", "Tier": "Ọkwa",
-    "Network": "Netwọk", "Receipt": "Akwụkwọ nnata", "Status": "Ọnọdụ",
-    "No deposit submissions yet": "Enweghị nkwụnye ego e zigara ugbu a",
-    "Select an individual plan marked": "Họrọ otu atụmatụ nwere akara",
-    "Requests remain pending until an administrator reviews them.": "Arịrịọ ga-anọ na nchere ruo mgbe onye nchịkwa nyochara ha.",
-    "No unlocked plans available": "Enweghị atụmatụ emegheela",
-    "Enter unlocked plan profit": "Tinye uru atụmatụ emegheela",
-    "Enter your USDT / BTC / ETH wallet address": "Tinye adreesị obere akpa USDT / BTC / ETH gị",
-    "No withdrawal requests yet": "Enweghị arịrịọ iwepụ ego ugbu a",
-    "Edit Profile & Payout Details": "Dezie profaịlụ na nkọwa ịkwụ ụgwọ",
-    "Update your personal information, default withdrawal wallet, or password.": "Melite ozi nkeonwe gị, obere akpa iwepụ ego ndabara, ma ọ bụ okwuntughe gị.",
-    "Your full name": "Aha gị zuru ezu", "Your country": "Obodo gị",
-    "Your phone number": "Nọmba ekwentị gị", "Paste your receiving crypto wallet": "Tapawa adreesị obere akpa crypto nnata gị",
-    "Enter new password if changing": "Tinye okwuntughe ọhụrụ ma ọ bụrụ na ị na-agbanwe ya",
-    "Default Withdrawal Wallet Address": "Adreesị obere akpa ndabara maka iwepụ ego",
-    "New Password (leave blank to keep current)": "Okwuntughe ọhụrụ (hapụ oghere ka ọ dịrị ugbu a)",
-    "Save Profile Changes": "Chekwa mgbanwe profaịlụ", "Live Support": "Nkwado ozugbo",
-    "Send a message to the Veltrix support team. Replies appear here automatically.": "Zigara ndị otu nkwado Veltrix ozi. Azịza ga-apụta ebe a ozugbo.",
-    "Refresh": "Melite", "Connecting to support...": "Na-ejikọta na nkwado...",
-    "Your conversation will appear here.": "Mkparịta ụka gị ga-apụta ebe a.",
-    "Message": "Ozi", "Send message": "Zipu ozi", "How can we help?": "Kedu ka anyị ga-esi nyere gị aka?",
-    "Press Enter to send · Shift+Enter for a new line.": "Pịa Enter ka izipu · Shift+Enter maka ahịrị ọhụrụ.",
-    "Overview": "Nchịkọta",
-    "Reset Your Password": "Tọgharịa okwuntughe gị",
-    "Request a reset code using your registered email address or phone number.": "Rịọ koodu nrụpụta site na adreesị ozi ịntanetị ma ọ bụ nọmba ekwentị ị debanyere aha.",
-    "Send code by": "Zipu koodu site na", "Email": "Ozi ịntanetị",
-    "Registered Email Address": "Adreesị ozi ịntanetị e debanyere aha",
-    "Registered Phone Number": "Nọmba ekwentị e debanyere aha",
-    "Enter phone number": "Tinye nọmba ekwentị",
-    "Send Verification Code": "Zipu koodu nkwenye", "6-Digit Verification Code": "Koodu nkwenye ọnụọgụ isii",
-    "Enter 6-digit code": "Tinye koodu ọnụọgụ isii", "New Password": "Okwuntughe ọhụrụ",
-    "Confirm New Password": "Kwenye okwuntughe ọhụrụ", "Re-enter new password": "Tinye okwuntughe ọhụrụ ọzọ",
-    "Update Password": "Melite okwuntughe", "Remembered your password?": "Ichetala okwuntughe gị?",
-    "Return to Sign In": "Laghachi na nbanye",
-    "Profit Calculator": "Ihe mgbako uru", "Enter any amount from $100 upwards to preview estimated returns.": "Tinye ego ọ bụla malite na $100 iji hụ atụmatụ uru.",
-    "Investment Amount (USD $)": "Ego itinye (USD $)", "Select Plan Tier": "Họrọ ọkwa atụmatụ",
-    "Selected Plan": "Atụmatụ ahọpụtara", "Daily Profit": "Uru kwa ụbọchị",
-    "Weekly Profit (7d)": "Uru kwa izu (ụbọchị 7)", "Monthly Profit (30d)": "Uru kwa ọnwa (ụbọchị 30)",
-    "Investment Plans": "Atụmatụ itinye ego", "Choose Standard": "Họrọ Standard",
-    "Choose Pro": "Họrọ Pro", "Choose VIP": "Họrọ VIP",
-    "Grow Your Digital Assets With Structured Daily Returns": "Mee ka akụ dijitalụ gị too site na uru kwa ụbọchị ahaziri ahazi",
-    "Start Investing ($100 Min)": "Malite itinye ego ($100 kacha nta)",
-    "Calculate Earnings": "Gbakọọ uru", "Quick Links": "Njikọ ngwa ngwa",
-    "Admin Portal": "Portal onye nchịkwa",
-  },
 };
 
 // Offer the full supported locale set in one consistent order on every page selector.
 const languageNames = {
   en: "English",
-  ig: "Igbo (ig)",
   es: "Español",
   fr: "Français",
   de: "Deutsch",
@@ -578,9 +479,6 @@ const additionalLocaleRows = {
   pt: {
     plans: "Calculadora de lucro|Planos de investimento|Plano selecionado|Lucro diário|Lucro diário|Lucro semanal (7 dias)|Lucro mensal (30 dias)|Escolher Standard|Escolher Pro|Escolher VIP|Depósito:|Depósito mínimo:|Saque disponível após:|Saque disponível após|30 dias completos após a aprovação|30 dias completos|Bloqueio de 30 dias|Bloqueio de 30 dias|Suporte global a criptomoedas|Análise prioritária de depósitos e pagamentos|Solicitações de saque analisadas pelo administrador|/ dia|Plano|Capital|Retorno diário|Lucro obtido|Bloqueado|Saque liberado|Saque disponível em {days}d {hours}h {minutes}min|Cronograma de desbloqueio indisponível|Nenhum plano ativo|Plano ativo: {plan} ({rate}% / dia)|Taxa: {rate}% ao dia|Bloqueio: {days} dias após aprovação",
   },
-  ig: {
-    plans: "Ihe mgbako uru|Atụmatụ itinye ego|Atụmatụ ahọpụtara|Uru kwa ụbọchị|Uru kwa ụbọchị|Uru kwa izu (ụbọchị 7)|Uru kwa ọnwa (ụbọchị 30)|Họrọ Standard|Họrọ Pro|Họrọ VIP|Ego nkwụnye:|Ego nkwụnye kacha nta:|Enwere ike iwepụ ego mgbe:|Enwere ike iwepụ ego mgbe|Ụbọchị 30 zuru ezu site na nkwado|Ụbọchị 30 zuru ezu|Mkpọchi ụbọchị 30|Mkpọchi ụbọchị 30|Nkwado crypto zuru ụwa ọnụ|Nyocha nkwụnye ego na ịkwụ ụgwọ ngwa ngwa|Arịrịọ iwepụ ego onye nchịkwa na-enyocha|/ ụbọchị|Atụmatụ|Isi ego|Uru kwa ụbọchị|Uru enwetara|Akpọchiela|Emeghela iwepụ ego|Enwere ike iwepụ ego n'ime ụbọchị {days}, awa {hours}, nkeji {minutes}|Enweghị usoro imeghe dị|Enweghị atụmatụ nọ n'ọrụ|Atụmatụ nọ n'ọrụ: {plan} ({rate}% / ụbọchị)|Ọnụego: {rate}% kwa ụbọchị|Mkpọchi: ụbọchị {days} site na nkwado",
-  },
 };
 
 const localePlanRows = {
@@ -592,7 +490,6 @@ const localePlanRows = {
   uk: additionalLocaleRows.uk.plans,
   ru: additionalLocaleRows.ru.plans,
   pt: additionalLocaleRows.pt.plans,
-  ig: additionalLocaleRows.ig.plans,
 };
 
 Object.entries(additionalLocaleRows).forEach(([language, groups]) => {
@@ -623,7 +520,7 @@ Object.entries(localePlanRows).forEach(([language, row]) => {
 });
 
 const localizedStandardPlanName = {
-  ig: "Standard", es: "Estándar", fr: "Standard", de: "Standard", pt: "Padrão", it: "Standard",
+  es: "Estándar", fr: "Standard", de: "Standard", pt: "Padrão", it: "Standard",
   nl: "Standaard", pl: "Standardowy", uk: "Стандартний", ru: "Стандартный", tr: "Standart",
   ar: "قياسي", hi: "मानक", bn: "স্ট্যান্ডার্ড", ur: "معیاری", zh: "标准", ja: "スタンダード",
   ko: "스탠더드", vi: "Tiêu chuẩn", th: "มาตรฐาน", id: "Standar", ms: "Standard",
@@ -634,9 +531,8 @@ Object.entries(localizedStandardPlanName).forEach(([language, name]) => {
   translations[language].Standard = name;
 });
 
-// Compound plan titles preserve natural word order across languages, including Igbo.
+// Compound plan titles preserve natural word order across languages.
 const localizedPlanTitles = {
-  ig: { "Standard Plan": "Atụmatụ Standard", "Pro Plan": "Atụmatụ Pro", "VIP Plan": "Atụmatụ VIP" },
   es: { "Standard Plan": "Plan Estándar", "Pro Plan": "Plan Pro", "VIP Plan": "Plan VIP" },
   fr: { "Standard Plan": "Offre Standard", "Pro Plan": "Offre Pro", "VIP Plan": "Offre VIP" },
   de: { "Standard Plan": "Standard-Plan", "Pro Plan": "Pro-Plan", "VIP Plan": "VIP-Plan" },
@@ -671,12 +567,6 @@ Object.entries(localizedPlanTitles).forEach(([language, phrases]) => {
 });
 
 const localizedAlertPhrases = {
-  ig: {
-    "Latest account alert": "Ozi akaụntụ kacha ọhụrụ", "No recent alerts": "Enweghị ozi ọhụrụ",
-    "Account updates will appear here.": "Ozi gbasara akaụntụ ga-apụta ebe a.",
-    "No alerts yet": "Enweghị ozi ugbu a", New: "Ọhụrụ", Read: "Agụla",
-    "Mark read": "Kaa dị ka agụla", "Account alert": "Ozi akaụntụ",
-  },
   es: {
     "Latest account alert": "Última alerta de la cuenta", "No recent alerts": "No hay alertas recientes",
     "Account updates will appear here.": "Las novedades de la cuenta aparecerán aquí.",
@@ -851,7 +741,6 @@ Object.entries(localizedAlertPhrases).forEach(([language, phrases]) => {
 });
 
 const localizedRecordPhrases = {
-  ig: { Status: "Ọnọdụ", Date: "Ụbọchị", Receipt: "Akwụkwọ nnata", Tier: "Ọkwa", Network: "Netwọk", Approved: "Anabatara", Pending: "Na-echere", Rejected: "Ajụrụ" },
   es: { Status: "Estado", Date: "Fecha", Receipt: "Comprobante", Tier: "Nivel", Network: "Red", Approved: "Aprobado", Pending: "Pendiente", Rejected: "Rechazado" },
   fr: { Status: "Statut", Date: "Date", Receipt: "Reçu", Tier: "Niveau", Network: "Réseau", Approved: "Approuvé", Pending: "En attente", Rejected: "Refusé" },
   de: { Status: "Status", Date: "Datum", Receipt: "Beleg", Tier: "Stufe", Network: "Netzwerk", Approved: "Genehmigt", Pending: "Ausstehend", Rejected: "Abgelehnt" },
@@ -886,7 +775,6 @@ Object.entries(localizedRecordPhrases).forEach(([language, phrases]) => {
 });
 
 const localizedAmountLabels = {
-  ig: { Amount: "Ego", "USD / Crypto Amount": "Ọnụ ego USD / Crypto" },
   es: { Amount: "Importe", "USD / Crypto Amount": "Importe en USD / criptomoneda" },
   fr: { Amount: "Montant", "USD / Crypto Amount": "Montant USD / crypto" },
   de: { Amount: "Betrag", "USD / Crypto Amount": "USD-/Kryptobetrag" },
@@ -921,14 +809,6 @@ Object.entries(localizedAmountLabels).forEach(([language, phrases]) => {
 });
 
 const localizedDashboardCopy = {
-  ig: {
-    "Ready for allocation or withdrawal": "Ego dị njikere itinye ma ọ bụ iwepụ",
-    "Profit posts every 24 hours from approval": "A na-edekọ uru kwa awa 24 site na nkwado",
-    "No approved deposit profit yet": "Enwebeghị uru nkwụnye akwadoro",
-    "Send payment to the wallet address shown, then upload your transaction receipt.": "Zipu ego na adreesị obere akpa egosiri, wee bulite akwụkwọ nnata azụmahịa gị.",
-    "Select an individual plan marked": "Họrọ atụmatụ nke akpọrọ",
-    "Requests remain pending until an administrator reviews them.": "Arịrịọ ga-anọ na-echere ruo mgbe onye nchịkwa nyochara ha.",
-  },
   es: {
     "Ready for allocation or withdrawal": "Disponible para asignar o retirar",
     "Profit posts every 24 hours from approval": "Las ganancias se registran cada 24 horas desde la aprobación",
@@ -1159,7 +1039,6 @@ Object.entries(localizedDashboardCopy).forEach(([language, phrases]) => {
 });
 
 const localizedDashboardStates = {
-  ig: { "No active plan": "Enweghị atụmatụ nọ n'ọrụ", "No active lock": "Enweghị mkpọchi nọ n'ọrụ", "No approved plans yet.": "Enweghị atụmatụ akwadoro ugbu a." },
   es: { "No active plan": "Sin plan activo", "No active lock": "Sin bloqueo activo", "No approved plans yet.": "Aún no hay planes aprobados." },
   fr: { "No active plan": "Aucun plan actif", "No active lock": "Aucun blocage actif", "No approved plans yet.": "Aucun plan approuvé pour le moment." },
   de: { "No active plan": "Kein aktiver Plan", "No active lock": "Keine aktive Sperre", "No approved plans yet.": "Noch keine Pläne genehmigt." },
@@ -1194,13 +1073,6 @@ Object.entries(localizedDashboardStates).forEach(([language, phrases]) => {
 });
 
 const localizedCalculatorPhrases = {
-  ig: {
-    "Investment Amount (USD $)": "Ego itinye ego (USD $)",
-    "Select Plan Tier": "Họrọ ọkwa atụmatụ",
-    "Enter any amount from $100 upwards to preview estimated returns.": "Tinye ego ọ bụla malite na $100 iji hụ atụmatụ uru.",
-    "Minimum deposit is $100.": "Ego nkwụnye kacha nta bụ $100.",
-    "Minimum investment is $100. Calculating from $100.": "Ego itinye kacha nta bụ $100. A na-agbakọ uru malite na $100.",
-  },
   es: {
     "Investment Amount (USD $)": "Importe de inversión (USD $)",
     "Select Plan Tier": "Selecciona el nivel del plan",
@@ -1421,7 +1293,9 @@ function translatePhrase(key, language = activeLanguage, values = {}) {
 function getStoredLanguage() {
   try {
     const storedLanguage = localStorage.getItem("veltrix_lang");
-    return supportedLanguages.has(storedLanguage) ? storedLanguage : "en";
+    if (supportedLanguages.has(storedLanguage)) return storedLanguage;
+    if (storedLanguage !== null) localStorage.removeItem("veltrix_lang");
+    return "en";
   } catch (error) {
     console.warn("Language preference could not be read from local storage.", error);
     return "en";
@@ -1520,7 +1394,8 @@ document.querySelectorAll("[data-language-selector]").forEach((selector) => {
   Object.entries(languageNames).forEach(([code, name]) => {
     const option = document.createElement("option");
     option.value = code;
-    option.textContent = name;
+    // A globe avoids flag emojis that can render as two-letter codes on Windows.
+    option.textContent = `🌐 ${name}`;
     selector.append(option);
   });
 });
