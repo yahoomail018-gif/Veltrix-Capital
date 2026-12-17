@@ -75,18 +75,18 @@
       </div>
 
       <div class="hero-card">
-        <h3>Tier Snapshot</h3>
+        <h3 data-i18n="Tier Snapshot">Tier Snapshot</h3>
         <div class="snapshot-row">
-          <span>Standard ($100–$499)</span>
-          <strong class="text-cyan">6.250% / day • 30-day lock</strong>
+          <span><span data-i18n="Standard">Standard</span> ($100–$499)</span>
+          <strong class="text-cyan">6.250% <span data-i18n="/ day">/ day</span> • <span data-i18n="30-day lock">30-day lock</span></strong>
         </div>
         <div class="snapshot-row">
           <span>Pro ($500–$1,999)</span>
-          <strong class="text-emerald">8.000% / day • 30-day lock</strong>
+          <strong class="text-emerald">8.000% <span data-i18n="/ day">/ day</span> • <span data-i18n="30-day lock">30-day lock</span></strong>
         </div>
         <div class="snapshot-row">
           <span>VIP ($2,000+)</span>
-          <strong class="text-gold">10.000% / day • 30-day lock</strong>
+          <strong class="text-gold">10.000% <span data-i18n="/ day">/ day</span> • <span data-i18n="30-day lock">30-day lock</span></strong>
         </div>
       </div>
     </div>
@@ -97,22 +97,22 @@
     <div class="container">
       <div class="section-header">
         <h2>Profit Calculator</h2>
-        <p>Enter any amount from $100 upwards to preview estimated returns.</p>
+        <p data-i18n="Enter any amount from $100 upwards to preview estimated returns.">Enter any amount from $100 upwards to preview estimated returns.</p>
       </div>
 
       <div class="calc-box">
         <div class="calc-controls">
           <div class="form-group">
-            <label for="investmentAmount">Investment Amount (USD $)</label>
+            <label for="investmentAmount" data-i18n="Investment Amount (USD $)">Investment Amount (USD $)</label>
             <input type="number" id="investmentAmount" min="100" step="10" value="500" />
-            <small id="amountNotice" class="hint-text">Minimum deposit is $100.</small>
+            <small id="amountNotice" class="hint-text" data-i18n="Minimum deposit is $100.">Minimum deposit is $100.</small>
           </div>
 
           <div class="form-group">
-            <label>Select Plan Tier</label>
+            <label data-i18n="Select Plan Tier">Select Plan Tier</label>
             <div class="tier-buttons" id="tierButtons">
               <button type="button" class="tier-btn" data-rate="0.0625" data-lock="30 days" data-name="Standard">
-                Standard (6.250%)
+                <span data-i18n="Standard">Standard</span> (6.250%)
               </button>
               <button type="button" class="tier-btn active" data-rate="0.08" data-lock="30 days" data-name="Pro">
                 Pro (8.000%)
@@ -127,7 +127,7 @@
         <div class="calc-results">
           <div class="result-card">
             <span>Selected Plan</span>
-            <strong id="resPlan">Pro (8.000%)</strong>
+            <strong id="resPlan"><span data-i18n="Pro">Pro</span> (8.000%)</strong>
           </div>
           <div class="result-card">
             <span>Daily Profit</span>
@@ -142,7 +142,7 @@
             <strong id="resMonthly" class="text-gold">$1,200.00</strong>
           </div>
         </div>
-        <p id="resLockNote" class="lock-note">Withdrawal unlocks after 30 full days from admin approval.</p>
+        <p id="resLockNote" class="lock-note" data-i18n="Lock: 30 days from approval">Lock: 30 days from approval</p>
       </div>
     </div>
   </section>
@@ -151,46 +151,46 @@
   <section id="plans" class="section section-alt">
     <div class="container">
       <div class="section-header">
-        <h2>Investment Plans</h2>
-        <p>Every plan has its own daily profit rate and a 30-day withdrawal lock from admin approval.</p>
+        <h2 data-i18n="Investment Plans">Investment Plans</h2>
+        <p><span data-i18n="30-Day Lock">30-Day Lock</span> · <span data-i18n="Withdrawal unlocks after:">Withdrawal unlocks after:</span> <strong data-i18n="30 full days from approval">30 full days from approval</strong>.</p>
       </div>
 
       <div class="plans-grid">
         <!-- Standard -->
         <article class="plan-card plan-standard">
-          <div class="plan-tag">STANDARD</div>
-          <div class="plan-rate">6.250% <span>/ day</span></div>
-          <p class="plan-range">Deposit: <strong>$100 – $499</strong></p>
+          <div class="plan-tag" data-i18n="Standard Plan">Standard Plan</div>
+          <div class="plan-rate">6.250% <span data-i18n="/ day">/ day</span></div>
+          <p class="plan-range"><span data-i18n="Deposit:">Deposit:</span> <strong>$100 – $499</strong></p>
           <ul class="plan-list">
-            <li>Minimum deposit: <strong>$100</strong></li>
-            <li>Withdrawal unlocks after: <strong>30 full days from approval</strong></li>
-            <li>Global crypto support</li>
+            <li><span data-i18n="Minimum deposit:">Minimum deposit:</span> <strong>$100</strong></li>
+            <li><span data-i18n="Withdrawal unlocks after:">Withdrawal unlocks after:</span> <strong data-i18n="30 full days from approval">30 full days from approval</strong></li>
+            <li data-i18n="Global crypto support">Global crypto support</li>
           </ul>
           <a href="register.html?plan=standard" class="btn btn-outline btn-full">Choose Standard</a>
         </article>
 
         <!-- Pro -->
         <article class="plan-card plan-pro featured">
-          <div class="plan-tag">PRO</div>
-          <div class="plan-rate">8.000% <span>/ day</span></div>
-          <p class="plan-range">Deposit: <strong>$500 – $1,999</strong></p>
+          <div class="plan-tag" data-i18n="Pro Plan">Pro Plan</div>
+          <div class="plan-rate">8.000% <span data-i18n="/ day">/ day</span></div>
+          <p class="plan-range"><span data-i18n="Deposit:">Deposit:</span> <strong>$500 – $1,999</strong></p>
           <ul class="plan-list">
-            <li>Minimum deposit: <strong>$500</strong></li>
-            <li>Withdrawal unlocks after: <strong>30 full days from approval</strong></li>
-            <li>Priority deposit & payout review</li>
+            <li><span data-i18n="Minimum deposit:">Minimum deposit:</span> <strong>$500</strong></li>
+            <li><span data-i18n="Withdrawal unlocks after:">Withdrawal unlocks after:</span> <strong data-i18n="30 full days from approval">30 full days from approval</strong></li>
+            <li data-i18n="Priority deposit & payout review">Priority deposit & payout review</li>
           </ul>
           <a href="register.html?plan=pro" class="btn btn-primary btn-full">Choose Pro</a>
         </article>
 
         <!-- VIP -->
         <article class="plan-card plan-vip">
-          <div class="plan-tag">VIP</div>
-          <div class="plan-rate">10.000% <span>/ day</span></div>
-          <p class="plan-range">Deposit: <strong>$2,000+</strong></p>
+          <div class="plan-tag" data-i18n="VIP Plan">VIP Plan</div>
+          <div class="plan-rate">10.000% <span data-i18n="/ day">/ day</span></div>
+          <p class="plan-range"><span data-i18n="Deposit:">Deposit:</span> <strong>$2,000+</strong></p>
           <ul class="plan-list">
-            <li>Minimum deposit: <strong>$2,000</strong></li>
-            <li>Withdrawal unlocks after: <strong>30 full days from approval</strong></li>
-            <li>Admin-reviewed withdrawal requests</li>
+            <li><span data-i18n="Minimum deposit:">Minimum deposit:</span> <strong>$2,000</strong></li>
+            <li><span data-i18n="Withdrawal unlocks after:">Withdrawal unlocks after:</span> <strong data-i18n="30 full days from approval">30 full days from approval</strong></li>
+            <li data-i18n="Admin-reviewed withdrawal requests">Admin-reviewed withdrawal requests</li>
           </ul>
           <a href="register.html?plan=vip" class="btn btn-gold btn-full">Choose VIP</a>
         </article>

@@ -68,14 +68,29 @@
     }
 
     .language-select {
-      max-width: 130px;
-      min-height: 38px;
-      padding: 0.4rem 0.55rem;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      background: var(--bg-card);
+      max-width: 150px;
+      min-height: 36px;
+      padding: 0.38rem 1.8rem 0.38rem 0.72rem;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+      appearance: none;
+      background-color: rgba(17, 24, 39, 0.86);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%2394a3b8' stroke-width='1.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.68rem center;
+      background-size: 0.62rem;
       color: var(--text-primary);
       font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+
+    .language-select:focus-visible {
+      border-color: var(--emerald);
+      outline: 2px solid rgba(16, 185, 129, 0.28);
+      outline-offset: 2px;
     }
 
     .brand {
@@ -310,8 +325,11 @@
       }
 
       .language-select {
-        max-width: 110px;
-        font-size: 0.8rem;
+        max-width: 112px;
+        min-height: 34px;
+        padding: 0.32rem 1.55rem 0.32rem 0.62rem;
+        background-position: right 0.55rem center;
+        font-size: 0.76rem;
       }
 
       .auth-wrapper {

@@ -367,9 +367,1056 @@ const translations = {
   },
 };
 
-const supportedLanguages = new Set(["en", ...Object.keys(translations)]);
+// Offer the full supported locale set in one consistent order on every page selector.
+const languageNames = {
+  en: "English",
+  ig: "Igbo (ig)",
+  es: "Español",
+  fr: "Français",
+  de: "Deutsch",
+  pt: "Português",
+  it: "Italiano",
+  nl: "Nederlands",
+  pl: "Polski",
+  uk: "Українська",
+  ru: "Русский",
+  tr: "Türkçe",
+  ar: "العربية",
+  hi: "हिन्दी",
+  bn: "বাংলা",
+  ur: "اردو",
+  zh: "中文（简体）",
+  ja: "日本語",
+  ko: "한국어",
+  vi: "Tiếng Việt",
+  th: "ไทย",
+  id: "Bahasa Indonesia",
+  ms: "Bahasa Melayu",
+  tl: "Filipino",
+  ro: "Română",
+  el: "Ελληνικά",
+  cs: "Čeština",
+  sv: "Svenska",
+  hu: "Magyar",
+  sw: "Kiswahili",
+};
+
+// Keep phrase order explicit so the same core interface and plan terms are covered in each locale.
+const localePhraseKeys = {
+  common: [
+    "Select language", "Plans", "Calculator", "How It Works", "Menu", "Login",
+    "Get Started", "Back to Home", "Sign Out", "Deposit", "Withdrawal", "Support",
+    "Profile", "Alerts", "Dashboard", "Overview", "Welcome Back", "Welcome,",
+    "Password", "Forgot Password?", "Sign In to Dashboard", "Create Account",
+    "Create Investor Account", "Full Name", "Email Address", "Email Address or Phone Number",
+    "Phone Number", "Country", "Confirm Password", "Already have an account?", "Sign In",
+  ],
+  dashboard: [
+    "Available Balance", "Total Invested", "Accumulated Profit", "Profit Unlock Status",
+    "Active Plans & Withdrawal Schedule", "Make a Deposit", "Select Payment Network",
+    "Copy Address", "Copy Amount", "Submit Deposit", "Recent Deposits", "Request a Withdrawal",
+    "Withdrawal Request History", "Edit Profile & Payout Details", "Save Profile Changes",
+    "Live Support", "View Alerts", "Mark All as Read", "Refresh", "Message", "Send message",
+    "How can we help?", "No active plan", "No active lock", "No approved plans yet.",
+  ],
+  plans: [
+    "Profit Calculator", "Investment Plans", "Selected Plan", "Daily Profit", "Daily profit",
+    "Weekly Profit (7d)", "Monthly Profit (30d)", "Choose Standard", "Choose Pro", "Choose VIP",
+    "Deposit:", "Minimum deposit:", "Withdrawal unlocks after:", "Withdrawal unlocks after",
+    "30 full days from approval", "30 full days", "30-day lock", "30-Day Lock",
+    "Global crypto support", "Priority deposit & payout review", "Admin-reviewed withdrawal requests",
+    "/ day", "Plan", "Principal", "Daily return", "Profit earned", "Locked",
+    "Withdrawal Unlocked", "Withdrawal unlocks in {days}d {hours}h {minutes}m",
+    "Unlock schedule unavailable", "Active Plan: None", "Active Plan: {plan} ({rate}% / day)",
+    "Rate: {rate}% daily", "Lock: {days} days from approval",
+  ],
+};
+
+// Locale rows keep translated navigation, account, dashboard, and plan copy together.
+const localeRows = {
+  it: {
+    common: "Seleziona lingua|Piani|Calcolatore|Come funziona|Menu|Accedi|Inizia|Torna alla home|Esci|Deposito|Prelievo|Assistenza|Profilo|Avvisi|Dashboard|Panoramica|Bentornato|Benvenuto,|Password|Password dimenticata?|Accedi alla dashboard|Crea account|Crea un account investitore|Nome completo|Indirizzo e-mail|Indirizzo e-mail o numero di telefono|Numero di telefono|Paese|Conferma password|Hai già un account?|Accedi",
+    dashboard: "Saldo disponibile|Totale investito|Profitto accumulato|Stato sblocco profitti|Piani attivi e calendario dei prelievi|Effettua un deposito|Seleziona rete di pagamento|Copia indirizzo|Copia importo|Invia deposito|Depositi recenti|Richiedi un prelievo|Cronologia delle richieste di prelievo|Modifica profilo e dati di pagamento|Salva modifiche al profilo|Assistenza in diretta|Visualizza avvisi|Segna tutto come letto|Aggiorna|Messaggio|Invia messaggio|Come possiamo aiutarti?|Nessun piano attivo|Nessun blocco attivo|Nessun piano approvato.",
+    plans: "Calcolatore dei profitti|Piani di investimento|Piano selezionato|Profitto giornaliero|Profitto giornaliero|Profitto settimanale (7 gg)|Profitto mensile (30 gg)|Scegli Standard|Scegli Pro|Scegli VIP|Deposito:|Deposito minimo:|Prelievo disponibile dopo:|Prelievo disponibile dopo|30 giorni completi dall’approvazione|30 giorni completi|Blocco di 30 giorni|Blocco di 30 giorni|Supporto crypto globale|Revisione prioritaria di depositi e pagamenti|Richieste di prelievo esaminate dall’amministratore|/ giorno|Piano|Capitale|Rendimento giornaliero|Profitto maturato|Bloccato|Prelievo disponibile|Prelievo disponibile tra {days}g {hours}h {minutes}m|Programma di sblocco non disponibile|Nessun piano attivo|Piano attivo: {plan} ({rate}% / giorno)|Tasso: {rate}% al giorno|Blocco: {days} giorni dall’approvazione",
+  },
+  nl: {
+    common: "Taal kiezen|Plannen|Rekenmachine|Zo werkt het|Menu|Inloggen|Aan de slag|Terug naar home|Uitloggen|Storten|Opnemen|Ondersteuning|Profiel|Meldingen|Dashboard|Overzicht|Welkom terug|Welkom,|Wachtwoord|Wachtwoord vergeten?|Inloggen op dashboard|Account aanmaken|Beleggersaccount aanmaken|Volledige naam|E-mailadres|E-mailadres of telefoonnummer|Telefoonnummer|Land|Wachtwoord bevestigen|Heb je al een account?|Inloggen",
+    dashboard: "Beschikbaar saldo|Totaal geïnvesteerd|Opgebouwde winst|Status winstvrijgave|Actieve plannen en opnameschema|Storting doen|Betaalnetwerk selecteren|Adres kopiëren|Bedrag kopiëren|Storting verzenden|Recente stortingen|Opname aanvragen|Geschiedenis opnameverzoeken|Profiel- en uitbetalingsgegevens bewerken|Profielwijzigingen opslaan|Live ondersteuning|Meldingen bekijken|Alles als gelezen markeren|Vernieuwen|Bericht|Bericht verzenden|Hoe kunnen we helpen?|Geen actief plan|Geen actieve blokkering|Nog geen goedgekeurde plannen.",
+    plans: "Winstcalculator|Beleggingsplannen|Geselecteerd plan|Dagelijkse winst|Dagelijkse winst|Wekelijkse winst (7 dagen)|Maandelijkse winst (30 dagen)|Kies Standard|Kies Pro|Kies VIP|Storting:|Minimale storting:|Opname mogelijk na:|Opname mogelijk na|30 volledige dagen na goedkeuring|30 volledige dagen|Blokkering van 30 dagen|Blokkering van 30 dagen|Wereldwijde cryptoondersteuning|Prioriteitscontrole van stortingen en uitbetalingen|Opnameverzoeken beoordeeld door beheerder|/ dag|Plan|Hoofdsom|Dagelijks rendement|Verdiende winst|Geblokkeerd|Opname beschikbaar|Opname over {days}d {hours}u {minutes}m|Ontgrendelschema niet beschikbaar|Geen actief plan|Actief plan: {plan} ({rate}% / dag)|Rente: {rate}% per dag|Blokkering: {days} dagen na goedkeuring",
+  },
+  tr: {
+    common: "Dil seçin|Planlar|Hesaplayıcı|Nasıl Çalışır|Menü|Giriş Yap|Başlayın|Ana Sayfaya Dön|Çıkış Yap|Yatırma|Çekme|Destek|Profil|Uyarılar|Kontrol Paneli|Genel Bakış|Tekrar hoş geldiniz|Hoş geldiniz,|Şifre|Şifrenizi mi unuttunuz?|Panele Giriş Yap|Hesap Oluştur|Yatırımcı Hesabı Oluştur|Ad Soyad|E-posta Adresi|E-posta Adresi veya Telefon Numarası|Telefon Numarası|Ülke|Şifreyi Onayla|Zaten hesabınız var mı?|Giriş Yap",
+    dashboard: "Kullanılabilir Bakiye|Toplam Yatırım|Birikmiş Kâr|Kâr Açılma Durumu|Aktif Planlar ve Çekim Takvimi|Para Yatır|Ödeme Ağı Seç|Adresi Kopyala|Tutarı Kopyala|Yatırımı Gönder|Son Yatırımlar|Para Çekme Talebi|Çekim Talep Geçmişi|Profili ve Ödeme Bilgilerini Düzenle|Profil Değişikliklerini Kaydet|Canlı Destek|Uyarıları Görüntüle|Tümünü Okundu Olarak İşaretle|Yenile|Mesaj|Mesaj Gönder|Nasıl yardımcı olabiliriz?|Aktif plan yok|Aktif kilit yok|Henüz onaylanmış plan yok.",
+    plans: "Kâr Hesaplayıcı|Yatırım Planları|Seçili Plan|Günlük Kâr|Günlük Kâr|Haftalık Kâr (7 gün)|Aylık Kâr (30 gün)|Standard'ı Seç|Pro'yu Seç|VIP'ı Seç|Yatırım:|Minimum yatırım:|Çekim için bekleme:|Çekim için bekleme|Onaydan sonra 30 tam gün|30 tam gün|30 Günlük Kilit|30 Günlük Kilit|Küresel kripto desteği|Öncelikli yatırım ve ödeme incelemesi|Yönetici tarafından incelenen çekim talepleri|/ gün|Plan|Ana para|Günlük getiri|Elde edilen kâr|Kilitli|Çekim Açıldı|Çekime {days}g {hours}s {minutes}d kaldı|Açılma takvimi kullanılamıyor|Aktif plan yok|Aktif Plan: {plan} (günlük %{rate})|Oran: günlük %{rate}|Kilit: onaydan itibaren {days} gün",
+  },
+  ar: {
+    common: "اختر اللغة|الخطط|الحاسبة|كيف يعمل|القائمة|تسجيل الدخول|ابدأ الآن|العودة إلى الرئيسية|تسجيل الخروج|إيداع|سحب|الدعم|الملف الشخصي|التنبيهات|لوحة التحكم|نظرة عامة|مرحبًا بعودتك|مرحبًا،|كلمة المرور|هل نسيت كلمة المرور؟|الدخول إلى لوحة التحكم|إنشاء حساب|إنشاء حساب مستثمر|الاسم الكامل|البريد الإلكتروني|البريد الإلكتروني أو رقم الهاتف|رقم الهاتف|البلد|تأكيد كلمة المرور|هل لديك حساب بالفعل؟|تسجيل الدخول",
+    dashboard: "الرصيد المتاح|إجمالي الاستثمار|الأرباح المتراكمة|حالة إتاحة الأرباح|الخطط النشطة وجدول السحب|إجراء إيداع|اختر شبكة الدفع|نسخ العنوان|نسخ المبلغ|إرسال الإيداع|الإيداعات الأخيرة|طلب سحب|سجل طلبات السحب|تعديل الملف الشخصي وبيانات الدفع|حفظ تغييرات الملف الشخصي|الدعم المباشر|عرض التنبيهات|تحديد الكل كمقروء|تحديث|رسالة|إرسال رسالة|كيف يمكننا مساعدتك؟|لا توجد خطة نشطة|لا يوجد قفل نشط|لا توجد خطط معتمدة بعد.",
+    plans: "حاسبة الأرباح|خطط الاستثمار|الخطة المحددة|الربح اليومي|الربح اليومي|الربح الأسبوعي (7 أيام)|الربح الشهري (30 يومًا)|اختر Standard|اختر Pro|اختر VIP|الإيداع:|الحد الأدنى للإيداع:|السحب متاح بعد:|السحب متاح بعد|30 يومًا كاملًا من الموافقة|30 يومًا كاملًا|قفل لمدة 30 يومًا|قفل لمدة 30 يومًا|دعم العملات الرقمية عالميًا|مراجعة ذات أولوية للإيداعات والمدفوعات|طلبات السحب التي يراجعها المسؤول|/ يوم|الخطة|رأس المال|العائد اليومي|الربح المكتسب|مقفل|السحب متاح|السحب متاح خلال {days} يوم و{hours} ساعة و{minutes} دقيقة|جدول الإتاحة غير متاح|لا توجد خطة نشطة|الخطة النشطة: {plan} ({rate}% / يوم)|المعدل: {rate}% يوميًا|القفل: {days} يومًا من الموافقة",
+  },
+  hi: {
+    common: "भाषा चुनें|योजनाएँ|कैलकुलेटर|यह कैसे काम करता है|मेनू|लॉगिन|शुरू करें|होम पर वापस जाएँ|लॉग आउट|जमा करें|निकासी|सहायता|प्रोफ़ाइल|सूचनाएँ|डैशबोर्ड|अवलोकन|वापसी पर स्वागत है|स्वागत है,|पासवर्ड|पासवर्ड भूल गए?|डैशबोर्ड में साइन इन करें|खाता बनाएँ|निवेशक खाता बनाएँ|पूरा नाम|ईमेल पता|ईमेल पता या फ़ोन नंबर|फ़ोन नंबर|देश|पासवर्ड की पुष्टि करें|क्या आपका पहले से खाता है?|साइन इन",
+    dashboard: "उपलब्ध शेष राशि|कुल निवेश|संचित लाभ|लाभ अनलॉक स्थिति|सक्रिय योजनाएँ और निकासी समय-सारणी|जमा करें|भुगतान नेटवर्क चुनें|पता कॉपी करें|राशि कॉपी करें|जमा भेजें|हाल के जमा|निकासी का अनुरोध करें|निकासी अनुरोध इतिहास|प्रोफ़ाइल और भुगतान विवरण संपादित करें|प्रोफ़ाइल परिवर्तन सहेजें|लाइव सहायता|सूचनाएँ देखें|सभी को पढ़ा हुआ चिह्नित करें|रीफ़्रेश करें|संदेश|संदेश भेजें|हम कैसे सहायता कर सकते हैं?|कोई सक्रिय योजना नहीं|कोई सक्रिय लॉक नहीं|अभी तक कोई स्वीकृत योजना नहीं।",
+    plans: "लाभ कैलकुलेटर|निवेश योजनाएँ|चयनित योजना|दैनिक लाभ|दैनिक लाभ|साप्ताहिक लाभ (7 दिन)|मासिक लाभ (30 दिन)|Standard चुनें|Pro चुनें|VIP चुनें|जमा:|न्यूनतम जमा:|निकासी उपलब्ध होगी:|निकासी उपलब्ध होगी|अनुमोदन के बाद पूरे 30 दिन|पूरे 30 दिन|30-दिन लॉक|30-दिन लॉक|वैश्विक क्रिप्टो सहायता|जमा और भुगतान की प्राथमिकता समीक्षा|व्यवस्थापक द्वारा समीक्षा किए गए निकासी अनुरोध|/ दिन|योजना|मूलधन|दैनिक रिटर्न|अर्जित लाभ|लॉक है|निकासी अनलॉक|निकासी {days} दिन {hours} घंटे {minutes} मिनट में उपलब्ध होगी|अनलॉक समय-सारणी उपलब्ध नहीं|कोई सक्रिय योजना नहीं|सक्रिय योजना: {plan} ({rate}% / दिन)|दर: {rate}% दैनिक|लॉक: अनुमोदन से {days} दिन",
+  },
+  bn: {
+    common: "ভাষা নির্বাচন করুন|পরিকল্পনা|ক্যালকুলেটর|যেভাবে কাজ করে|মেনু|লগইন|শুরু করুন|হোমে ফিরুন|লগআউট|জমা|উত্তোলন|সহায়তা|প্রোফাইল|সতর্কতা|ড্যাশবোর্ড|সারসংক্ষেপ|ফিরে আসায় স্বাগতম|স্বাগতম,|পাসওয়ার্ড|পাসওয়ার্ড ভুলে গেছেন?|ড্যাশবোর্ডে সাইন ইন|অ্যাকাউন্ট তৈরি করুন|বিনিয়োগকারী অ্যাকাউন্ট তৈরি করুন|পূর্ণ নাম|ইমেইল ঠিকানা|ইমেইল ঠিকানা বা ফোন নম্বর|ফোন নম্বর|দেশ|পাসওয়ার্ড নিশ্চিত করুন|আপনার কি আগে থেকেই অ্যাকাউন্ট আছে?|সাইন ইন",
+    dashboard: "উপলভ্য ব্যালেন্স|মোট বিনিয়োগ|সঞ্চিত মুনাফা|মুনাফা আনলকের অবস্থা|সক্রিয় পরিকল্পনা ও উত্তোলনের সময়সূচি|জমা করুন|পেমেন্ট নেটওয়ার্ক নির্বাচন করুন|ঠিকানা কপি করুন|পরিমাণ কপি করুন|জমা পাঠান|সাম্প্রতিক জমা|উত্তোলনের অনুরোধ|উত্তোলনের অনুরোধের ইতিহাস|প্রোফাইল ও পেআউটের তথ্য সম্পাদনা|প্রোফাইলের পরিবর্তন সংরক্ষণ|লাইভ সহায়তা|সতর্কতা দেখুন|সব পড়া হিসেবে চিহ্নিত করুন|রিফ্রেশ|বার্তা|বার্তা পাঠান|আমরা কীভাবে সাহায্য করতে পারি?|কোনো সক্রিয় পরিকল্পনা নেই|কোনো সক্রিয় লক নেই|এখনও কোনো অনুমোদিত পরিকল্পনা নেই।",
+    plans: "মুনাফা ক্যালকুলেটর|বিনিয়োগ পরিকল্পনা|নির্বাচিত পরিকল্পনা|দৈনিক মুনাফা|দৈনিক মুনাফা|সাপ্তাহিক মুনাফা (৭ দিন)|মাসিক মুনাফা (৩০ দিন)|Standard বেছে নিন|Pro বেছে নিন|VIP বেছে নিন|জমা:|সর্বনিম্ন জমা:|উত্তোলন করা যাবে:|উত্তোলন করা যাবে|অনুমোদনের পর পূর্ণ ৩০ দিন|পূর্ণ ৩০ দিন|৩০ দিনের লক|৩০ দিনের লক|বিশ্বব্যাপী ক্রিপ্টো সহায়তা|জমা ও পেআউটের অগ্রাধিকার পর্যালোচনা|প্রশাসকের পর্যালোচনা করা উত্তোলনের অনুরোধ|/ দিন|পরিকল্পনা|মূলধন|দৈনিক রিটার্ন|অর্জিত মুনাফা|লক করা|উত্তোলন আনলক হয়েছে|{days} দিন {hours} ঘণ্টা {minutes} মিনিট পরে উত্তোলন করা যাবে|আনলকের সময়সূচি পাওয়া যায়নি|কোনো সক্রিয় পরিকল্পনা নেই|সক্রিয় পরিকল্পনা: {plan} ({rate}% / দিন)|হার: দৈনিক {rate}%|লক: অনুমোদনের পর {days} দিন",
+  },
+  ur: {
+    common: "زبان منتخب کریں|منصوبے|کیلکولیٹر|یہ کیسے کام کرتا ہے|مینو|لاگ اِن|شروع کریں|ہوم پر واپس جائیں|لاگ آؤٹ|جمع|رقم نکلوانا|مدد|پروفائل|اطلاعات|ڈیش بورڈ|جائزہ|واپسی پر خوش آمدید|خوش آمدید،|پاس ورڈ|پاس ورڈ بھول گئے؟|ڈیش بورڈ میں سائن اِن|اکاؤنٹ بنائیں|سرمایہ کار اکاؤنٹ بنائیں|پورا نام|ای میل پتہ|ای میل پتہ یا فون نمبر|فون نمبر|ملک|پاس ورڈ کی تصدیق کریں|کیا آپ کا پہلے سے اکاؤنٹ ہے؟|سائن اِن",
+    dashboard: "دستیاب بیلنس|کل سرمایہ کاری|جمع شدہ منافع|منافع کھولنے کی حالت|فعال منصوبے اور رقم نکلوانے کا شیڈول|رقم جمع کریں|ادائیگی کا نیٹ ورک منتخب کریں|پتہ نقل کریں|رقم نقل کریں|جمع کرائیں|حالیہ جمع|رقم نکلوانے کی درخواست|رقم نکلوانے کی درخواستوں کی تاریخ|پروفائل اور ادائیگی کی تفصیلات میں ترمیم|پروفائل کی تبدیلیاں محفوظ کریں|براہِ راست مدد|اطلاعات دیکھیں|سب کو پڑھا ہوا نشان زد کریں|تازہ کریں|پیغام|پیغام بھیجیں|ہم کیسے مدد کر سکتے ہیں؟|کوئی فعال منصوبہ نہیں|کوئی فعال لاک نہیں|ابھی کوئی منظور شدہ منصوبہ نہیں۔",
+    plans: "منافع کیلکولیٹر|سرمایہ کاری کے منصوبے|منتخب منصوبہ|روزانہ منافع|روزانہ منافع|ہفتہ وار منافع (7 دن)|ماہانہ منافع (30 دن)|Standard منتخب کریں|Pro منتخب کریں|VIP منتخب کریں|جمع:|کم از کم جمع:|رقم نکلوانا دستیاب ہوگا:|رقم نکلوانا دستیاب ہوگا|منظوری کے بعد پورے 30 دن|پورے 30 دن|30 دن کا لاک|30 دن کا لاک|عالمی کرپٹو مدد|جمع اور ادائیگیوں کا ترجیحی جائزہ|منتظم کے زیرِ جائزہ رقم نکلوانے کی درخواستیں|/ دن|منصوبہ|اصل سرمایہ|روزانہ منافع کی شرح|حاصل شدہ منافع|مقفل|رقم نکلوانا کھل گیا|{days} دن {hours} گھنٹے {minutes} منٹ میں رقم نکلوانا دستیاب ہوگا|کھولنے کا شیڈول دستیاب نہیں|کوئی فعال منصوبہ نہیں|فعال منصوبہ: {plan} ({rate}% / دن)|شرح: روزانہ {rate}%|لاک: منظوری سے {days} دن",
+  },
+  zh: {
+    common: "选择语言|计划|计算器|运作方式|菜单|登录|开始使用|返回首页|退出登录|存入|提现|支持|个人资料|提醒|控制面板|概览|欢迎回来|欢迎，|密码|忘记密码？|登录控制面板|创建账户|创建投资者账户|全名|电子邮箱|电子邮箱或电话号码|电话号码|国家/地区|确认密码|已有账户？|登录",
+    dashboard: "可用余额|累计投资|累计收益|收益解锁状态|有效计划与提现时间表|存入资金|选择支付网络|复制地址|复制金额|提交存款|近期存款|申请提现|提现申请记录|编辑个人资料和付款信息|保存个人资料更改|在线支持|查看提醒|全部标记为已读|刷新|消息|发送消息|我们能为您提供什么帮助？|没有有效计划|没有有效锁定|暂无已批准的计划。",
+    plans: "收益计算器|投资计划|已选计划|每日收益|每日收益|每周收益（7天）|每月收益（30天）|选择 Standard|选择 Pro|选择 VIP|存款：|最低存款：|提现解锁时间：|提现解锁时间|管理员批准后满30天|满30天|锁定30天|30天锁定|全球加密货币支持|优先审核存款和付款|管理员审核的提现申请|/ 天|计划|本金|每日回报|已获收益|已锁定|提现已解锁|{days}天{hours}小时{minutes}分钟后可提现|解锁时间表不可用|没有有效计划|有效计划：{plan}（{rate}% / 天）|利率：每日{rate}%|锁定：管理员批准后{days}天",
+  },
+  ja: {
+    common: "言語を選択|プラン|計算ツール|仕組み|メニュー|ログイン|始める|ホームに戻る|ログアウト|入金|出金|サポート|プロフィール|通知|ダッシュボード|概要|おかえりなさい|ようこそ、|パスワード|パスワードをお忘れですか？|ダッシュボードにログイン|アカウントを作成|投資家アカウントを作成|氏名|メールアドレス|メールアドレスまたは電話番号|電話番号|国|パスワードを確認|すでにアカウントをお持ちですか？|ログイン",
+    dashboard: "利用可能残高|投資総額|累計利益|利益のロック解除状況|有効なプランと出金スケジュール|入金する|決済ネットワークを選択|アドレスをコピー|金額をコピー|入金を送信|最近の入金|出金を申請|出金申請履歴|プロフィールと支払い情報を編集|プロフィールの変更を保存|ライブサポート|通知を見る|すべて既読にする|更新|メッセージ|メッセージを送信|どのようにお手伝いできますか？|有効なプランはありません|有効なロックはありません|承認済みのプランはありません。",
+    plans: "利益計算ツール|投資プラン|選択中のプラン|日次利益|日次利益|週間利益（7日）|月間利益（30日）|Standardを選択|Proを選択|VIPを選択|入金：|最低入金額：|出金可能まで：|出金可能まで|承認後30日間|30日間|30日間ロック|30日ロック|世界中の暗号資産に対応|入金と支払いを優先審査|管理者が審査する出金申請|/ 日|プラン|元本|日次リターン|獲得利益|ロック中|出金可能|出金まで{days}日{hours}時間{minutes}分|ロック解除予定はありません|有効なプランはありません|有効なプラン：{plan}（{rate}% / 日）|利率：日次{rate}%|ロック：承認から{days}日",
+  },
+  ko: {
+    common: "언어 선택|플랜|계산기|이용 방법|메뉴|로그인|시작하기|홈으로 돌아가기|로그아웃|입금|출금|지원|프로필|알림|대시보드|개요|다시 오신 것을 환영합니다|환영합니다,|비밀번호|비밀번호를 잊으셨나요?|대시보드 로그인|계정 만들기|투자자 계정 만들기|성명|이메일 주소|이메일 주소 또는 전화번호|전화번호|국가|비밀번호 확인|이미 계정이 있으신가요?|로그인",
+    dashboard: "사용 가능 잔액|총 투자액|누적 수익|수익 잠금 해제 상태|활성 플랜 및 출금 일정|입금하기|결제 네트워크 선택|주소 복사|금액 복사|입금 제출|최근 입금|출금 요청|출금 요청 내역|프로필 및 지급 정보 수정|프로필 변경 사항 저장|실시간 지원|알림 보기|모두 읽음으로 표시|새로 고침|메시지|메시지 보내기|무엇을 도와드릴까요?|활성 플랜 없음|활성 잠금 없음|승인된 플랜이 없습니다.",
+    plans: "수익 계산기|투자 플랜|선택한 플랜|일일 수익|일일 수익|주간 수익 (7일)|월간 수익 (30일)|Standard 선택|Pro 선택|VIP 선택|입금:|최소 입금액:|출금 가능 시점:|출금 가능 시점|관리자 승인 후 30일|30일|30일 잠금|30일 잠금|전 세계 암호화폐 지원|입금 및 지급 우선 검토|관리자 검토 출금 요청|/ 일|플랜|원금|일일 수익률|누적 수익|잠김|출금 가능|{days}일 {hours}시간 {minutes}분 후 출금 가능|잠금 해제 일정 없음|활성 플랜 없음|활성 플랜: {plan} ({rate}% / 일)|수익률: 일일 {rate}%|잠금: 승인 후 {days}일",
+  },
+  vi: {
+    common: "Chọn ngôn ngữ|Kế hoạch|Máy tính|Cách hoạt động|Menu|Đăng nhập|Bắt đầu|Về trang chủ|Đăng xuất|Nạp tiền|Rút tiền|Hỗ trợ|Hồ sơ|Cảnh báo|Bảng điều khiển|Tổng quan|Chào mừng bạn quay lại|Xin chào,|Mật khẩu|Quên mật khẩu?|Đăng nhập vào bảng điều khiển|Tạo tài khoản|Tạo tài khoản nhà đầu tư|Họ và tên|Địa chỉ email|Email hoặc số điện thoại|Số điện thoại|Quốc gia|Xác nhận mật khẩu|Bạn đã có tài khoản?|Đăng nhập",
+    dashboard: "Số dư khả dụng|Tổng vốn đầu tư|Lợi nhuận tích lũy|Trạng thái mở khóa lợi nhuận|Kế hoạch đang hoạt động và lịch rút tiền|Nạp tiền|Chọn mạng thanh toán|Sao chép địa chỉ|Sao chép số tiền|Gửi khoản nạp|Khoản nạp gần đây|Yêu cầu rút tiền|Lịch sử yêu cầu rút tiền|Chỉnh sửa hồ sơ và thông tin thanh toán|Lưu thay đổi hồ sơ|Hỗ trợ trực tiếp|Xem cảnh báo|Đánh dấu tất cả đã đọc|Làm mới|Tin nhắn|Gửi tin nhắn|Chúng tôi có thể giúp gì cho bạn?|Không có kế hoạch đang hoạt động|Không có khóa đang hoạt động|Chưa có kế hoạch nào được duyệt.",
+    plans: "Máy tính lợi nhuận|Kế hoạch đầu tư|Kế hoạch đã chọn|Lợi nhuận hàng ngày|Lợi nhuận hàng ngày|Lợi nhuận hàng tuần (7 ngày)|Lợi nhuận hàng tháng (30 ngày)|Chọn Standard|Chọn Pro|Chọn VIP|Nạp tiền:|Số tiền nạp tối thiểu:|Có thể rút sau:|Có thể rút sau|30 ngày đầy đủ kể từ khi duyệt|30 ngày đầy đủ|Khóa 30 ngày|Khóa 30 ngày|Hỗ trợ tiền mã hóa toàn cầu|Ưu tiên xem xét khoản nạp và thanh toán|Yêu cầu rút tiền do quản trị viên xem xét|/ ngày|Kế hoạch|Vốn gốc|Lợi nhuận hàng ngày|Lợi nhuận đã kiếm|Đang khóa|Đã mở khóa rút tiền|Có thể rút sau {days} ngày {hours} giờ {minutes} phút|Không có lịch mở khóa|Không có kế hoạch đang hoạt động|Kế hoạch đang hoạt động: {plan} ({rate}% / ngày)|Tỷ lệ: {rate}% mỗi ngày|Khóa: {days} ngày kể từ khi duyệt",
+  },
+  th: {
+    common: "เลือกภาษา|แผน|เครื่องคำนวณ|วิธีการทำงาน|เมนู|เข้าสู่ระบบ|เริ่มต้น|กลับหน้าหลัก|ออกจากระบบ|ฝากเงิน|ถอนเงิน|ฝ่ายสนับสนุน|โปรไฟล์|การแจ้งเตือน|แดชบอร์ด|ภาพรวม|ยินดีต้อนรับกลับ|ยินดีต้อนรับ,|รหัสผ่าน|ลืมรหัสผ่าน?|เข้าสู่แดชบอร์ด|สร้างบัญชี|สร้างบัญชีนักลงทุน|ชื่อเต็ม|อีเมล|อีเมลหรือหมายเลขโทรศัพท์|หมายเลขโทรศัพท์|ประเทศ|ยืนยันรหัสผ่าน|มีบัญชีอยู่แล้วใช่ไหม?|เข้าสู่ระบบ",
+    dashboard: "ยอดเงินคงเหลือที่ใช้ได้|ยอดลงทุนทั้งหมด|กำไรสะสม|สถานะปลดล็อกกำไร|แผนที่ใช้งานและกำหนดการถอน|ฝากเงิน|เลือกเครือข่ายชำระเงิน|คัดลอกที่อยู่|คัดลอกจำนวนเงิน|ส่งรายการฝาก|รายการฝากล่าสุด|ขอถอนเงิน|ประวัติคำขอถอนเงิน|แก้ไขโปรไฟล์และข้อมูลการจ่ายเงิน|บันทึกการเปลี่ยนแปลงโปรไฟล์|ฝ่ายสนับสนุนสด|ดูการแจ้งเตือน|ทำเครื่องหมายว่าอ่านแล้วทั้งหมด|รีเฟรช|ข้อความ|ส่งข้อความ|เราช่วยอะไรคุณได้บ้าง?|ไม่มีแผนที่ใช้งาน|ไม่มีการล็อกที่ใช้งาน|ยังไม่มีแผนที่อนุมัติ",
+    plans: "เครื่องคำนวณกำไร|แผนการลงทุน|แผนที่เลือก|กำไรรายวัน|กำไรรายวัน|กำไรรายสัปดาห์ (7 วัน)|กำไรรายเดือน (30 วัน)|เลือก Standard|เลือก Pro|เลือก VIP|ฝากเงิน:|ยอดฝากขั้นต่ำ:|ถอนได้หลังจาก:|ถอนได้หลังจาก|ครบ 30 วันหลังอนุมัติ|ครบ 30 วัน|ล็อก 30 วัน|ล็อก 30 วัน|รองรับคริปโตทั่วโลก|ตรวจสอบเงินฝากและการจ่ายเงินเป็นลำดับแรก|คำขอถอนเงินที่ผู้ดูแลตรวจสอบ|/ วัน|แผน|เงินต้น|ผลตอบแทนรายวัน|กำไรที่ได้รับ|ล็อกอยู่|ถอนเงินได้แล้ว|ถอนได้ใน {days} วัน {hours} ชั่วโมง {minutes} นาที|ไม่มีตารางปลดล็อก|ไม่มีแผนที่ใช้งาน|แผนที่ใช้งาน: {plan} ({rate}% / วัน)|อัตรา: {rate}% ต่อวัน|ล็อก: {days} วันหลังอนุมัติ",
+  },
+  id: {
+    common: "Pilih bahasa|Rencana|Kalkulator|Cara Kerja|Menu|Masuk|Mulai|Kembali ke Beranda|Keluar|Deposit|Penarikan|Dukungan|Profil|Peringatan|Dasbor|Ringkasan|Selamat datang kembali|Selamat datang,|Kata Sandi|Lupa Kata Sandi?|Masuk ke Dasbor|Buat Akun|Buat Akun Investor|Nama Lengkap|Alamat Email|Alamat Email atau Nomor Telepon|Nomor Telepon|Negara|Konfirmasi Kata Sandi|Sudah punya akun?|Masuk",
+    dashboard: "Saldo Tersedia|Total Investasi|Akumulasi Keuntungan|Status Pembukaan Keuntungan|Rencana Aktif dan Jadwal Penarikan|Lakukan Deposit|Pilih Jaringan Pembayaran|Salin Alamat|Salin Jumlah|Kirim Deposit|Deposit Terbaru|Ajukan Penarikan|Riwayat Permintaan Penarikan|Edit Profil dan Detail Pembayaran|Simpan Perubahan Profil|Dukungan Langsung|Lihat Peringatan|Tandai Semua Sudah Dibaca|Segarkan|Pesan|Kirim Pesan|Ada yang bisa kami bantu?|Tidak ada rencana aktif|Tidak ada penguncian aktif|Belum ada rencana yang disetujui.",
+    plans: "Kalkulator Keuntungan|Rencana Investasi|Rencana Terpilih|Keuntungan Harian|Keuntungan Harian|Keuntungan Mingguan (7 hari)|Keuntungan Bulanan (30 hari)|Pilih Standard|Pilih Pro|Pilih VIP|Deposit:|Deposit minimum:|Penarikan tersedia setelah:|Penarikan tersedia setelah|30 hari penuh sejak persetujuan|30 hari penuh|Kunci 30 hari|Kunci 30 Hari|Dukungan kripto global|Prioritas peninjauan deposit dan pembayaran|Permintaan penarikan ditinjau admin|/ hari|Rencana|Pokok|Imbal hasil harian|Keuntungan diperoleh|Terkunci|Penarikan Terbuka|Penarikan tersedia dalam {days}h {hours}j {minutes}m|Jadwal pembukaan tidak tersedia|Tidak ada rencana aktif|Rencana Aktif: {plan} ({rate}% / hari)|Tarif: {rate}% harian|Kunci: {days} hari sejak persetujuan",
+  },
+  ms: {
+    common: "Pilih bahasa|Pelan|Kalkulator|Cara Berfungsi|Menu|Log Masuk|Mula|Kembali ke Laman Utama|Log Keluar|Deposit|Pengeluaran|Sokongan|Profil|Makluman|Papan Pemuka|Gambaran Keseluruhan|Selamat kembali|Selamat datang,|Kata Laluan|Lupa Kata Laluan?|Log Masuk ke Papan Pemuka|Cipta Akaun|Cipta Akaun Pelabur|Nama Penuh|Alamat E-mel|Alamat E-mel atau Nombor Telefon|Nombor Telefon|Negara|Sahkan Kata Laluan|Sudah mempunyai akaun?|Log Masuk",
+    dashboard: "Baki Tersedia|Jumlah Dilaburkan|Keuntungan Terkumpul|Status Buka Kunci Keuntungan|Pelan Aktif dan Jadual Pengeluaran|Buat Deposit|Pilih Rangkaian Pembayaran|Salin Alamat|Salin Jumlah|Hantar Deposit|Deposit Terkini|Mohon Pengeluaran|Sejarah Permohonan Pengeluaran|Edit Profil dan Butiran Bayaran|Simpan Perubahan Profil|Sokongan Langsung|Lihat Makluman|Tandakan Semua Telah Dibaca|Muat Semula|Mesej|Hantar Mesej|Bagaimana kami boleh membantu?|Tiada pelan aktif|Tiada kunci aktif|Belum ada pelan yang diluluskan.",
+    plans: "Kalkulator Keuntungan|Pelan Pelaburan|Pelan Dipilih|Keuntungan Harian|Keuntungan Harian|Keuntungan Mingguan (7 hari)|Keuntungan Bulanan (30 hari)|Pilih Standard|Pilih Pro|Pilih VIP|Deposit:|Deposit minimum:|Pengeluaran tersedia selepas:|Pengeluaran tersedia selepas|30 hari penuh selepas kelulusan|30 hari penuh|Kunci 30 hari|Kunci 30 Hari|Sokongan kripto global|Semakan keutamaan untuk deposit dan bayaran|Permohonan pengeluaran disemak pentadbir|/ hari|Pelan|Modal|Pulangan harian|Keuntungan diperoleh|Dikunci|Pengeluaran Dibuka|Pengeluaran tersedia dalam {days}h {hours}j {minutes}m|Jadual buka kunci tidak tersedia|Tiada pelan aktif|Pelan Aktif: {plan} ({rate}% / hari)|Kadar: {rate}% sehari|Kunci: {days} hari selepas kelulusan",
+  },
+  tl: {
+    common: "Pumili ng wika|Mga plano|Calculator|Paano ito gumagana|Menu|Mag-log in|Magsimula|Bumalik sa Home|Mag-log out|Deposito|Pag-withdraw|Suporta|Profile|Mga alerto|Dashboard|Pangkalahatang-ideya|Maligayang pagbabalik|Maligayang pagdating,|Password|Nakalimutan ang password?|Mag-sign in sa Dashboard|Gumawa ng account|Gumawa ng account ng mamumuhunan|Buong pangalan|Email address|Email address o numero ng telepono|Numero ng telepono|Bansa|Kumpirmahin ang password|May account ka na ba?|Mag-sign in",
+    dashboard: "Magagamit na balanse|Kabuuang namuhunan|Naipong kita|Katayuan ng pag-unlock ng kita|Mga aktibong plano at iskedyul ng pag-withdraw|Magdeposito|Pumili ng network ng pagbabayad|Kopyahin ang address|Kopyahin ang halaga|Isumite ang deposito|Mga kamakailang deposito|Humiling ng pag-withdraw|Kasaysayan ng kahilingan sa pag-withdraw|I-edit ang profile at detalye ng payout|I-save ang mga pagbabago sa profile|Live na suporta|Tingnan ang mga alerto|Markahan lahat bilang nabasa|I-refresh|Mensahe|Magpadala ng mensahe|Paano kami makakatulong?|Walang aktibong plano|Walang aktibong lock|Wala pang aprubadong plano.",
+    plans: "Calculator ng kita|Mga plano sa pamumuhunan|Napiling plano|Arawang kita|Arawang kita|Lingguhang kita (7 araw)|Buwanang kita (30 araw)|Piliin ang Standard|Piliin ang Pro|Piliin ang VIP|Deposito:|Minimum na deposito:|Maaaring mag-withdraw pagkalipas ng:|Maaaring mag-withdraw pagkalipas ng|30 buong araw mula sa pag-apruba|30 buong araw|30-araw na lock|30-Araw na Lock|Pandaigdigang suporta sa crypto|Prayoridad na pagsusuri ng deposito at payout|Mga kahilingan sa pag-withdraw na sinusuri ng admin|/ araw|Plano|Puhunan|Arawang balik|Kita na|Naka-lock|Maaari nang mag-withdraw|Maaari nang mag-withdraw sa loob ng {days} araw {hours} oras {minutes} minuto|Hindi available ang iskedyul ng pag-unlock|Walang aktibong plano|Aktibong Plano: {plan} ({rate}% / araw)|Rate: {rate}% araw-araw|Lock: {days} araw mula sa pag-apruba",
+  },
+  ro: {
+    common: "Selectează limba|Planuri|Calculator|Cum funcționează|Meniu|Autentificare|Începe|Înapoi la pagina principală|Deconectare|Depunere|Retragere|Asistență|Profil|Alerte|Tablou de bord|Prezentare generală|Bine ai revenit|Bun venit,|Parolă|Ai uitat parola?|Autentificare în tablou|Creează cont|Creează cont de investitor|Nume complet|Adresă de e-mail|Adresă de e-mail sau număr de telefon|Număr de telefon|Țară|Confirmă parola|Ai deja un cont?|Autentificare",
+    dashboard: "Sold disponibil|Total investit|Profit acumulat|Starea deblocării profitului|Planuri active și programul retragerilor|Efectuează o depunere|Selectează rețeaua de plată|Copiază adresa|Copiază suma|Trimite depunerea|Depuneri recente|Solicită o retragere|Istoricul cererilor de retragere|Editează profilul și detaliile de plată|Salvează modificările profilului|Asistență live|Vezi alertele|Marchează tot ca citit|Reîmprospătează|Mesaj|Trimite mesaj|Cum te putem ajuta?|Niciun plan activ|Nicio blocare activă|Nu există încă planuri aprobate.",
+    plans: "Calculator de profit|Planuri de investiții|Plan selectat|Profit zilnic|Profit zilnic|Profit săptămânal (7 zile)|Profit lunar (30 de zile)|Alege Standard|Alege Pro|Alege VIP|Depunere:|Depunere minimă:|Retragerea este disponibilă după:|Retragerea este disponibilă după|30 de zile întregi de la aprobare|30 de zile întregi|Blocare de 30 de zile|Blocare de 30 de zile|Asistență cripto globală|Verificare prioritară a depunerilor și plăților|Cereri de retragere verificate de administrator|/ zi|Plan|Principal|Randament zilnic|Profit obținut|Blocat|Retragere deblocată|Retragerea devine disponibilă în {days}z {hours}h {minutes}m|Programul de deblocare nu este disponibil|Niciun plan activ|Plan activ: {plan} ({rate}% / zi)|Rată: {rate}% zilnic|Blocare: {days} zile de la aprobare",
+  },
+  el: {
+    common: "Επιλογή γλώσσας|Πλάνα|Υπολογιστής|Πώς λειτουργεί|Μενού|Σύνδεση|Ξεκινήστε|Επιστροφή στην αρχική|Αποσύνδεση|Κατάθεση|Ανάληψη|Υποστήριξη|Προφίλ|Ειδοποιήσεις|Πίνακας ελέγχου|Επισκόπηση|Καλώς ήρθατε ξανά|Καλώς ήρθατε,|Κωδικός πρόσβασης|Ξεχάσατε τον κωδικό;|Σύνδεση στον πίνακα|Δημιουργία λογαριασμού|Δημιουργία λογαριασμού επενδυτή|Ονοματεπώνυμο|Διεύθυνση email|Διεύθυνση email ή τηλέφωνο|Αριθμός τηλεφώνου|Χώρα|Επιβεβαίωση κωδικού|Έχετε ήδη λογαριασμό;|Σύνδεση",
+    dashboard: "Διαθέσιμο υπόλοιπο|Συνολική επένδυση|Συσσωρευμένο κέρδος|Κατάσταση ξεκλειδώματος κέρδους|Ενεργά πλάνα και πρόγραμμα αναλήψεων|Πραγματοποίηση κατάθεσης|Επιλογή δικτύου πληρωμής|Αντιγραφή διεύθυνσης|Αντιγραφή ποσού|Υποβολή κατάθεσης|Πρόσφατες καταθέσεις|Αίτημα ανάληψης|Ιστορικό αιτημάτων ανάληψης|Επεξεργασία προφίλ και στοιχείων πληρωμής|Αποθήκευση αλλαγών προφίλ|Ζωντανή υποστήριξη|Προβολή ειδοποιήσεων|Σήμανση όλων ως αναγνωσμένων|Ανανέωση|Μήνυμα|Αποστολή μηνύματος|Πώς μπορούμε να βοηθήσουμε;|Δεν υπάρχει ενεργό πλάνο|Δεν υπάρχει ενεργό κλείδωμα|Δεν υπάρχουν εγκεκριμένα πλάνα ακόμη.",
+    plans: "Υπολογιστής κέρδους|Επενδυτικά πλάνα|Επιλεγμένο πλάνο|Ημερήσιο κέρδος|Ημερήσιο κέρδος|Εβδομαδιαίο κέρδος (7 ημέρες)|Μηνιαίο κέρδος (30 ημέρες)|Επιλογή Standard|Επιλογή Pro|Επιλογή VIP|Κατάθεση:|Ελάχιστη κατάθεση:|Η ανάληψη ξεκλειδώνει μετά:|Η ανάληψη ξεκλειδώνει μετά|30 πλήρεις ημέρες από την έγκριση|30 πλήρεις ημέρες|Κλείδωμα 30 ημερών|Κλείδωμα 30 ημερών|Παγκόσμια υποστήριξη κρυπτονομισμάτων|Προτεραιότητα στον έλεγχο καταθέσεων και πληρωμών|Αιτήματα ανάληψης που ελέγχονται από διαχειριστή|/ ημέρα|Πλάνο|Κεφάλαιο|Ημερήσια απόδοση|Κέρδος που αποκτήθηκε|Κλειδωμένο|Η ανάληψη ξεκλειδώθηκε|Η ανάληψη ξεκλειδώνει σε {days}η {hours}ω {minutes}λ|Το πρόγραμμα ξεκλειδώματος δεν είναι διαθέσιμο|Δεν υπάρχει ενεργό πλάνο|Ενεργό πλάνο: {plan} ({rate}% / ημέρα)|Ποσοστό: {rate}% ημερησίως|Κλείδωμα: {days} ημέρες από την έγκριση",
+  },
+  cs: {
+    common: "Vybrat jazyk|Plány|Kalkulačka|Jak to funguje|Menu|Přihlásit se|Začít|Zpět na domovskou stránku|Odhlásit se|Vklad|Výběr|Podpora|Profil|Upozornění|Řídicí panel|Přehled|Vítejte zpět|Vítejte,|Heslo|Zapomněli jste heslo?|Přihlásit se do panelu|Vytvořit účet|Vytvořit investorský účet|Celé jméno|E-mailová adresa|E-mailová adresa nebo telefonní číslo|Telefonní číslo|Země|Potvrdit heslo|Máte již účet?|Přihlásit se",
+    dashboard: "Dostupný zůstatek|Celkem investováno|Kumulovaný zisk|Stav odemknutí zisku|Aktivní plány a plán výběrů|Provést vklad|Vybrat platební síť|Kopírovat adresu|Kopírovat částku|Odeslat vklad|Nedávné vklady|Požádat o výběr|Historie žádostí o výběr|Upravit profil a platební údaje|Uložit změny profilu|Živá podpora|Zobrazit upozornění|Označit vše jako přečtené|Obnovit|Zpráva|Odeslat zprávu|Jak vám můžeme pomoci?|Žádný aktivní plán|Žádný aktivní zámek|Zatím žádné schválené plány.",
+    plans: "Kalkulačka zisku|Investiční plány|Vybraný plán|Denní zisk|Denní zisk|Týdenní zisk (7 dní)|Měsíční zisk (30 dní)|Vybrat Standard|Vybrat Pro|Vybrat VIP|Vklad:|Minimální vklad:|Výběr bude možný za:|Výběr bude možný za|30 celých dní od schválení|30 celých dní|Zámek na 30 dní|Zámek na 30 dní|Globální podpora kryptoměn|Přednostní kontrola vkladů a výplat|Žádosti o výběr kontrolované správcem|/ den|Plán|Jistina|Denní výnos|Získaný zisk|Zamčeno|Výběr odemčen|Výběr bude možný za {days} d {hours} h {minutes} min|Harmonogram odemčení není dostupný|Žádný aktivní plán|Aktivní plán: {plan} ({rate}% / den)|Sazba: {rate}% denně|Zámek: {days} dní od schválení",
+  },
+  sv: {
+    common: "Välj språk|Planer|Kalkylator|Så fungerar det|Meny|Logga in|Kom igång|Tillbaka till startsidan|Logga ut|Insättning|Uttag|Support|Profil|Aviseringar|Kontrollpanel|Översikt|Välkommen tillbaka|Välkommen,|Lösenord|Glömt lösenordet?|Logga in på kontrollpanelen|Skapa konto|Skapa investerarkonto|Fullständigt namn|E-postadress|E-postadress eller telefonnummer|Telefonnummer|Land|Bekräfta lösenord|Har du redan ett konto?|Logga in",
+    dashboard: "Tillgängligt saldo|Totalt investerat|Ackumulerad vinst|Status för vinstupplåsning|Aktiva planer och uttagsschema|Gör en insättning|Välj betalningsnätverk|Kopiera adress|Kopiera belopp|Skicka insättning|Senaste insättningar|Begär uttag|Historik över uttagsbegäranden|Redigera profil och utbetalningsuppgifter|Spara profiländringar|Live-support|Visa aviseringar|Markera alla som lästa|Uppdatera|Meddelande|Skicka meddelande|Hur kan vi hjälpa dig?|Ingen aktiv plan|Inget aktivt lås|Inga godkända planer ännu.",
+    plans: "Vinstkalkylator|Investeringsplaner|Vald plan|Daglig vinst|Daglig vinst|Veckovinst (7 dagar)|Månads vinst (30 dagar)|Välj Standard|Välj Pro|Välj VIP|Insättning:|Minsta insättning:|Uttag låses upp efter:|Uttag låses upp efter|30 hela dagar efter godkännande|30 hela dagar|30 dagars lås|30-dagarslås|Globalt kryptostöd|Prioriterad granskning av insättningar och utbetalningar|Uttagsbegäranden som granskas av administratör|/ dag|Plan|Kapital|Daglig avkastning|Intjänad vinst|Låst|Uttag upplåst|Uttag låses upp om {days} d {hours} h {minutes} min|Upplåsningsschema saknas|Ingen aktiv plan|Aktiv plan: {plan} ({rate}% / dag)|Ränta: {rate}% dagligen|Lås: {days} dagar från godkännande",
+  },
+  hu: {
+    common: "Nyelv kiválasztása|Tervek|Kalkulátor|Hogyan működik|Menü|Bejelentkezés|Kezdés|Vissza a főoldalra|Kijelentkezés|Befizetés|Kifizetés|Ügyfélszolgálat|Profil|Értesítések|Vezérlőpult|Áttekintés|Üdv újra|Üdvözöljük,|Jelszó|Elfelejtette a jelszavát?|Bejelentkezés a vezérlőpultra|Fiók létrehozása|Befektetői fiók létrehozása|Teljes név|E-mail-cím|E-mail-cím vagy telefonszám|Telefonszám|Ország|Jelszó megerősítése|Már van fiókja?|Bejelentkezés",
+    dashboard: "Elérhető egyenleg|Összes befektetés|Felhalmozott nyereség|Nyereség feloldási állapota|Aktív tervek és kifizetési ütemezés|Befizetés indítása|Fizetési hálózat kiválasztása|Cím másolása|Összeg másolása|Befizetés elküldése|Legutóbbi befizetések|Kifizetés igénylése|Kifizetési kérelmek előzményei|Profil és kifizetési adatok szerkesztése|Profilváltozások mentése|Élő ügyfélszolgálat|Értesítések megtekintése|Összes megjelölése olvasottként|Frissítés|Üzenet|Üzenet küldése|Miben segíthetünk?|Nincs aktív terv|Nincs aktív zárolás|Még nincs jóváhagyott terv.",
+    plans: "Nyereségkalkulátor|Befektetési tervek|Kiválasztott terv|Napi nyereség|Napi nyereség|Heti nyereség (7 nap)|Havi nyereség (30 nap)|Standard kiválasztása|Pro kiválasztása|VIP kiválasztása|Befizetés:|Minimális befizetés:|A kifizetés elérhető:|A kifizetés elérhető|A jóváhagyástól számított 30 teljes nap után|30 teljes nap|30 napos zárolás|30 napos zárolás|Globális kriptotámogatás|Befizetések és kifizetések kiemelt ellenőrzése|Adminisztrátor által ellenőrzött kifizetési kérelmek|/ nap|Terv|Tőke|Napi hozam|Megszerzett nyereség|Zárolva|Kifizetés feloldva|Kifizetés {days} nap {hours} óra {minutes} perc múlva|Feloldási ütemezés nem érhető el|Nincs aktív terv|Aktív terv: {plan} ({rate}% / nap)|Ráta: napi {rate}%|Zárolás: {days} nap a jóváhagyástól",
+  },
+  sw: {
+    common: "Chagua lugha|Mipango|Kikokotoo|Jinsi Inavyofanya Kazi|Menyu|Ingia|Anza|Rudi Nyumbani|Toka|Weka fedha|Toa fedha|Usaidizi|Wasifu|Arifa|Dashibodi|Muhtasari|Karibu tena|Karibu,|Nenosiri|Umesahau nenosiri?|Ingia kwenye dashibodi|Fungua akaunti|Fungua akaunti ya mwekezaji|Jina kamili|Anwani ya barua pepe|Barua pepe au nambari ya simu|Nambari ya simu|Nchi|Thibitisha nenosiri|Tayari una akaunti?|Ingia",
+    dashboard: "Salio linalopatikana|Jumla iliyowekezwa|Faida iliyokusanywa|Hali ya kufungua faida|Mipango inayotumika na ratiba ya utoaji|Weka fedha|Chagua mtandao wa malipo|Nakili anwani|Nakili kiasi|Wasilisha amana|Amana za hivi karibuni|Omba utoaji wa fedha|Historia ya maombi ya utoaji|Hariri wasifu na maelezo ya malipo|Hifadhi mabadiliko ya wasifu|Usaidizi wa moja kwa moja|Tazama arifa|Weka zote kuwa zimesomwa|Onyesha upya|Ujumbe|Tuma ujumbe|Tunawezaje kukusaidia?|Hakuna mpango unaotumika|Hakuna kizuizi kinachotumika|Bado hakuna mipango iliyoidhinishwa.",
+    plans: "Kikokotoo cha faida|Mipango ya uwekezaji|Mpango uliochaguliwa|Faida ya kila siku|Faida ya kila siku|Faida ya kila wiki (siku 7)|Faida ya kila mwezi (siku 30)|Chagua Standard|Chagua Pro|Chagua VIP|Amana:|Amana ya chini kabisa:|Utoaji unapatikana baada ya:|Utoaji unapatikana baada ya|Siku 30 kamili baada ya idhini|Siku 30 kamili|Kufungwa kwa siku 30|Kufungwa kwa siku 30|Usaidizi wa crypto duniani|Ukaguzi wa kipaumbele wa amana na malipo|Maombi ya utoaji yanayokaguliwa na msimamizi|/ siku|Mpango|Mtaji|Faida ya kila siku|Faida iliyopatikana|Imefungwa|Utoaji umefunguliwa|Utoaji unapatikana baada ya siku {days}, saa {hours}, dakika {minutes}|Ratiba ya kufungua haipatikani|Hakuna mpango unaotumika|Mpango unaotumika: {plan} ({rate}% / siku)|Kiwango: {rate}% kila siku|Kufungwa: siku {days} tangu idhini",
+  },
+};
+
+Object.entries(localeRows).forEach(([language, groups]) => {
+  translations[language] = translations[language] || {};
+  Object.entries(groups).forEach(([group, row]) => {
+    const values = row.split("|");
+    const keys = localePhraseKeys[group];
+    if (values.length !== keys.length) {
+      throw new Error(`Translation row for ${language}/${group} has ${values.length} values; expected ${keys.length}.`);
+    }
+    keys.forEach((key, index) => {
+      translations[language][key] = values[index];
+    });
+  });
+});
+
+// Additional rows complete the core UI and plan vocabulary for the remaining locales.
+const additionalLocaleRows = {
+  es: {
+    plans: "Calculadora de ganancias|Planes de inversión|Plan seleccionado|Ganancia diaria|Ganancia diaria|Ganancia semanal (7 días)|Ganancia mensual (30 días)|Elegir Standard|Elegir Pro|Elegir VIP|Depósito:|Depósito mínimo:|Retiro disponible después de:|Retiro disponible después de|30 días completos desde la aprobación|30 días completos|Bloqueo de 30 días|Bloqueo de 30 días|Soporte global de criptomonedas|Revisión prioritaria de depósitos y pagos|Solicitudes de retiro revisadas por el administrador|/ día|Plan|Capital|Rendimiento diario|Ganancia obtenida|Bloqueado|Retiro desbloqueado|Retiro disponible en {days}d {hours}h {minutes}m|Horario de desbloqueo no disponible|Sin plan activo|Plan activo: {plan} ({rate}% / día)|Tasa: {rate}% diario|Bloqueo: {days} días desde la aprobación",
+  },
+  fr: {
+    plans: "Calculateur de bénéfices|Plans d’investissement|Plan sélectionné|Bénéfice quotidien|Bénéfice quotidien|Bénéfice hebdomadaire (7 jours)|Bénéfice mensuel (30 jours)|Choisir Standard|Choisir Pro|Choisir VIP|Dépôt :|Dépôt minimum :|Retrait disponible après :|Retrait disponible après|30 jours complets après approbation|30 jours complets|Blocage de 30 jours|Blocage de 30 jours|Assistance crypto mondiale|Examen prioritaire des dépôts et paiements|Demandes de retrait examinées par l’administrateur|/ jour|Plan|Capital|Rendement quotidien|Bénéfice obtenu|Verrouillé|Retrait débloqué|Retrait disponible dans {days} j {hours} h {minutes} min|Calendrier de déblocage indisponible|Aucun plan actif|Plan actif : {plan} ({rate}% / jour)|Taux : {rate}% par jour|Blocage : {days} jours après approbation",
+  },
+  de: {
+    plans: "Gewinnrechner|Anlagepläne|Ausgewählter Plan|Täglicher Gewinn|Täglicher Gewinn|Wöchentlicher Gewinn (7 Tage)|Monatlicher Gewinn (30 Tage)|Standard wählen|Pro wählen|VIP wählen|Einzahlung:|Mindesteinzahlung:|Auszahlung möglich nach:|Auszahlung möglich nach|30 volle Tage nach der Genehmigung|30 volle Tage|30-Tage-Sperre|30-Tage-Sperre|Weltweiter Krypto-Support|Bevorzugte Prüfung von Einzahlungen und Auszahlungen|Vom Administrator geprüfte Auszahlungsanträge|/ Tag|Plan|Anlagebetrag|Tägliche Rendite|Erzielter Gewinn|Gesperrt|Auszahlung freigegeben|Auszahlung in {days} T {hours} Std. {minutes} Min. möglich|Freigabezeitplan nicht verfügbar|Kein aktiver Plan|Aktiver Plan: {plan} ({rate}% / Tag)|Rate: {rate}% täglich|Sperre: {days} Tage ab Genehmigung",
+  },
+  pl: {
+    plans: "Kalkulator zysków|Plany inwestycyjne|Wybrany plan|Dzienny zysk|Dzienny zysk|Tygodniowy zysk (7 dni)|Miesięczny zysk (30 dni)|Wybierz Standard|Wybierz Pro|Wybierz VIP|Wpłata:|Minimalna wpłata:|Wypłata dostępna po:|Wypłata dostępna po|30 pełnych dniach od zatwierdzenia|30 pełnych dni|Blokada na 30 dni|Blokada na 30 dni|Globalna obsługa kryptowalut|Priorytetowa weryfikacja wpłat i wypłat|Wnioski o wypłatę sprawdzane przez administratora|/ dzień|Plan|Kapitał|Dzienna stopa zwrotu|Wypracowany zysk|Zablokowany|Wypłata odblokowana|Wypłata dostępna za {days} d {hours} godz. {minutes} min|Harmonogram odblokowania niedostępny|Brak aktywnego planu|Aktywny plan: {plan} ({rate}% / dzień)|Stawka: {rate}% dziennie|Blokada: {days} dni od zatwierdzenia",
+  },
+  uk: {
+    plans: "Калькулятор прибутку|Інвестиційні плани|Обраний план|Денний прибуток|Денний прибуток|Тижневий прибуток (7 днів)|Місячний прибуток (30 днів)|Обрати Standard|Обрати Pro|Обрати VIP|Депозит:|Мінімальний депозит:|Виведення доступне через:|Виведення доступне через|30 повних днів після схвалення|30 повних днів|Блокування на 30 днів|Блокування на 30 днів|Глобальна підтримка криптовалют|Пріоритетна перевірка депозитів і виплат|Запити на виведення перевіряє адміністратор|/ день|План|Основна сума|Денна дохідність|Отриманий прибуток|Заблоковано|Виведення розблоковано|Виведення буде доступне через {days} дн. {hours} год. {minutes} хв.|Графік розблокування недоступний|Немає активного плану|Активний план: {plan} ({rate}% / день)|Ставка: {rate}% щодня|Блокування: {days} днів від схвалення",
+  },
+  ru: {
+    plans: "Калькулятор прибыли|Инвестиционные планы|Выбранный план|Ежедневная прибыль|Ежедневная прибыль|Прибыль за неделю (7 дней)|Прибыль за месяц (30 дней)|Выбрать Standard|Выбрать Pro|Выбрать VIP|Пополнение:|Минимальное пополнение:|Вывод доступен через:|Вывод доступен через|30 полных дней после одобрения|30 полных дней|Блокировка на 30 дней|Блокировка на 30 дней|Глобальная поддержка криптовалют|Приоритетная проверка пополнений и выплат|Заявки на вывод проверяются администратором|/ день|План|Основная сумма|Ежедневная доходность|Полученная прибыль|Заблокировано|Вывод разблокирован|Вывод будет доступен через {days} дн. {hours} ч. {minutes} мин.|График разблокировки недоступен|Нет активного плана|Активный план: {plan} ({rate}% / день)|Ставка: {rate}% в день|Блокировка: {days} дней после одобрения",
+  },
+  pt: {
+    plans: "Calculadora de lucro|Planos de investimento|Plano selecionado|Lucro diário|Lucro diário|Lucro semanal (7 dias)|Lucro mensal (30 dias)|Escolher Standard|Escolher Pro|Escolher VIP|Depósito:|Depósito mínimo:|Saque disponível após:|Saque disponível após|30 dias completos após a aprovação|30 dias completos|Bloqueio de 30 dias|Bloqueio de 30 dias|Suporte global a criptomoedas|Análise prioritária de depósitos e pagamentos|Solicitações de saque analisadas pelo administrador|/ dia|Plano|Capital|Retorno diário|Lucro obtido|Bloqueado|Saque liberado|Saque disponível em {days}d {hours}h {minutes}min|Cronograma de desbloqueio indisponível|Nenhum plano ativo|Plano ativo: {plan} ({rate}% / dia)|Taxa: {rate}% ao dia|Bloqueio: {days} dias após aprovação",
+  },
+  ig: {
+    plans: "Ihe mgbako uru|Atụmatụ itinye ego|Atụmatụ ahọpụtara|Uru kwa ụbọchị|Uru kwa ụbọchị|Uru kwa izu (ụbọchị 7)|Uru kwa ọnwa (ụbọchị 30)|Họrọ Standard|Họrọ Pro|Họrọ VIP|Ego nkwụnye:|Ego nkwụnye kacha nta:|Enwere ike iwepụ ego mgbe:|Enwere ike iwepụ ego mgbe|Ụbọchị 30 zuru ezu site na nkwado|Ụbọchị 30 zuru ezu|Mkpọchi ụbọchị 30|Mkpọchi ụbọchị 30|Nkwado crypto zuru ụwa ọnụ|Nyocha nkwụnye ego na ịkwụ ụgwọ ngwa ngwa|Arịrịọ iwepụ ego onye nchịkwa na-enyocha|/ ụbọchị|Atụmatụ|Isi ego|Uru kwa ụbọchị|Uru enwetara|Akpọchiela|Emeghela iwepụ ego|Enwere ike iwepụ ego n'ime ụbọchị {days}, awa {hours}, nkeji {minutes}|Enweghị usoro imeghe dị|Enweghị atụmatụ nọ n'ọrụ|Atụmatụ nọ n'ọrụ: {plan} ({rate}% / ụbọchị)|Ọnụego: {rate}% kwa ụbọchị|Mkpọchi: ụbọchị {days} site na nkwado",
+  },
+};
+
+const localePlanRows = {
+  it: "Calcolatore dei profitti|Piani di investimento|Piano selezionato|Profitto giornaliero|Profitto giornaliero|Profitto settimanale (7 gg)|Profitto mensile (30 gg)|Scegli Standard|Scegli Pro|Scegli VIP|Deposito:|Deposito minimo:|Prelievo disponibile dopo:|Prelievo disponibile dopo|30 giorni completi dall’approvazione|30 giorni completi|Blocco di 30 giorni|Blocco di 30 giorni|Supporto crypto globale|Revisione prioritaria di depositi e pagamenti|Richieste di prelievo esaminate dall’amministratore|/ giorno|Piano|Capitale|Rendimento giornaliero|Profitto maturato|Bloccato|Prelievo disponibile|Prelievo disponibile tra {days}g {hours}h {minutes}m|Programma di sblocco non disponibile|Nessun piano attivo|Piano attivo: {plan} ({rate}% / giorno)|Tasso: {rate}% al giorno|Blocco: {days} giorni dall’approvazione",
+  es: additionalLocaleRows.es.plans,
+  fr: additionalLocaleRows.fr.plans,
+  de: additionalLocaleRows.de.plans,
+  pl: additionalLocaleRows.pl.plans,
+  uk: additionalLocaleRows.uk.plans,
+  ru: additionalLocaleRows.ru.plans,
+  pt: additionalLocaleRows.pt.plans,
+  ig: additionalLocaleRows.ig.plans,
+};
+
+Object.entries(additionalLocaleRows).forEach(([language, groups]) => {
+  translations[language] = translations[language] || {};
+  Object.entries(groups).forEach(([group, row]) => {
+    const values = row.split("|");
+    const keys = localePhraseKeys[group];
+    if (values.length !== keys.length) {
+      throw new Error(`Translation row for ${language}/${group} has ${values.length} values; expected ${keys.length}.`);
+    }
+    keys.forEach((key, index) => {
+      translations[language][key] = values[index];
+    });
+  });
+});
+
+// Plan labels, lock rules, and countdowns share these keys so both static cards and live dashboard output translate together.
+const localePlanKeys = localePhraseKeys.plans;
+Object.entries(localePlanRows).forEach(([language, row]) => {
+  const values = row.split("|");
+  if (values.length !== localePlanKeys.length) {
+    throw new Error(`Plan translation row for ${language} has ${values.length} values; expected ${localePlanKeys.length}.`);
+  }
+  translations[language] = translations[language] || {};
+  localePlanKeys.forEach((key, index) => {
+    translations[language][key] = values[index];
+  });
+});
+
+const localizedStandardPlanName = {
+  ig: "Standard", es: "Estándar", fr: "Standard", de: "Standard", pt: "Padrão", it: "Standard",
+  nl: "Standaard", pl: "Standardowy", uk: "Стандартний", ru: "Стандартный", tr: "Standart",
+  ar: "قياسي", hi: "मानक", bn: "স্ট্যান্ডার্ড", ur: "معیاری", zh: "标准", ja: "スタンダード",
+  ko: "스탠더드", vi: "Tiêu chuẩn", th: "มาตรฐาน", id: "Standar", ms: "Standard",
+  tl: "Pamantayan", ro: "Standard", el: "Τυπικό", cs: "Standardní", sv: "Standard",
+  hu: "Standard", sw: "Kawaida",
+};
+Object.entries(localizedStandardPlanName).forEach(([language, name]) => {
+  translations[language].Standard = name;
+});
+
+// Compound plan titles preserve natural word order across languages, including Igbo.
+const localizedPlanTitles = {
+  ig: { "Standard Plan": "Atụmatụ Standard", "Pro Plan": "Atụmatụ Pro", "VIP Plan": "Atụmatụ VIP" },
+  es: { "Standard Plan": "Plan Estándar", "Pro Plan": "Plan Pro", "VIP Plan": "Plan VIP" },
+  fr: { "Standard Plan": "Offre Standard", "Pro Plan": "Offre Pro", "VIP Plan": "Offre VIP" },
+  de: { "Standard Plan": "Standard-Plan", "Pro Plan": "Pro-Plan", "VIP Plan": "VIP-Plan" },
+  pt: { "Standard Plan": "Plano Padrão", "Pro Plan": "Plano Pro", "VIP Plan": "Plano VIP" },
+  it: { "Standard Plan": "Piano Standard", "Pro Plan": "Piano Pro", "VIP Plan": "Piano VIP" },
+  nl: { "Standard Plan": "Standaardplan", "Pro Plan": "Pro-plan", "VIP Plan": "VIP-plan" },
+  pl: { "Standard Plan": "Plan Standardowy", "Pro Plan": "Plan Pro", "VIP Plan": "Plan VIP" },
+  uk: { "Standard Plan": "План «Стандарт»", "Pro Plan": "План Pro", "VIP Plan": "План VIP" },
+  ru: { "Standard Plan": "План «Стандартный»", "Pro Plan": "План Pro", "VIP Plan": "План VIP" },
+  tr: { "Standard Plan": "Standart Planı", "Pro Plan": "Pro Planı", "VIP Plan": "VIP Planı" },
+  ar: { "Standard Plan": "الخطة القياسية", "Pro Plan": "خطة Pro", "VIP Plan": "خطة VIP" },
+  hi: { "Standard Plan": "मानक योजना", "Pro Plan": "Pro योजना", "VIP Plan": "VIP योजना" },
+  bn: { "Standard Plan": "স্ট্যান্ডার্ড পরিকল্পনা", "Pro Plan": "প্রো পরিকল্পনা", "VIP Plan": "ভিআইপি পরিকল্পনা" },
+  ur: { "Standard Plan": "معیاری منصوبہ", "Pro Plan": "Pro منصوبہ", "VIP Plan": "VIP منصوبہ" },
+  zh: { "Standard Plan": "标准计划", "Pro Plan": "Pro 计划", "VIP Plan": "VIP 计划" },
+  ja: { "Standard Plan": "スタンダードプラン", "Pro Plan": "Proプラン", "VIP Plan": "VIPプラン" },
+  ko: { "Standard Plan": "스탠더드 플랜", "Pro Plan": "Pro 플랜", "VIP Plan": "VIP 플랜" },
+  vi: { "Standard Plan": "Gói Tiêu chuẩn", "Pro Plan": "Gói Pro", "VIP Plan": "Gói VIP" },
+  th: { "Standard Plan": "แผนมาตรฐาน", "Pro Plan": "แผน Pro", "VIP Plan": "แผน VIP" },
+  id: { "Standard Plan": "Paket Standar", "Pro Plan": "Paket Pro", "VIP Plan": "Paket VIP" },
+  ms: { "Standard Plan": "Pelan Standard", "Pro Plan": "Pelan Pro", "VIP Plan": "Pelan VIP" },
+  tl: { "Standard Plan": "Karaniwang Plano", "Pro Plan": "Pro na Plano", "VIP Plan": "VIP na Plano" },
+  ro: { "Standard Plan": "Plan Standard", "Pro Plan": "Plan Pro", "VIP Plan": "Plan VIP" },
+  el: { "Standard Plan": "Τυπικό πρόγραμμα", "Pro Plan": "Πρόγραμμα Pro", "VIP Plan": "Πρόγραμμα VIP" },
+  cs: { "Standard Plan": "Standardní plán", "Pro Plan": "Pro plán", "VIP Plan": "VIP plán" },
+  sv: { "Standard Plan": "Standardplan", "Pro Plan": "Pro-plan", "VIP Plan": "VIP-plan" },
+  hu: { "Standard Plan": "Standard csomag", "Pro Plan": "Pro csomag", "VIP Plan": "VIP csomag" },
+  sw: { "Standard Plan": "Mpango wa Kawaida", "Pro Plan": "Mpango wa Pro", "VIP Plan": "Mpango wa VIP" },
+};
+Object.entries(localizedPlanTitles).forEach(([language, phrases]) => {
+  Object.assign(translations[language], phrases);
+});
+
+const localizedAlertPhrases = {
+  ig: {
+    "Latest account alert": "Ozi akaụntụ kacha ọhụrụ", "No recent alerts": "Enweghị ozi ọhụrụ",
+    "Account updates will appear here.": "Ozi gbasara akaụntụ ga-apụta ebe a.",
+    "No alerts yet": "Enweghị ozi ugbu a", New: "Ọhụrụ", Read: "Agụla",
+    "Mark read": "Kaa dị ka agụla", "Account alert": "Ozi akaụntụ",
+  },
+  es: {
+    "Latest account alert": "Última alerta de la cuenta", "No recent alerts": "No hay alertas recientes",
+    "Account updates will appear here.": "Las novedades de la cuenta aparecerán aquí.",
+    "No alerts yet": "Aún no hay alertas", New: "Nueva", Read: "Leída",
+    "Mark read": "Marcar como leída", "Account alert": "Alerta de la cuenta",
+  },
+  fr: {
+    "Latest account alert": "Dernière alerte du compte", "No recent alerts": "Aucune alerte récente",
+    "Account updates will appear here.": "Les actualités du compte apparaîtront ici.",
+    "No alerts yet": "Aucune alerte pour le moment", New: "Nouvelle", Read: "Lue",
+    "Mark read": "Marquer comme lue", "Account alert": "Alerte du compte",
+  },
+  de: {
+    "Latest account alert": "Neueste Kontobenachrichtigung", "No recent alerts": "Keine aktuellen Benachrichtigungen",
+    "Account updates will appear here.": "Kontoaktualisierungen erscheinen hier.",
+    "No alerts yet": "Noch keine Benachrichtigungen", New: "Neu", Read: "Gelesen",
+    "Mark read": "Als gelesen markieren", "Account alert": "Kontobenachrichtigung",
+  },
+  pt: {
+    "Latest account alert": "Alerta mais recente da conta", "No recent alerts": "Nenhum alerta recente",
+    "Account updates will appear here.": "As atualizações da conta aparecerão aqui.",
+    "No alerts yet": "Ainda não há alertas", New: "Nova", Read: "Lida",
+    "Mark read": "Marcar como lida", "Account alert": "Alerta da conta",
+  },
+  it: {
+    "Latest account alert": "Ultimo avviso dell’account", "No recent alerts": "Nessun avviso recente",
+    "Account updates will appear here.": "Gli aggiornamenti dell’account appariranno qui.",
+    "No alerts yet": "Nessun avviso per ora", New: "Nuovo", Read: "Letto",
+    "Mark read": "Segna come letto", "Account alert": "Avviso dell’account",
+  },
+  nl: {
+    "Latest account alert": "Laatste accountmelding", "No recent alerts": "Geen recente meldingen",
+    "Account updates will appear here.": "Accountupdates verschijnen hier.",
+    "No alerts yet": "Nog geen meldingen", New: "Nieuw", Read: "Gelezen",
+    "Mark read": "Markeren als gelezen", "Account alert": "Accountmelding",
+  },
+  pl: {
+    "Latest account alert": "Najnowszy alert konta", "No recent alerts": "Brak najnowszych alertów",
+    "Account updates will appear here.": "Aktualizacje konta pojawią się tutaj.",
+    "No alerts yet": "Nie ma jeszcze alertów", New: "Nowy", Read: "Przeczytany",
+    "Mark read": "Oznacz jako przeczytany", "Account alert": "Alert konta",
+  },
+  uk: {
+    "Latest account alert": "Останнє сповіщення облікового запису", "No recent alerts": "Нещодавніх сповіщень немає",
+    "Account updates will appear here.": "Тут з’являтимуться оновлення облікового запису.",
+    "No alerts yet": "Сповіщень поки немає", New: "Нове", Read: "Прочитано",
+    "Mark read": "Позначити як прочитане", "Account alert": "Сповіщення облікового запису",
+  },
+  ru: {
+    "Latest account alert": "Последнее уведомление аккаунта", "No recent alerts": "Недавних уведомлений нет",
+    "Account updates will appear here.": "Здесь будут отображаться обновления аккаунта.",
+    "No alerts yet": "Уведомлений пока нет", New: "Новое", Read: "Прочитано",
+    "Mark read": "Отметить как прочитанное", "Account alert": "Уведомление аккаунта",
+  },
+  tr: {
+    "Latest account alert": "Son hesap bildirimi", "No recent alerts": "Yakın zamanda bildirim yok",
+    "Account updates will appear here.": "Hesap güncellemeleri burada görünecek.",
+    "No alerts yet": "Henüz bildirim yok", New: "Yeni", Read: "Okundu",
+    "Mark read": "Okundu olarak işaretle", "Account alert": "Hesap bildirimi",
+  },
+  ar: {
+    "Latest account alert": "أحدث تنبيه للحساب", "No recent alerts": "لا توجد تنبيهات حديثة",
+    "Account updates will appear here.": "ستظهر تحديثات الحساب هنا.",
+    "No alerts yet": "لا توجد تنبيهات بعد", New: "جديد", Read: "مقروء",
+    "Mark read": "وضع علامة مقروء", "Account alert": "تنبيه الحساب",
+  },
+  hi: {
+    "Latest account alert": "नवीनतम खाता सूचना", "No recent alerts": "हाल की कोई सूचना नहीं",
+    "Account updates will appear here.": "खाते के अपडेट यहाँ दिखाई देंगे।",
+    "No alerts yet": "अभी कोई सूचना नहीं", New: "नई", Read: "पढ़ी गई",
+    "Mark read": "पढ़ा हुआ चिह्नित करें", "Account alert": "खाता सूचना",
+  },
+  bn: {
+    "Latest account alert": "সর্বশেষ অ্যাকাউন্ট সতর্কতা", "No recent alerts": "সাম্প্রতিক কোনো সতর্কতা নেই",
+    "Account updates will appear here.": "অ্যাকাউন্টের আপডেট এখানে দেখা যাবে।",
+    "No alerts yet": "এখনও কোনো সতর্কতা নেই", New: "নতুন", Read: "পঠিত",
+    "Mark read": "পঠিত হিসেবে চিহ্নিত করুন", "Account alert": "অ্যাকাউন্ট সতর্কতা",
+  },
+  ur: {
+    "Latest account alert": "اکاؤنٹ کی تازہ ترین اطلاع", "No recent alerts": "حالیہ کوئی اطلاع نہیں",
+    "Account updates will appear here.": "اکاؤنٹ کی تازہ کاریاں یہاں دکھائی جائیں گی۔",
+    "No alerts yet": "ابھی کوئی اطلاع نہیں", New: "نئی", Read: "پڑھی گئی",
+    "Mark read": "پڑھی ہوئی نشان زد کریں", "Account alert": "اکاؤنٹ کی اطلاع",
+  },
+  zh: {
+    "Latest account alert": "最新账户提醒", "No recent alerts": "暂无近期提醒",
+    "Account updates will appear here.": "账户更新将显示在这里。",
+    "No alerts yet": "暂无提醒", New: "新", Read: "已读",
+    "Mark read": "标记为已读", "Account alert": "账户提醒",
+  },
+  ja: {
+    "Latest account alert": "最新のアカウント通知", "No recent alerts": "最近の通知はありません",
+    "Account updates will appear here.": "アカウントの更新情報がここに表示されます。",
+    "No alerts yet": "通知はまだありません", New: "新着", Read: "既読",
+    "Mark read": "既読にする", "Account alert": "アカウント通知",
+  },
+  ko: {
+    "Latest account alert": "최근 계정 알림", "No recent alerts": "최근 알림이 없습니다",
+    "Account updates will appear here.": "계정 업데이트가 여기에 표시됩니다.",
+    "No alerts yet": "아직 알림이 없습니다", New: "새 알림", Read: "읽음",
+    "Mark read": "읽음으로 표시", "Account alert": "계정 알림",
+  },
+  vi: {
+    "Latest account alert": "Thông báo tài khoản mới nhất", "No recent alerts": "Không có thông báo gần đây",
+    "Account updates will appear here.": "Cập nhật tài khoản sẽ xuất hiện tại đây.",
+    "No alerts yet": "Chưa có thông báo", New: "Mới", Read: "Đã đọc",
+    "Mark read": "Đánh dấu đã đọc", "Account alert": "Thông báo tài khoản",
+  },
+  th: {
+    "Latest account alert": "การแจ้งเตือนบัญชีล่าสุด", "No recent alerts": "ไม่มีการแจ้งเตือนล่าสุด",
+    "Account updates will appear here.": "การอัปเดตบัญชีจะแสดงที่นี่",
+    "No alerts yet": "ยังไม่มีการแจ้งเตือน", New: "ใหม่", Read: "อ่านแล้ว",
+    "Mark read": "ทำเครื่องหมายว่าอ่านแล้ว", "Account alert": "การแจ้งเตือนบัญชี",
+  },
+  id: {
+    "Latest account alert": "Peringatan akun terbaru", "No recent alerts": "Tidak ada peringatan terbaru",
+    "Account updates will appear here.": "Pembaruan akun akan muncul di sini.",
+    "No alerts yet": "Belum ada peringatan", New: "Baru", Read: "Dibaca",
+    "Mark read": "Tandai telah dibaca", "Account alert": "Peringatan akun",
+  },
+  ms: {
+    "Latest account alert": "Makluman akaun terkini", "No recent alerts": "Tiada makluman terkini",
+    "Account updates will appear here.": "Kemas kini akaun akan dipaparkan di sini.",
+    "No alerts yet": "Belum ada makluman", New: "Baharu", Read: "Dibaca",
+    "Mark read": "Tandakan telah dibaca", "Account alert": "Makluman akaun",
+  },
+  tl: {
+    "Latest account alert": "Pinakabagong alert ng account", "No recent alerts": "Walang kamakailang alert",
+    "Account updates will appear here.": "Dito lalabas ang mga update ng account.",
+    "No alerts yet": "Wala pang alert", New: "Bago", Read: "Nabasa",
+    "Mark read": "Markahang nabasa", "Account alert": "Alert ng account",
+  },
+  ro: {
+    "Latest account alert": "Cea mai recentă alertă a contului", "No recent alerts": "Nu există alerte recente",
+    "Account updates will appear here.": "Actualizările contului vor apărea aici.",
+    "No alerts yet": "Nu există încă alerte", New: "Nouă", Read: "Citită",
+    "Mark read": "Marchează ca citită", "Account alert": "Alertă de cont",
+  },
+  el: {
+    "Latest account alert": "Τελευταία ειδοποίηση λογαριασμού", "No recent alerts": "Δεν υπάρχουν πρόσφατες ειδοποιήσεις",
+    "Account updates will appear here.": "Οι ενημερώσεις λογαριασμού θα εμφανίζονται εδώ.",
+    "No alerts yet": "Δεν υπάρχουν ακόμη ειδοποιήσεις", New: "Νέα", Read: "Διαβάστηκε",
+    "Mark read": "Σήμανση ως αναγνωσμένο", "Account alert": "Ειδοποίηση λογαριασμού",
+  },
+  cs: {
+    "Latest account alert": "Nejnovější upozornění účtu", "No recent alerts": "Žádná nedávná upozornění",
+    "Account updates will appear here.": "Aktualizace účtu se zobrazí zde.",
+    "No alerts yet": "Zatím žádná upozornění", New: "Nové", Read: "Přečteno",
+    "Mark read": "Označit jako přečtené", "Account alert": "Upozornění účtu",
+  },
+  sv: {
+    "Latest account alert": "Senaste kontovarningen", "No recent alerts": "Inga aktuella varningar",
+    "Account updates will appear here.": "Kontouppdateringar visas här.",
+    "No alerts yet": "Inga varningar ännu", New: "Ny", Read: "Läst",
+    "Mark read": "Markera som läst", "Account alert": "Kontovarning",
+  },
+  hu: {
+    "Latest account alert": "Legutóbbi fiókértesítés", "No recent alerts": "Nincs új értesítés",
+    "Account updates will appear here.": "A fiók frissítései itt jelennek meg.",
+    "No alerts yet": "Még nincsenek értesítések", New: "Új", Read: "Olvasott",
+    "Mark read": "Megjelölés olvasottként", "Account alert": "Fiókértesítés",
+  },
+  sw: {
+    "Latest account alert": "Arifa ya hivi karibuni ya akaunti", "No recent alerts": "Hakuna arifa za hivi karibuni",
+    "Account updates will appear here.": "Masasisho ya akaunti yataonekana hapa.",
+    "No alerts yet": "Bado hakuna arifa", New: "Mpya", Read: "Imesomwa",
+    "Mark read": "Weka alama kuwa imesomwa", "Account alert": "Arifa ya akaunti",
+  },
+};
+Object.entries(localizedAlertPhrases).forEach(([language, phrases]) => {
+  Object.assign(translations[language], phrases);
+});
+
+const localizedRecordPhrases = {
+  ig: { Status: "Ọnọdụ", Date: "Ụbọchị", Receipt: "Akwụkwọ nnata", Tier: "Ọkwa", Network: "Netwọk", Approved: "Anabatara", Pending: "Na-echere", Rejected: "Ajụrụ" },
+  es: { Status: "Estado", Date: "Fecha", Receipt: "Comprobante", Tier: "Nivel", Network: "Red", Approved: "Aprobado", Pending: "Pendiente", Rejected: "Rechazado" },
+  fr: { Status: "Statut", Date: "Date", Receipt: "Reçu", Tier: "Niveau", Network: "Réseau", Approved: "Approuvé", Pending: "En attente", Rejected: "Refusé" },
+  de: { Status: "Status", Date: "Datum", Receipt: "Beleg", Tier: "Stufe", Network: "Netzwerk", Approved: "Genehmigt", Pending: "Ausstehend", Rejected: "Abgelehnt" },
+  pt: { Status: "Status", Date: "Data", Receipt: "Comprovativo", Tier: "Nível", Network: "Rede", Approved: "Aprovado", Pending: "Pendente", Rejected: "Rejeitado" },
+  it: { Status: "Stato", Date: "Data", Receipt: "Ricevuta", Tier: "Livello", Network: "Rete", Approved: "Approvato", Pending: "In attesa", Rejected: "Rifiutato" },
+  nl: { Status: "Status", Date: "Datum", Receipt: "Bewijs", Tier: "Niveau", Network: "Netwerk", Approved: "Goedgekeurd", Pending: "In behandeling", Rejected: "Afgewezen" },
+  pl: { Status: "Status", Date: "Data", Receipt: "Potwierdzenie", Tier: "Poziom", Network: "Sieć", Approved: "Zatwierdzono", Pending: "Oczekuje", Rejected: "Odrzucono" },
+  uk: { Status: "Статус", Date: "Дата", Receipt: "Квитанція", Tier: "Рівень", Network: "Мережа", Approved: "Схвалено", Pending: "Очікує", Rejected: "Відхилено" },
+  ru: { Status: "Статус", Date: "Дата", Receipt: "Квитанция", Tier: "Уровень", Network: "Сеть", Approved: "Одобрено", Pending: "Ожидает", Rejected: "Отклонено" },
+  tr: { Status: "Durum", Date: "Tarih", Receipt: "Makbuz", Tier: "Seviye", Network: "Ağ", Approved: "Onaylandı", Pending: "Beklemede", Rejected: "Reddedildi" },
+  ar: { Status: "الحالة", Date: "التاريخ", Receipt: "الإيصال", Tier: "الفئة", Network: "الشبكة", Approved: "تمت الموافقة", Pending: "قيد الانتظار", Rejected: "مرفوض" },
+  hi: { Status: "स्थिति", Date: "तारीख", Receipt: "रसीद", Tier: "स्तर", Network: "नेटवर्क", Approved: "स्वीकृत", Pending: "लंबित", Rejected: "अस्वीकृत" },
+  bn: { Status: "অবস্থা", Date: "তারিখ", Receipt: "রসিদ", Tier: "স্তর", Network: "নেটওয়ার্ক", Approved: "অনুমোদিত", Pending: "অপেক্ষমাণ", Rejected: "প্রত্যাখ্যাত" },
+  ur: { Status: "حالت", Date: "تاریخ", Receipt: "رسید", Tier: "درجہ", Network: "نیٹ ورک", Approved: "منظور شدہ", Pending: "زیرِ التوا", Rejected: "مسترد" },
+  zh: { Status: "状态", Date: "日期", Receipt: "收据", Tier: "等级", Network: "网络", Approved: "已批准", Pending: "处理中", Rejected: "已拒绝" },
+  ja: { Status: "ステータス", Date: "日付", Receipt: "領収書", Tier: "プラン", Network: "ネットワーク", Approved: "承認済み", Pending: "保留中", Rejected: "却下" },
+  ko: { Status: "상태", Date: "날짜", Receipt: "영수증", Tier: "등급", Network: "네트워크", Approved: "승인됨", Pending: "대기 중", Rejected: "거부됨" },
+  vi: { Status: "Trạng thái", Date: "Ngày", Receipt: "Biên nhận", Tier: "Cấp", Network: "Mạng", Approved: "Đã duyệt", Pending: "Đang chờ", Rejected: "Đã từ chối" },
+  th: { Status: "สถานะ", Date: "วันที่", Receipt: "ใบเสร็จ", Tier: "ระดับ", Network: "เครือข่าย", Approved: "อนุมัติแล้ว", Pending: "รอดำเนินการ", Rejected: "ปฏิเสธแล้ว" },
+  id: { Status: "Status", Date: "Tanggal", Receipt: "Bukti", Tier: "Tingkat", Network: "Jaringan", Approved: "Disetujui", Pending: "Menunggu", Rejected: "Ditolak" },
+  ms: { Status: "Status", Date: "Tarikh", Receipt: "Resit", Tier: "Tahap", Network: "Rangkaian", Approved: "Diluluskan", Pending: "Menunggu", Rejected: "Ditolak" },
+  tl: { Status: "Katayuan", Date: "Petsa", Receipt: "Resibo", Tier: "Antas", Network: "Network", Approved: "Naaprubahan", Pending: "Nakabinbin", Rejected: "Tinanggihan" },
+  ro: { Status: "Stare", Date: "Dată", Receipt: "Chitanță", Tier: "Nivel", Network: "Rețea", Approved: "Aprobat", Pending: "În așteptare", Rejected: "Respins" },
+  el: { Status: "Κατάσταση", Date: "Ημερομηνία", Receipt: "Απόδειξη", Tier: "Επίπεδο", Network: "Δίκτυο", Approved: "Εγκρίθηκε", Pending: "Σε αναμονή", Rejected: "Απορρίφθηκε" },
+  cs: { Status: "Stav", Date: "Datum", Receipt: "Potvrzení", Tier: "Úroveň", Network: "Síť", Approved: "Schváleno", Pending: "Čeká", Rejected: "Zamítnuto" },
+  sv: { Status: "Status", Date: "Datum", Receipt: "Kvitto", Tier: "Nivå", Network: "Nätverk", Approved: "Godkänd", Pending: "Väntar", Rejected: "Avvisad" },
+  hu: { Status: "Állapot", Date: "Dátum", Receipt: "Bizonylat", Tier: "Szint", Network: "Hálózat", Approved: "Jóváhagyva", Pending: "Függőben", Rejected: "Elutasítva" },
+  sw: { Status: "Hali", Date: "Tarehe", Receipt: "Risiti", Tier: "Kiwango", Network: "Mtandao", Approved: "Imeidhinishwa", Pending: "Inasubiri", Rejected: "Imekataliwa" },
+};
+Object.entries(localizedRecordPhrases).forEach(([language, phrases]) => {
+  Object.assign(translations[language], phrases);
+});
+
+const localizedAmountLabels = {
+  ig: { Amount: "Ego", "USD / Crypto Amount": "Ọnụ ego USD / Crypto" },
+  es: { Amount: "Importe", "USD / Crypto Amount": "Importe en USD / criptomoneda" },
+  fr: { Amount: "Montant", "USD / Crypto Amount": "Montant USD / crypto" },
+  de: { Amount: "Betrag", "USD / Crypto Amount": "USD-/Kryptobetrag" },
+  pt: { Amount: "Valor", "USD / Crypto Amount": "Valor em USD / criptomoeda" },
+  it: { Amount: "Importo", "USD / Crypto Amount": "Importo USD / criptovaluta" },
+  nl: { Amount: "Bedrag", "USD / Crypto Amount": "Bedrag in USD / crypto" },
+  pl: { Amount: "Kwota", "USD / Crypto Amount": "Kwota w USD / kryptowalucie" },
+  uk: { Amount: "Сума", "USD / Crypto Amount": "Сума в USD / криптовалюті" },
+  ru: { Amount: "Сумма", "USD / Crypto Amount": "Сумма в USD / криптовалюте" },
+  tr: { Amount: "Tutar", "USD / Crypto Amount": "USD / kripto tutarı" },
+  ar: { Amount: "المبلغ", "USD / Crypto Amount": "المبلغ بالدولار / العملة الرقمية" },
+  hi: { Amount: "राशि", "USD / Crypto Amount": "USD / क्रिप्टो राशि" },
+  bn: { Amount: "পরিমাণ", "USD / Crypto Amount": "USD / ক্রিপ্টো পরিমাণ" },
+  ur: { Amount: "رقم", "USD / Crypto Amount": "USD / کرپٹو رقم" },
+  zh: { Amount: "金额", "USD / Crypto Amount": "美元 / 加密货币金额" },
+  ja: { Amount: "金額", "USD / Crypto Amount": "USD / 暗号資産の金額" },
+  ko: { Amount: "금액", "USD / Crypto Amount": "USD / 암호화폐 금액" },
+  vi: { Amount: "Số tiền", "USD / Crypto Amount": "Số tiền USD / tiền mã hóa" },
+  th: { Amount: "จำนวนเงิน", "USD / Crypto Amount": "จำนวนเงิน USD / คริปโต" },
+  id: { Amount: "Jumlah", "USD / Crypto Amount": "Jumlah USD / kripto" },
+  ms: { Amount: "Jumlah", "USD / Crypto Amount": "Jumlah USD / kripto" },
+  tl: { Amount: "Halaga", "USD / Crypto Amount": "Halaga sa USD / crypto" },
+  ro: { Amount: "Sumă", "USD / Crypto Amount": "Sumă în USD / criptomonedă" },
+  el: { Amount: "Ποσό", "USD / Crypto Amount": "Ποσό USD / κρυπτονομίσματος" },
+  cs: { Amount: "Částka", "USD / Crypto Amount": "Částka v USD / kryptoměně" },
+  sv: { Amount: "Belopp", "USD / Crypto Amount": "Belopp i USD / krypto" },
+  hu: { Amount: "Összeg", "USD / Crypto Amount": "USD / kripto összeg" },
+  sw: { Amount: "Kiasi", "USD / Crypto Amount": "Kiasi cha USD / sarafu ya kidijitali" },
+};
+Object.entries(localizedAmountLabels).forEach(([language, phrases]) => {
+  Object.assign(translations[language], phrases);
+});
+
+const localizedDashboardCopy = {
+  ig: {
+    "Ready for allocation or withdrawal": "Ego dị njikere itinye ma ọ bụ iwepụ",
+    "Profit posts every 24 hours from approval": "A na-edekọ uru kwa awa 24 site na nkwado",
+    "No approved deposit profit yet": "Enwebeghị uru nkwụnye akwadoro",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Zipu ego na adreesị obere akpa egosiri, wee bulite akwụkwọ nnata azụmahịa gị.",
+    "Select an individual plan marked": "Họrọ atụmatụ nke akpọrọ",
+    "Requests remain pending until an administrator reviews them.": "Arịrịọ ga-anọ na-echere ruo mgbe onye nchịkwa nyochara ha.",
+  },
+  es: {
+    "Ready for allocation or withdrawal": "Disponible para asignar o retirar",
+    "Profit posts every 24 hours from approval": "Las ganancias se registran cada 24 horas desde la aprobación",
+    "No approved deposit profit yet": "Aún no hay ganancias de depósitos aprobados",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Envía el pago a la dirección de cartera indicada y luego sube el comprobante de la transacción.",
+    "Select an individual plan marked": "Selecciona un plan individual marcado como",
+    "Requests remain pending until an administrator reviews them.": "Las solicitudes quedan pendientes hasta que un administrador las revise.",
+  },
+  fr: {
+    "Ready for allocation or withdrawal": "Disponible pour placement ou retrait",
+    "Profit posts every 24 hours from approval": "Les bénéfices sont crédités toutes les 24 heures après approbation",
+    "No approved deposit profit yet": "Aucun bénéfice de dépôt approuvé pour le moment",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Envoyez le paiement à l’adresse de portefeuille affichée, puis téléversez le reçu de transaction.",
+    "Select an individual plan marked": "Sélectionnez un plan individuel indiqué comme",
+    "Requests remain pending until an administrator reviews them.": "Les demandes restent en attente jusqu’à leur examen par un administrateur.",
+  },
+  de: {
+    "Ready for allocation or withdrawal": "Für Anlage oder Auszahlung verfügbar",
+    "Profit posts every 24 hours from approval": "Gewinne werden ab Genehmigung alle 24 Stunden gutgeschrieben",
+    "No approved deposit profit yet": "Noch keine Gewinne aus genehmigten Einzahlungen",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Sende die Zahlung an die angezeigte Wallet-Adresse und lade anschließend den Transaktionsbeleg hoch.",
+    "Select an individual plan marked": "Wähle einen einzelnen Plan mit dem Status",
+    "Requests remain pending until an administrator reviews them.": "Anträge bleiben ausstehend, bis sie von einem Administrator geprüft wurden.",
+  },
+  pt: {
+    "Ready for allocation or withdrawal": "Disponível para alocação ou saque",
+    "Profit posts every 24 hours from approval": "O lucro é lançado a cada 24 horas após a aprovação",
+    "No approved deposit profit yet": "Ainda não há lucro de depósitos aprovados",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Envie o pagamento para o endereço da carteira exibido e depois carregue o comprovante da transação.",
+    "Select an individual plan marked": "Selecione um plano individual marcado como",
+    "Requests remain pending until an administrator reviews them.": "As solicitações ficam pendentes até serem analisadas por um administrador.",
+  },
+  it: {
+    "Ready for allocation or withdrawal": "Disponibile per allocazione o prelievo",
+    "Profit posts every 24 hours from approval": "I profitti vengono accreditati ogni 24 ore dall’approvazione",
+    "No approved deposit profit yet": "Nessun profitto da depositi approvati per ora",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Invia il pagamento all’indirizzo del wallet indicato, quindi carica la ricevuta della transazione.",
+    "Select an individual plan marked": "Seleziona un singolo piano contrassegnato come",
+    "Requests remain pending until an administrator reviews them.": "Le richieste restano in sospeso fino alla revisione di un amministratore.",
+  },
+  nl: {
+    "Ready for allocation or withdrawal": "Beschikbaar voor toewijzing of opname",
+    "Profit posts every 24 hours from approval": "Winst wordt vanaf goedkeuring elke 24 uur bijgeschreven",
+    "No approved deposit profit yet": "Nog geen winst uit goedgekeurde stortingen",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Stuur de betaling naar het getoonde walletadres en upload daarna het transactie-ontvangstbewijs.",
+    "Select an individual plan marked": "Selecteer een afzonderlijk plan met de status",
+    "Requests remain pending until an administrator reviews them.": "Verzoeken blijven in behandeling totdat een beheerder ze heeft beoordeeld.",
+  },
+  pl: {
+    "Ready for allocation or withdrawal": "Dostępne do alokacji lub wypłaty",
+    "Profit posts every 24 hours from approval": "Zysk jest naliczany co 24 godziny od zatwierdzenia",
+    "No approved deposit profit yet": "Brak zysku z zatwierdzonych wpłat",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Wyślij płatność na podany adres portfela, a następnie prześlij potwierdzenie transakcji.",
+    "Select an individual plan marked": "Wybierz pojedynczy plan oznaczony jako",
+    "Requests remain pending until an administrator reviews them.": "Wnioski pozostają oczekujące na sprawdzenie przez administratora.",
+  },
+  uk: {
+    "Ready for allocation or withdrawal": "Доступно для розподілу або виведення",
+    "Profit posts every 24 hours from approval": "Прибуток нараховується кожні 24 години після схвалення",
+    "No approved deposit profit yet": "Нарахувань за схваленими депозитами ще немає",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Надішліть оплату на вказану адресу гаманця, а потім завантажте квитанцію транзакції.",
+    "Select an individual plan marked": "Виберіть окремий план зі статусом",
+    "Requests remain pending until an administrator reviews them.": "Запити залишаються очікуваними, доки їх не перевірить адміністратор.",
+  },
+  ru: {
+    "Ready for allocation or withdrawal": "Доступно для распределения или вывода",
+    "Profit posts every 24 hours from approval": "Прибыль начисляется каждые 24 часа после одобрения",
+    "No approved deposit profit yet": "Прибыли по одобренным депозитам пока нет",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Отправьте платеж на указанный адрес кошелька, затем загрузите квитанцию о транзакции.",
+    "Select an individual plan marked": "Выберите отдельный план со статусом",
+    "Requests remain pending until an administrator reviews them.": "Заявки ожидают рассмотрения администратором.",
+  },
+  tr: {
+    "Ready for allocation or withdrawal": "Tahsis veya çekim için kullanılabilir",
+    "Profit posts every 24 hours from approval": "Kâr, onaydan itibaren her 24 saatte bir hesaba yansır",
+    "No approved deposit profit yet": "Henüz onaylı yatırımlardan kâr yok",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Ödemeyi gösterilen cüzdan adresine gönderin ve ardından işlem makbuzunu yükleyin.",
+    "Select an individual plan marked": "Şu şekilde işaretlenmiş tek bir plan seçin:",
+    "Requests remain pending until an administrator reviews them.": "Talepler yönetici inceleyene kadar beklemede kalır.",
+  },
+  ar: {
+    "Ready for allocation or withdrawal": "متاح للتخصيص أو السحب",
+    "Profit posts every 24 hours from approval": "تُضاف الأرباح كل 24 ساعة بعد الموافقة",
+    "No approved deposit profit yet": "لا توجد أرباح من الإيداعات المعتمدة بعد",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "أرسل الدفعة إلى عنوان المحفظة المعروض، ثم ارفع إيصال المعاملة.",
+    "Select an individual plan marked": "اختر خطة منفردة تحمل الحالة",
+    "Requests remain pending until an administrator reviews them.": "تظل الطلبات معلقة حتى يراجعها المسؤول.",
+  },
+  hi: {
+    "Ready for allocation or withdrawal": "आवंटन या निकासी के लिए उपलब्ध",
+    "Profit posts every 24 hours from approval": "अनुमोदन के बाद हर 24 घंटे में लाभ जोड़ा जाता है",
+    "No approved deposit profit yet": "अभी तक स्वीकृत जमा से कोई लाभ नहीं",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "दिखाए गए वॉलेट पते पर भुगतान भेजें, फिर लेन-देन की रसीद अपलोड करें।",
+    "Select an individual plan marked": "ऐसी व्यक्तिगत योजना चुनें जिस पर",
+    "Requests remain pending until an administrator reviews them.": "व्यवस्थापक की समीक्षा तक अनुरोध लंबित रहेंगे।",
+  },
+  bn: {
+    "Ready for allocation or withdrawal": "বিনিয়োগ বা উত্তোলনের জন্য উপলভ্য",
+    "Profit posts every 24 hours from approval": "অনুমোদনের পর প্রতি ২৪ ঘণ্টায় মুনাফা যোগ হয়",
+    "No approved deposit profit yet": "অনুমোদিত জমা থেকে এখনও কোনো মুনাফা নেই",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "দেখানো ওয়ালেট ঠিকানায় পেমেন্ট পাঠান, তারপর লেনদেনের রসিদ আপলোড করুন।",
+    "Select an individual plan marked": "এমন একটি পৃথক পরিকল্পনা নির্বাচন করুন যার পাশে",
+    "Requests remain pending until an administrator reviews them.": "প্রশাসক পর্যালোচনা না করা পর্যন্ত অনুরোধ অপেক্ষমাণ থাকবে।",
+  },
+  ur: {
+    "Ready for allocation or withdrawal": "مختص کرنے یا نکلوانے کے لیے دستیاب",
+    "Profit posts every 24 hours from approval": "منظوری کے بعد ہر 24 گھنٹے میں منافع درج ہوتا ہے",
+    "No approved deposit profit yet": "منظور شدہ جمع رقم سے ابھی کوئی منافع نہیں",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "ادائیگی دکھائے گئے والیٹ پتے پر بھیجیں، پھر لین دین کی رسید اپ لوڈ کریں۔",
+    "Select an individual plan marked": "ایسا انفرادی منصوبہ منتخب کریں جس پر",
+    "Requests remain pending until an administrator reviews them.": "منتظم کے جائزے تک درخواستیں زیرِ التوا رہیں گی۔",
+  },
+  zh: {
+    "Ready for allocation or withdrawal": "可用于配置或提现",
+    "Profit posts every 24 hours from approval": "批准后每 24 小时计入一次收益",
+    "No approved deposit profit yet": "暂无已批准存款产生的收益",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "请向显示的钱包地址付款，然后上传交易收据。",
+    "Select an individual plan marked": "选择标记为以下状态的单个计划：",
+    "Requests remain pending until an administrator reviews them.": "请求将在管理员审核前保持待处理状态。",
+  },
+  ja: {
+    "Ready for allocation or withdrawal": "運用または出金に利用可能",
+    "Profit posts every 24 hours from approval": "承認後、24時間ごとに利益が計上されます",
+    "No approved deposit profit yet": "承認済み入金の利益はまだありません",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "表示されたウォレットアドレスに送金し、取引の領収書をアップロードしてください。",
+    "Select an individual plan marked": "次のステータスが表示された個別プランを選択してください：",
+    "Requests remain pending until an administrator reviews them.": "管理者が確認するまで申請は保留されます。",
+  },
+  ko: {
+    "Ready for allocation or withdrawal": "운용 또는 출금 가능",
+    "Profit posts every 24 hours from approval": "승인 후 24시간마다 수익이 반영됩니다",
+    "No approved deposit profit yet": "승인된 입금 수익이 아직 없습니다",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "표시된 지갑 주소로 결제한 다음 거래 영수증을 업로드하세요.",
+    "Select an individual plan marked": "다음 상태가 표시된 개별 플랜을 선택하세요:",
+    "Requests remain pending until an administrator reviews them.": "관리자가 검토할 때까지 요청은 대기 상태입니다.",
+  },
+  vi: {
+    "Ready for allocation or withdrawal": "Sẵn sàng phân bổ hoặc rút",
+    "Profit posts every 24 hours from approval": "Lợi nhuận được ghi nhận mỗi 24 giờ kể từ khi phê duyệt",
+    "No approved deposit profit yet": "Chưa có lợi nhuận từ khoản nạp được duyệt",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Gửi thanh toán đến địa chỉ ví được hiển thị, sau đó tải lên biên nhận giao dịch.",
+    "Select an individual plan marked": "Chọn một gói riêng lẻ có trạng thái",
+    "Requests remain pending until an administrator reviews them.": "Yêu cầu sẽ chờ cho đến khi quản trị viên xem xét.",
+  },
+  th: {
+    "Ready for allocation or withdrawal": "พร้อมจัดสรรหรือถอน",
+    "Profit posts every 24 hours from approval": "ระบบบันทึกกำไรทุก 24 ชั่วโมงหลังอนุมัติ",
+    "No approved deposit profit yet": "ยังไม่มีกำไรจากเงินฝากที่อนุมัติ",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "ส่งเงินไปยังที่อยู่กระเป๋าที่แสดง แล้วอัปโหลดใบเสร็จธุรกรรม",
+    "Select an individual plan marked": "เลือกแผนรายการเดียวที่มีสถานะ",
+    "Requests remain pending until an administrator reviews them.": "คำขอจะรอจนกว่าผู้ดูแลระบบจะตรวจสอบ",
+  },
+  id: {
+    "Ready for allocation or withdrawal": "Siap dialokasikan atau ditarik",
+    "Profit posts every 24 hours from approval": "Keuntungan dicatat setiap 24 jam sejak persetujuan",
+    "No approved deposit profit yet": "Belum ada keuntungan dari deposit yang disetujui",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Kirim pembayaran ke alamat dompet yang ditampilkan, lalu unggah bukti transaksi.",
+    "Select an individual plan marked": "Pilih satu paket yang ditandai",
+    "Requests remain pending until an administrator reviews them.": "Permintaan menunggu hingga ditinjau administrator.",
+  },
+  ms: {
+    "Ready for allocation or withdrawal": "Sedia untuk diperuntukkan atau dikeluarkan",
+    "Profit posts every 24 hours from approval": "Keuntungan direkodkan setiap 24 jam selepas kelulusan",
+    "No approved deposit profit yet": "Belum ada keuntungan daripada deposit yang diluluskan",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Hantar bayaran ke alamat dompet yang dipaparkan, kemudian muat naik resit transaksi.",
+    "Select an individual plan marked": "Pilih pelan individu yang ditandakan",
+    "Requests remain pending until an administrator reviews them.": "Permintaan kekal menunggu sehingga disemak oleh pentadbir.",
+  },
+  tl: {
+    "Ready for allocation or withdrawal": "Handa para ilaan o i-withdraw",
+    "Profit posts every 24 hours from approval": "Itinatala ang kita kada 24 oras mula sa pag-apruba",
+    "No approved deposit profit yet": "Wala pang kita mula sa mga aprubadong deposito",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Ipadala ang bayad sa ipinakitang wallet address, pagkatapos ay i-upload ang resibo ng transaksyon.",
+    "Select an individual plan marked": "Pumili ng indibidwal na planong may markang",
+    "Requests remain pending until an administrator reviews them.": "Mananatiling nakabinbin ang mga kahilingan hanggang masuri ng admin.",
+  },
+  ro: {
+    "Ready for allocation or withdrawal": "Disponibil pentru alocare sau retragere",
+    "Profit posts every 24 hours from approval": "Profitul se înregistrează la fiecare 24 de ore de la aprobare",
+    "No approved deposit profit yet": "Nu există încă profit din depozite aprobate",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Trimite plata la adresa portofelului afișată, apoi încarcă chitanța tranzacției.",
+    "Select an individual plan marked": "Selectează un plan individual marcat",
+    "Requests remain pending until an administrator reviews them.": "Cererile rămân în așteptare până la verificarea de către administrator.",
+  },
+  el: {
+    "Ready for allocation or withdrawal": "Διαθέσιμο για κατανομή ή ανάληψη",
+    "Profit posts every 24 hours from approval": "Το κέρδος καταχωρίζεται κάθε 24 ώρες από την έγκριση",
+    "No approved deposit profit yet": "Δεν υπάρχει ακόμη κέρδος από εγκεκριμένες καταθέσεις",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Στείλτε την πληρωμή στη διεύθυνση πορτοφολιού που εμφανίζεται και ανεβάστε την απόδειξη συναλλαγής.",
+    "Select an individual plan marked": "Επιλέξτε ένα μεμονωμένο πρόγραμμα με την ένδειξη",
+    "Requests remain pending until an administrator reviews them.": "Τα αιτήματα παραμένουν σε εκκρεμότητα μέχρι να τα εξετάσει διαχειριστής.",
+  },
+  cs: {
+    "Ready for allocation or withdrawal": "Připraveno k alokaci nebo výběru",
+    "Profit posts every 24 hours from approval": "Zisk se připisuje každých 24 hodin od schválení",
+    "No approved deposit profit yet": "Zatím žádný zisk ze schválených vkladů",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Odešlete platbu na zobrazenou adresu peněženky a poté nahrajte potvrzení transakce.",
+    "Select an individual plan marked": "Vyberte samostatný plán označený jako",
+    "Requests remain pending until an administrator reviews them.": "Požadavky zůstanou čekající, dokud je správce nezkontroluje.",
+  },
+  sv: {
+    "Ready for allocation or withdrawal": "Tillgängligt för allokering eller uttag",
+    "Profit posts every 24 hours from approval": "Vinst bokförs var 24:e timme från godkännandet",
+    "No approved deposit profit yet": "Ingen vinst från godkända insättningar ännu",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Skicka betalningen till den visade plånboksadressen och ladda sedan upp transaktionskvittot.",
+    "Select an individual plan marked": "Välj en enskild plan markerad",
+    "Requests remain pending until an administrator reviews them.": "Förfrågningar väntar tills en administratör har granskat dem.",
+  },
+  hu: {
+    "Ready for allocation or withdrawal": "Felhasználásra vagy kifizetésre kész",
+    "Profit posts every 24 hours from approval": "A jóváhagyástól számítva 24 óránként írjuk jóvá a profitot",
+    "No approved deposit profit yet": "Még nincs profit a jóváhagyott befizetésekből",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Küldd el a fizetést a megjelenített tárcacímre, majd töltsd fel a tranzakció bizonylatát.",
+    "Select an individual plan marked": "Válassz egy olyan egyedi csomagot, amelynek állapota",
+    "Requests remain pending until an administrator reviews them.": "A kérések rendszergazdai ellenőrzésig függőben maradnak.",
+  },
+  sw: {
+    "Ready for allocation or withdrawal": "Tayari kugawiwa au kutolewa",
+    "Profit posts every 24 hours from approval": "Faida huwekwa kila baada ya saa 24 tangu kuidhinishwa",
+    "No approved deposit profit yet": "Bado hakuna faida kutoka kwa amana zilizoidhinishwa",
+    "Send payment to the wallet address shown, then upload your transaction receipt.": "Tuma malipo kwenye anwani ya pochi iliyoonyeshwa, kisha upakie risiti ya muamala.",
+    "Select an individual plan marked": "Chagua mpango mmoja ulio na hali ya",
+    "Requests remain pending until an administrator reviews them.": "Maombi yatasubiri hadi msimamizi ayakague.",
+  },
+};
+Object.entries(localizedDashboardCopy).forEach(([language, phrases]) => {
+  Object.assign(translations[language], phrases);
+});
+
+const localizedDashboardStates = {
+  ig: { "No active plan": "Enweghị atụmatụ nọ n'ọrụ", "No active lock": "Enweghị mkpọchi nọ n'ọrụ", "No approved plans yet.": "Enweghị atụmatụ akwadoro ugbu a." },
+  es: { "No active plan": "Sin plan activo", "No active lock": "Sin bloqueo activo", "No approved plans yet.": "Aún no hay planes aprobados." },
+  fr: { "No active plan": "Aucun plan actif", "No active lock": "Aucun blocage actif", "No approved plans yet.": "Aucun plan approuvé pour le moment." },
+  de: { "No active plan": "Kein aktiver Plan", "No active lock": "Keine aktive Sperre", "No approved plans yet.": "Noch keine Pläne genehmigt." },
+  pt: { "No active plan": "Nenhum plano ativo", "No active lock": "Nenhum bloqueio ativo", "No approved plans yet.": "Ainda não há planos aprovados." },
+  it: { "No active plan": "Nessun piano attivo", "No active lock": "Nessun blocco attivo", "No approved plans yet.": "Nessun piano approvato per ora." },
+  nl: { "No active plan": "Geen actief plan", "No active lock": "Geen actieve blokkering", "No approved plans yet.": "Nog geen goedgekeurde plannen." },
+  pl: { "No active plan": "Brak aktywnego planu", "No active lock": "Brak aktywnej blokady", "No approved plans yet.": "Nie ma jeszcze zatwierdzonych planów." },
+  uk: { "No active plan": "Немає активного плану", "No active lock": "Немає активного блокування", "No approved plans yet.": "Схвалених планів поки немає." },
+  ru: { "No active plan": "Нет активного плана", "No active lock": "Нет активной блокировки", "No approved plans yet.": "Одобренных планов пока нет." },
+  tr: { "No active plan": "Aktif plan yok", "No active lock": "Aktif kilit yok", "No approved plans yet.": "Henüz onaylanmış plan yok." },
+  ar: { "No active plan": "لا توجد خطة نشطة", "No active lock": "لا يوجد قفل نشط", "No approved plans yet.": "لا توجد خطط معتمدة بعد." },
+  hi: { "No active plan": "कोई सक्रिय योजना नहीं", "No active lock": "कोई सक्रिय लॉक नहीं", "No approved plans yet.": "अभी तक कोई स्वीकृत योजना नहीं है।" },
+  bn: { "No active plan": "কোনো সক্রিয় পরিকল্পনা নেই", "No active lock": "কোনো সক্রিয় লক নেই", "No approved plans yet.": "এখনও কোনো অনুমোদিত পরিকল্পনা নেই।" },
+  ur: { "No active plan": "کوئی فعال منصوبہ نہیں", "No active lock": "کوئی فعال لاک نہیں", "No approved plans yet.": "ابھی کوئی منظور شدہ منصوبہ نہیں۔" },
+  zh: { "No active plan": "暂无有效计划", "No active lock": "暂无锁定", "No approved plans yet.": "尚无已批准的计划。" },
+  ja: { "No active plan": "有効なプランはありません", "No active lock": "ロックはありません", "No approved plans yet.": "承認済みのプランはまだありません。" },
+  ko: { "No active plan": "활성 플랜이 없습니다", "No active lock": "활성 잠금이 없습니다", "No approved plans yet.": "승인된 플랜이 아직 없습니다." },
+  vi: { "No active plan": "Chưa có gói đang hoạt động", "No active lock": "Không có khóa đang hoạt động", "No approved plans yet.": "Chưa có gói nào được duyệt." },
+  th: { "No active plan": "ไม่มีแผนที่ใช้งานอยู่", "No active lock": "ไม่มีการล็อกที่ใช้งานอยู่", "No approved plans yet.": "ยังไม่มีแผนที่อนุมัติ" },
+  id: { "No active plan": "Tidak ada paket aktif", "No active lock": "Tidak ada penguncian aktif", "No approved plans yet.": "Belum ada paket yang disetujui." },
+  ms: { "No active plan": "Tiada pelan aktif", "No active lock": "Tiada sekatan aktif", "No approved plans yet.": "Belum ada pelan yang diluluskan." },
+  tl: { "No active plan": "Walang aktibong plano", "No active lock": "Walang aktibong lock", "No approved plans yet.": "Wala pang aprubadong plano." },
+  ro: { "No active plan": "Nu există niciun plan activ", "No active lock": "Nu există nicio blocare activă", "No approved plans yet.": "Nu există încă planuri aprobate." },
+  el: { "No active plan": "Δεν υπάρχει ενεργό πρόγραμμα", "No active lock": "Δεν υπάρχει ενεργό κλείδωμα", "No approved plans yet.": "Δεν υπάρχουν ακόμη εγκεκριμένα προγράμματα." },
+  cs: { "No active plan": "Žádný aktivní plán", "No active lock": "Žádné aktivní uzamčení", "No approved plans yet.": "Zatím nejsou schválené žádné plány." },
+  sv: { "No active plan": "Ingen aktiv plan", "No active lock": "Ingen aktiv låsning", "No approved plans yet.": "Inga godkända planer ännu." },
+  hu: { "No active plan": "Nincs aktív csomag", "No active lock": "Nincs aktív zárolás", "No approved plans yet.": "Még nincs jóváhagyott csomag." },
+  sw: { "No active plan": "Hakuna mpango unaotumika", "No active lock": "Hakuna kufungwa kunakotumika", "No approved plans yet.": "Bado hakuna mipango iliyoidhinishwa." },
+};
+Object.entries(localizedDashboardStates).forEach(([language, phrases]) => {
+  Object.assign(translations[language], phrases);
+});
+
+const localizedCalculatorPhrases = {
+  ig: {
+    "Investment Amount (USD $)": "Ego itinye ego (USD $)",
+    "Select Plan Tier": "Họrọ ọkwa atụmatụ",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Tinye ego ọ bụla malite na $100 iji hụ atụmatụ uru.",
+    "Minimum deposit is $100.": "Ego nkwụnye kacha nta bụ $100.",
+    "Minimum investment is $100. Calculating from $100.": "Ego itinye kacha nta bụ $100. A na-agbakọ uru malite na $100.",
+  },
+  es: {
+    "Investment Amount (USD $)": "Importe de inversión (USD $)",
+    "Select Plan Tier": "Selecciona el nivel del plan",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Introduce cualquier importe desde $100 para ver los rendimientos estimados.",
+    "Minimum deposit is $100.": "El depósito mínimo es de $100.",
+    "Minimum investment is $100. Calculating from $100.": "La inversión mínima es de $100. El cálculo usa $100.",
+  },
+  fr: {
+    "Investment Amount (USD $)": "Montant de l’investissement (USD $)",
+    "Select Plan Tier": "Choisir le niveau du plan",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Saisissez un montant à partir de 100 $ pour estimer les rendements.",
+    "Minimum deposit is $100.": "Le dépôt minimum est de 100 $.",
+    "Minimum investment is $100. Calculating from $100.": "L’investissement minimum est de 100 $. Le calcul utilise 100 $.",
+  },
+  de: {
+    "Investment Amount (USD $)": "Anlagebetrag (USD $)",
+    "Select Plan Tier": "Planstufe auswählen",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Gib einen Betrag ab 100 $ ein, um die geschätzten Erträge anzuzeigen.",
+    "Minimum deposit is $100.": "Die Mindesteinzahlung beträgt 100 $.",
+    "Minimum investment is $100. Calculating from $100.": "Die Mindestanlage beträgt 100 $. Die Berechnung verwendet 100 $.",
+  },
+  pt: {
+    "Investment Amount (USD $)": "Valor do investimento (USD $)",
+    "Select Plan Tier": "Selecione o nível do plano",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Insira um valor a partir de $100 para estimar os rendimentos.",
+    "Minimum deposit is $100.": "O depósito mínimo é de $100.",
+    "Minimum investment is $100. Calculating from $100.": "O investimento mínimo é de $100. O cálculo usa $100.",
+  },
+  it: {
+    "Investment Amount (USD $)": "Importo dell’investimento (USD $)",
+    "Select Plan Tier": "Seleziona il livello del piano",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Inserisci un importo da $100 in su per visualizzare i rendimenti stimati.",
+    "Minimum deposit is $100.": "Il deposito minimo è di $100.",
+    "Minimum investment is $100. Calculating from $100.": "L’investimento minimo è di $100. Il calcolo usa $100.",
+  },
+  nl: {
+    "Investment Amount (USD $)": "Beleggingsbedrag (USD $)",
+    "Select Plan Tier": "Selecteer planniveau",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Voer een bedrag vanaf $100 in om het geschatte rendement te bekijken.",
+    "Minimum deposit is $100.": "De minimale storting is $100.",
+    "Minimum investment is $100. Calculating from $100.": "De minimale inleg is $100. De berekening gebruikt $100.",
+  },
+  pl: {
+    "Investment Amount (USD $)": "Kwota inwestycji (USD $)",
+    "Select Plan Tier": "Wybierz poziom planu",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Wpisz kwotę od 100 $, aby zobaczyć szacowane zyski.",
+    "Minimum deposit is $100.": "Minimalna wpłata wynosi 100 $.",
+    "Minimum investment is $100. Calculating from $100.": "Minimalna inwestycja wynosi 100 $. Obliczenia uwzględniają 100 $.",
+  },
+  uk: {
+    "Investment Amount (USD $)": "Сума інвестиції (USD $)",
+    "Select Plan Tier": "Виберіть рівень плану",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Введіть суму від $100, щоб переглянути орієнтовний дохід.",
+    "Minimum deposit is $100.": "Мінімальний депозит — $100.",
+    "Minimum investment is $100. Calculating from $100.": "Мінімальна інвестиція — $100. Розрахунок виконується від $100.",
+  },
+  ru: {
+    "Investment Amount (USD $)": "Сумма инвестиции (USD $)",
+    "Select Plan Tier": "Выберите уровень плана",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Введите сумму от $100, чтобы увидеть расчётный доход.",
+    "Minimum deposit is $100.": "Минимальное пополнение — $100.",
+    "Minimum investment is $100. Calculating from $100.": "Минимальная инвестиция — $100. Расчёт выполняется от $100.",
+  },
+  tr: {
+    "Investment Amount (USD $)": "Yatırım Tutarı (USD $)",
+    "Select Plan Tier": "Plan Seviyesini Seçin",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Tahmini getirileri görmek için $100 veya üzeri bir tutar girin.",
+    "Minimum deposit is $100.": "Minimum yatırım $100'dır.",
+    "Minimum investment is $100. Calculating from $100.": "Minimum yatırım $100'dır. Hesaplama $100 üzerinden yapılır.",
+  },
+  ar: {
+    "Investment Amount (USD $)": "مبلغ الاستثمار (USD $)",
+    "Select Plan Tier": "اختر فئة الخطة",
+    "Enter any amount from $100 upwards to preview estimated returns.": "أدخل مبلغًا يبدأ من $100 لمعاينة العوائد التقديرية.",
+    "Minimum deposit is $100.": "الحد الأدنى للإيداع هو $100.",
+    "Minimum investment is $100. Calculating from $100.": "الحد الأدنى للاستثمار هو $100. يُجرى الحساب على أساس $100.",
+  },
+  hi: {
+    "Investment Amount (USD $)": "निवेश राशि (USD $)",
+    "Select Plan Tier": "योजना स्तर चुनें",
+    "Enter any amount from $100 upwards to preview estimated returns.": "अनुमानित रिटर्न देखने के लिए $100 या उससे अधिक राशि दर्ज करें।",
+    "Minimum deposit is $100.": "न्यूनतम जमा $100 है।",
+    "Minimum investment is $100. Calculating from $100.": "न्यूनतम निवेश $100 है। गणना $100 से की जा रही है।",
+  },
+  bn: {
+    "Investment Amount (USD $)": "বিনিয়োগের পরিমাণ (USD $)",
+    "Select Plan Tier": "পরিকল্পনার স্তর নির্বাচন করুন",
+    "Enter any amount from $100 upwards to preview estimated returns.": "আনুমানিক রিটার্ন দেখতে $100 বা তার বেশি পরিমাণ লিখুন।",
+    "Minimum deposit is $100.": "সর্বনিম্ন জমা $100।",
+    "Minimum investment is $100. Calculating from $100.": "সর্বনিম্ন বিনিয়োগ $100। $100 থেকে হিসাব করা হচ্ছে।",
+  },
+  ur: {
+    "Investment Amount (USD $)": "سرمایہ کاری کی رقم (USD $)",
+    "Select Plan Tier": "منصوبے کا درجہ منتخب کریں",
+    "Enter any amount from $100 upwards to preview estimated returns.": "متوقع منافع دیکھنے کے لیے $100 یا اس سے زیادہ رقم درج کریں۔",
+    "Minimum deposit is $100.": "کم از کم جمع رقم $100 ہے۔",
+    "Minimum investment is $100. Calculating from $100.": "کم از کم سرمایہ کاری $100 ہے۔ حساب $100 سے کیا جا رہا ہے۔",
+  },
+  zh: {
+    "Investment Amount (USD $)": "投资金额 (USD $)",
+    "Select Plan Tier": "选择计划等级",
+    "Enter any amount from $100 upwards to preview estimated returns.": "输入 $100 或以上金额以预览预计收益。",
+    "Minimum deposit is $100.": "最低存款金额为 $100。",
+    "Minimum investment is $100. Calculating from $100.": "最低投资金额为 $100。按 $100 进行计算。",
+  },
+  ja: {
+    "Investment Amount (USD $)": "投資額 (USD $)",
+    "Select Plan Tier": "プランの種類を選択",
+    "Enter any amount from $100 upwards to preview estimated returns.": "$100以上の金額を入力して推定リターンを確認してください。",
+    "Minimum deposit is $100.": "最低入金額は $100 です。",
+    "Minimum investment is $100. Calculating from $100.": "最低投資額は $100 です。$100を基準に計算します。",
+  },
+  ko: {
+    "Investment Amount (USD $)": "투자 금액 (USD $)",
+    "Select Plan Tier": "플랜 등급 선택",
+    "Enter any amount from $100 upwards to preview estimated returns.": "예상 수익을 보려면 $100 이상의 금액을 입력하세요.",
+    "Minimum deposit is $100.": "최소 입금액은 $100입니다.",
+    "Minimum investment is $100. Calculating from $100.": "최소 투자액은 $100입니다. $100을 기준으로 계산합니다.",
+  },
+  vi: {
+    "Investment Amount (USD $)": "Số tiền đầu tư (USD $)",
+    "Select Plan Tier": "Chọn cấp gói",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Nhập số tiền từ $100 trở lên để xem lợi nhuận ước tính.",
+    "Minimum deposit is $100.": "Khoản nạp tối thiểu là $100.",
+    "Minimum investment is $100. Calculating from $100.": "Khoản đầu tư tối thiểu là $100. Đang tính từ $100.",
+  },
+  th: {
+    "Investment Amount (USD $)": "จำนวนเงินลงทุน (USD $)",
+    "Select Plan Tier": "เลือกระดับแผน",
+    "Enter any amount from $100 upwards to preview estimated returns.": "กรอกจำนวนเงินตั้งแต่ $100 ขึ้นไปเพื่อดูผลตอบแทนโดยประมาณ",
+    "Minimum deposit is $100.": "เงินฝากขั้นต่ำคือ $100",
+    "Minimum investment is $100. Calculating from $100.": "เงินลงทุนขั้นต่ำคือ $100 คำนวณจาก $100",
+  },
+  id: {
+    "Investment Amount (USD $)": "Jumlah Investasi (USD $)",
+    "Select Plan Tier": "Pilih Tingkat Paket",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Masukkan jumlah mulai dari $100 untuk melihat estimasi imbal hasil.",
+    "Minimum deposit is $100.": "Deposit minimum adalah $100.",
+    "Minimum investment is $100. Calculating from $100.": "Investasi minimum adalah $100. Perhitungan dimulai dari $100.",
+  },
+  ms: {
+    "Investment Amount (USD $)": "Jumlah Pelaburan (USD $)",
+    "Select Plan Tier": "Pilih Tahap Pelan",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Masukkan jumlah sekurang-kurangnya $100 untuk melihat anggaran pulangan.",
+    "Minimum deposit is $100.": "Deposit minimum ialah $100.",
+    "Minimum investment is $100. Calculating from $100.": "Pelaburan minimum ialah $100. Pengiraan menggunakan $100.",
+  },
+  tl: {
+    "Investment Amount (USD $)": "Halaga ng Pamumuhunan (USD $)",
+    "Select Plan Tier": "Pumili ng Antas ng Plano",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Maglagay ng halagang $100 pataas upang makita ang tinatayang kita.",
+    "Minimum deposit is $100.": "Ang minimum na deposito ay $100.",
+    "Minimum investment is $100. Calculating from $100.": "Ang minimum na pamumuhunan ay $100. Kinakalkula mula sa $100.",
+  },
+  ro: {
+    "Investment Amount (USD $)": "Suma investiției (USD $)",
+    "Select Plan Tier": "Selectează nivelul planului",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Introdu o sumă de cel puțin $100 pentru a estima randamentul.",
+    "Minimum deposit is $100.": "Depozitul minim este de $100.",
+    "Minimum investment is $100. Calculating from $100.": "Investiția minimă este de $100. Calculul pornește de la $100.",
+  },
+  el: {
+    "Investment Amount (USD $)": "Ποσό επένδυσης (USD $)",
+    "Select Plan Tier": "Επιλέξτε επίπεδο προγράμματος",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Εισαγάγετε ποσό από $100 για να δείτε τις εκτιμώμενες αποδόσεις.",
+    "Minimum deposit is $100.": "Η ελάχιστη κατάθεση είναι $100.",
+    "Minimum investment is $100. Calculating from $100.": "Η ελάχιστη επένδυση είναι $100. Ο υπολογισμός γίνεται με βάση τα $100.",
+  },
+  cs: {
+    "Investment Amount (USD $)": "Výše investice (USD $)",
+    "Select Plan Tier": "Vyberte úroveň plánu",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Zadejte částku od 100 $ a zobrazte odhadovaný výnos.",
+    "Minimum deposit is $100.": "Minimální vklad je 100 $.",
+    "Minimum investment is $100. Calculating from $100.": "Minimální investice je 100 $. Výpočet vychází ze 100 $.",
+  },
+  sv: {
+    "Investment Amount (USD $)": "Investeringsbelopp (USD $)",
+    "Select Plan Tier": "Välj plannivå",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Ange ett belopp från $100 för att se uppskattad avkastning.",
+    "Minimum deposit is $100.": "Minsta insättning är $100.",
+    "Minimum investment is $100. Calculating from $100.": "Minsta investering är $100. Beräkningen utgår från $100.",
+  },
+  hu: {
+    "Investment Amount (USD $)": "Befektetési összeg (USD $)",
+    "Select Plan Tier": "Válassz csomagszintet",
+    "Enter any amount from $100 upwards to preview estimated returns.": "A becsült hozam megtekintéséhez adj meg legalább $100 összeget.",
+    "Minimum deposit is $100.": "A minimális befizetés $100.",
+    "Minimum investment is $100. Calculating from $100.": "A minimális befektetés $100. A számítás $100 összegtől indul.",
+  },
+  sw: {
+    "Investment Amount (USD $)": "Kiasi cha Uwekezaji (USD $)",
+    "Select Plan Tier": "Chagua Kiwango cha Mpango",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Weka kiasi cha kuanzia $100 ili kuona makadirio ya faida.",
+    "Minimum deposit is $100.": "Amana ya chini kabisa ni $100.",
+    "Minimum investment is $100. Calculating from $100.": "Uwekezaji wa chini kabisa ni $100. Hesabu inaanzia $100.",
+  },
+};
+Object.entries(localizedCalculatorPhrases).forEach(([language, phrases]) => {
+  Object.assign(translations[language], phrases);
+});
+
+const supportedLanguages = new Set(Object.keys(languageNames));
 const translationTextState = new WeakMap();
 const translationAttributeState = new WeakMap();
+const translationValuesByElement = new WeakMap();
+
+function interpolateTranslation(template, values) {
+  return template.replace(/\{(\w+)\}/g, (placeholder, key) => (
+    Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : placeholder
+  ));
+}
+
+function translatePhrase(key, language = activeLanguage, values = {}) {
+  const phrase = translations[language]?.[key] || key;
+  return interpolateTranslation(phrase, values);
+}
 
 function getStoredLanguage() {
   try {
@@ -394,12 +1441,14 @@ function localizeTextNode(node, language) {
     ? state.original
     : currentText;
   const trimmedText = originalText.trim();
-  const translation = translations[language]?.[trimmedText];
+  if (!trimmedText) return;
+  const i18nElement = parent.closest("[data-i18n]");
+  const key = i18nElement?.dataset.i18n || trimmedText;
+  const values = i18nElement ? translationValuesByElement.get(i18nElement) || {} : {};
+  const translation = translatePhrase(key, language, values);
   const leadingSpace = originalText.match(/^\s*/)?.[0] || "";
   const trailingSpace = originalText.match(/\s*$/)?.[0] || "";
-  const rendered = translation
-    ? `${leadingSpace}${translation}${trailingSpace}`
-    : originalText;
+  const rendered = `${leadingSpace}${translation}${trailingSpace}`;
 
   translationTextState.set(node, { original: originalText, rendered });
   if (currentText !== rendered) node.nodeValue = rendered;
@@ -445,6 +1494,15 @@ function applyLanguage(language) {
   });
 }
 
+window.setTranslatedText = (element, key, values = {}) => {
+  if (!element) return;
+  element.dataset.i18n = key;
+  translationValuesByElement.set(element, values);
+  element.textContent = translatePhrase(key, activeLanguage, values);
+};
+
+window.refreshTranslations = () => applyLanguage(activeLanguage);
+
 function setLanguage(language) {
   const selectedLanguage = supportedLanguages.has(language) ? language : "en";
   activeLanguage = selectedLanguage;
@@ -455,6 +1513,17 @@ function setLanguage(language) {
   }
   applyLanguage(selectedLanguage);
 }
+
+// Keep every selector aligned to the same supported-language list and browser-local preference.
+document.querySelectorAll("[data-language-selector]").forEach((selector) => {
+  selector.replaceChildren();
+  Object.entries(languageNames).forEach(([code, name]) => {
+    const option = document.createElement("option");
+    option.value = code;
+    option.textContent = name;
+    selector.append(option);
+  });
+});
 
 document.querySelectorAll("[data-language-selector]").forEach((selector) => {
   selector.addEventListener("change", () => setLanguage(selector.value));
@@ -540,11 +1609,11 @@ if (amountInput && amountNotice && resPlan && resDaily && resWeekly && resMonthl
     let rawAmount = parseFloat(amountInput.value);
 
     if (isNaN(rawAmount) || rawAmount < 100) {
-      amountNotice.textContent = "Minimum investment is $100. Calculating from $100.";
+      window.setTranslatedText(amountNotice, "Minimum investment is $100. Calculating from $100.");
       amountNotice.style.color = "#f59e0b";
       rawAmount = 100;
     } else {
-      amountNotice.textContent = "Minimum deposit is $100.";
+      window.setTranslatedText(amountNotice, "Minimum deposit is $100.");
       amountNotice.style.color = "#94a3b8";
     }
 
@@ -552,11 +1621,15 @@ if (amountInput && amountNotice && resPlan && resDaily && resWeekly && resMonthl
     const weekly = daily * 7;
     const monthly = daily * 30;
 
-    resPlan.textContent = `${currentPlanName} (${(currentRate * 100).toFixed(3)}%)`;
+    const planName = document.createElement("span");
+    window.setTranslatedText(planName, currentPlanName);
+    resPlan.replaceChildren(planName, ` (${(currentRate * 100).toFixed(3)}%)`);
     resDaily.textContent = formatMoney(daily);
     resWeekly.textContent = formatMoney(weekly);
     resMonthly.textContent = formatMoney(monthly);
-    resLockNote.textContent = `Withdrawal unlocks after ${currentLock} from admin approval.`;
+    window.setTranslatedText(resLockNote, "Lock: {days} days from approval", {
+      days: parseInt(currentLock, 10),
+    });
   }
 
   tierButtons.forEach((btn) => {
@@ -913,9 +1986,10 @@ if (dashboardProfitElement) {
 
     const liveSubtext = document.getElementById("statLockStatus");
     if (liveSubtext) {
-      liveSubtext.textContent = liveProfit > 0
-        ? "Profit posts every 24 hours from approval"
-        : "No approved deposit profit yet";
+      window.setTranslatedText(
+        liveSubtext,
+        liveProfit > 0 ? "Profit posts every 24 hours from approval" : "No approved deposit profit yet",
+      );
     }
     if (typeof window.updateActivePlanCountdowns === "function") {
       window.updateActivePlanCountdowns(nowMs);

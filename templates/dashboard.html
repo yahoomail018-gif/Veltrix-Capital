@@ -953,15 +953,15 @@
         <h1>Welcome, <span id="userDisplayName">Investor</span></h1>
         <p id="userDisplayMeta">Global Account • Default Payout: USDT (TRC20)</p>
       </div>
-      <span id="activeTierBadge" class="tier-pill">Active Plan: None</span>
+      <span id="activeTierBadge" class="tier-pill" data-i18n="Active Plan: None">Active Plan: None</span>
     </div>
 
     <!-- A clean latest-alert preview links into the persistent alerts panel below. -->
     <div class="alert-banner" id="latestAlertBanner">
       <div class="latest-alert-copy">
-        <p class="latest-alert-label">Latest account alert</p>
-        <h2 id="latestAlertTitle">No recent alerts</h2>
-        <p id="latestAlertText">Account updates will appear here.</p>
+        <p class="latest-alert-label" data-i18n="Latest account alert">Latest account alert</p>
+        <h2 id="latestAlertTitle" data-i18n="No recent alerts">No recent alerts</h2>
+        <p id="latestAlertText" data-i18n="Account updates will appear here.">Account updates will appear here.</p>
         <time id="latestAlertDate"></time>
       </div>
       <button type="button" class="btn btn-outline" onclick="switchTab('alerts')">
@@ -972,26 +972,26 @@
     <!-- Balance & Lock Summary -->
     <section class="stats-grid">
       <div class="stat-card">
-        <div class="stat-label">Available Balance</div>
+        <div class="stat-label" data-i18n="Available Balance">Available Balance</div>
         <!-- Start at zero; the signed-in account's actual balance is loaded from the API below. -->
         <div class="stat-value text-emerald" id="statAvailable">$0.00</div>
-        <div class="stat-sub">Ready for allocation or withdrawal</div>
+        <div class="stat-sub" data-i18n="Ready for allocation or withdrawal">Ready for allocation or withdrawal</div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-label">Total Invested</div>
+        <div class="stat-label" data-i18n="Total Invested">Total Invested</div>
         <div class="stat-value" id="statInvested">$0.00</div>
         <div class="stat-sub" id="statTierRate">No active plan</div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-label">Accumulated Profit</div>
+        <div class="stat-label" data-i18n="Accumulated Profit">Accumulated Profit</div>
         <div class="stat-value text-gold" id="statProfit">$0.00</div>
         <div class="stat-sub" id="statLockStatus">No active lock</div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-label">Profit Unlock Status</div>
+        <div class="stat-label" data-i18n="Profit Unlock Status">Profit Unlock Status</div>
         <div class="stat-value text-cyan" id="statUnlockTimer">No active lock</div>
         <div class="stat-sub" id="statUnlockRule">No active lock</div>
       </div>
@@ -999,9 +999,9 @@
 
     <!-- Each approved deposit retains its own tier, earned profit, and withdrawal schedule. -->
     <section class="active-plans-section" aria-labelledby="activePlansHeading">
-      <h2 id="activePlansHeading">Active Plans &amp; Withdrawal Schedule</h2>
+      <h2 id="activePlansHeading" data-i18n="Active Plans & Withdrawal Schedule">Active Plans &amp; Withdrawal Schedule</h2>
       <div id="activePlansList" class="active-plans-grid">
-        <p class="stat-sub">No approved plans yet.</p>
+        <p class="stat-sub" data-i18n="No approved plans yet.">No approved plans yet.</p>
       </div>
     </section>
     </section>
@@ -1011,7 +1011,7 @@
       <div class="two-col" id="deposit-panel">
         <div class="card">
           <h2>Make a Deposit</h2>
-          <p class="desc">Minimum deposit is <strong>$100</strong>. Send payment to the wallet address shown, then upload your transaction receipt.</p>
+          <p class="desc"><span data-i18n="Minimum deposit:">Minimum deposit:</span> <strong>$100</strong>. <span data-i18n="Send payment to the wallet address shown, then upload your transaction receipt.">Send payment to the wallet address shown, then upload your transaction receipt.</span></p>
 
           <div class="form-group">
             <label for="depositNetwork">Select Payment Network</label>
@@ -1025,7 +1025,7 @@
           <div class="wallet-box">
             <span>Platform Receiving Wallet Address</span>
             <div class="wallet-row">
-              <code id="platformWalletAddress" class="wallet-addr">Loading wallet address...</code>
+              <code id="platformWalletAddress" class="wallet-addr" data-no-translate="true">Loading wallet address...</code>
               <button type="button" class="btn btn-gold" onclick="copyWalletAddress(this)">Copy Address</button>
             </div>
           </div>
@@ -1071,26 +1071,26 @@
         </div>
 
         <div class="card">
-          <h2>Plan Tier & Lock Rules</h2>
-          <p class="desc">Your deposit amount determines the daily profit rate. Every plan unlocks withdrawals after 30 full days from admin approval.</p>
+          <h2><span data-i18n="Plan">Plan</span> <span data-i18n="30-Day Lock">30-Day Lock</span></h2>
+          <p class="desc"><span data-i18n="30-Day Lock">30-Day Lock</span> · <span data-i18n="Withdrawal unlocks after:">Withdrawal unlocks after:</span> <strong data-i18n="30 full days from approval">30 full days from approval</strong>.</p>
 
           <div class="wallet-box" style="border-style: solid; border-color: #1f2937;">
-            <strong class="text-cyan">Standard ($100 – $499)</strong>
-            <p class="notif-msg">6.250% daily profit • Withdrawal unlocks after <strong>30 full days</strong>.</p>
+            <strong class="text-cyan"><span data-i18n="Standard">Standard</span> ($100 – $499)</strong>
+            <p class="notif-msg"><span data-i18n="Daily profit">Daily profit</span> 6.250% • <span data-i18n="Withdrawal unlocks after">Withdrawal unlocks after</span> <strong data-i18n="30 full days">30 full days</strong>.</p>
           </div>
 
           <div class="wallet-box" style="border-style: solid; border-color: #1f2937;">
             <strong class="text-emerald">Pro ($500 – $1,999)</strong>
-            <p class="notif-msg">8.000% daily profit • Withdrawal unlocks after <strong>30 full days</strong>.</p>
+            <p class="notif-msg"><span data-i18n="Daily profit">Daily profit</span> 8.000% • <span data-i18n="Withdrawal unlocks after">Withdrawal unlocks after</span> <strong data-i18n="30 full days">30 full days</strong>.</p>
           </div>
 
           <div class="wallet-box" style="border-style: solid; border-color: #1f2937;">
             <strong class="text-gold">VIP ($2,000+)</strong>
-            <p class="notif-msg">10.000% daily profit • Withdrawal unlocks after <strong>30 full days</strong>.</p>
+            <p class="notif-msg"><span data-i18n="Daily profit">Daily profit</span> 10.000% • <span data-i18n="Withdrawal unlocks after">Withdrawal unlocks after</span> <strong data-i18n="30 full days">30 full days</strong>.</p>
           </div>
 
           <div id="tierAutoMatch" class="notif-msg" style="color: var(--emerald); font-weight: 600;">
-            $500 matches Pro (8.000% daily • 30 days lock).
+            <span data-i18n="Deposit:">Deposit:</span> $500.00 · <span data-i18n="Pro Plan">Pro Plan</span> · 8.000% / day · <span data-i18n="30-Day Lock">30-Day Lock</span>
           </div>
         </div>
       </div>
@@ -1101,12 +1101,12 @@
           <table class="deposit-history-table">
             <thead>
               <tr>
-                <th>Date</th>
-                <th>USD / Crypto Amount</th>
-                <th>Tier</th>
-                <th>Network</th>
-                <th>Receipt</th>
-                <th>Status</th>
+                <th data-i18n="Date">Date</th>
+                <th data-i18n="USD / Crypto Amount">USD / Crypto Amount</th>
+                <th data-i18n="Tier">Tier</th>
+                <th data-i18n="Network">Network</th>
+                <th data-i18n="Receipt">Receipt</th>
+                <th data-i18n="Status">Status</th>
               </tr>
             </thead>
             <!-- The amount column shows both the submitted USD value and its recorded crypto equivalent. -->
@@ -1124,7 +1124,7 @@
       <div class="card" id="withdrawal-panel" style="max-width: 640px;">
         <h2>Request a Withdrawal</h2>
         <p class="desc">
-          Select an individual plan marked <strong>Withdrawal Unlocked</strong>. Requests remain pending until an administrator reviews them.
+        <span data-i18n="Select an individual plan marked">Select an individual plan marked</span> <strong data-i18n="Withdrawal Unlocked">Withdrawal Unlocked</strong>. <span data-i18n="Requests remain pending until an administrator reviews them.">Requests remain pending until an administrator reviews them.</span>
         </p>
 
         <form id="withdrawForm">
@@ -1155,7 +1155,7 @@
         <div class="table-responsive">
           <table class="deposit-history-table">
             <thead>
-              <tr><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th></tr>
+              <tr><th data-i18n="Date">Date</th><th data-i18n="Plan">Plan</th><th data-i18n="Amount">Amount</th><th data-i18n="Status">Status</th></tr>
             </thead>
             <tbody id="withdrawalHistoryBody">
               <tr><td colspan="4">No withdrawal requests yet</td></tr>
@@ -1288,6 +1288,8 @@
     </button>
   </nav>
 
+  <!-- Load shared translation helpers before dashboard initialization renders dynamic labels. -->
+  <script src="/script.js"></script>
   <script>
     // Wallet destinations are loaded from the server with the rest of the user's dashboard data.
     let walletAddresses = {};
@@ -1368,6 +1370,15 @@
       } finally {
         supportMessagesRequestInProgress = false;
       }
+    }
+
+    function getUnlockCountdownParts(remainingMs) {
+      const totalMinutes = Math.max(1, Math.ceil(remainingMs / 60000));
+      return {
+        days: Math.floor(totalMinutes / 1440),
+        hours: Math.floor((totalMinutes % 1440) / 60),
+        minutes: totalMinutes % 60,
+      };
     }
 
     async function loadDashboardSummary() {
@@ -1462,17 +1473,30 @@
         const activeTier = user.active_tier || "None";
         const dailyRate = Number(user.daily_rate);
         const hasActivePlan = activeTier !== "None" && dailyRate > 0;
-        document.getElementById("activeTierBadge").textContent = hasActivePlan
-          ? `Active Plan: ${activeTier} (${(dailyRate * 100).toFixed(3)}% / day)`
-          : "Active Plan: None";
-        document.getElementById("statTierRate").textContent = hasActivePlan
-          ? `Rate: ${(dailyRate * 100).toFixed(3)}% daily`
-          : "No active plan";
+        if (hasActivePlan) {
+          window.setTranslatedText(
+            document.getElementById("activeTierBadge"),
+            "Active Plan: {plan} ({rate}% / day)",
+            { plan: activeTier, rate: (dailyRate * 100).toFixed(3) },
+          );
+          window.setTranslatedText(
+            document.getElementById("statTierRate"),
+            "Rate: {rate}% daily",
+            { rate: (dailyRate * 100).toFixed(3) },
+          );
+        } else {
+          window.setTranslatedText(document.getElementById("activeTierBadge"), "Active Plan: None");
+          window.setTranslatedText(document.getElementById("statTierRate"), "No active plan");
+        }
 
         const lockDays = Number(user.lock_days);
-        document.getElementById("statLockStatus").textContent = hasActivePlan && lockDays > 0
-          ? `Lock: ${lockDays} days from approval`
-          : "No active lock";
+        if (hasActivePlan && lockDays > 0) {
+          window.setTranslatedText(document.getElementById("statLockStatus"), "Lock: {days} days from approval", {
+            days: lockDays,
+          });
+        } else {
+          window.setTranslatedText(document.getElementById("statLockStatus"), "No active lock");
+        }
 
         // Only approved deposits carry an unlock timestamp; pending deposits must not start a lock.
         const unlockTimes = (dashboardData.deposits || [])
@@ -1482,20 +1506,24 @@
         const latestUnlock = Math.max(...unlockTimes);
         const remainingMs = latestUnlock - Date.now();
         if (unlockTimes.length && remainingMs > 0) {
-          const days = Math.floor(remainingMs / 86400000);
-          const hours = Math.floor((remainingMs % 86400000) / 3600000);
-          const minutes = Math.max(1, Math.ceil((remainingMs % 3600000) / 60000));
-          const countdown = days > 0
-            ? `${days}d ${hours}h left`
-            : hours > 0
-              ? `${hours}h left`
-              : `${minutes}m left`;
-          document.getElementById("statUnlockTimer").textContent = countdown;
-          document.getElementById("statUnlockRule").textContent =
-            `Unlocks ${new Date(latestUnlock).toLocaleString()}`;
+          const { days, hours, minutes } = getUnlockCountdownParts(remainingMs);
+          window.setTranslatedText(
+            document.getElementById("statUnlockTimer"),
+            "Withdrawal unlocks in {days}d {hours}h {minutes}m",
+            { days, hours, minutes },
+          );
+          const unlockRule = document.getElementById("statUnlockRule");
+          unlockRule.replaceChildren();
+          const unlockLabel = document.createElement("span");
+          window.setTranslatedText(unlockLabel, "Withdrawal unlocks after:");
+          const unlockDate = document.createElement("time");
+          unlockDate.dataset.noTranslate = "true";
+          unlockDate.dateTime = new Date(latestUnlock).toISOString();
+          unlockDate.textContent = new Date(latestUnlock).toLocaleString();
+          unlockRule.append(unlockLabel, " ", unlockDate);
         } else {
-          document.getElementById("statUnlockTimer").textContent = "No active lock";
-          document.getElementById("statUnlockRule").textContent = "No active lock";
+          window.setTranslatedText(document.getElementById("statUnlockTimer"), "No active lock");
+          window.setTranslatedText(document.getElementById("statUnlockRule"), "No active lock");
         }
       } catch {
         // Network errors, timeouts, cold starts, and malformed snapshots are retried silently.
@@ -1510,8 +1538,9 @@
       if (!activeDeposits.length) {
         const emptyState = document.createElement("p");
         emptyState.className = "stat-sub";
-        emptyState.textContent = "No approved plans yet.";
+        window.setTranslatedText(emptyState, "No approved plans yet.");
         list.append(emptyState);
+        window.refreshTranslations();
         return;
       }
 
@@ -1519,14 +1548,24 @@
         const card = document.createElement("article");
         card.className = "active-plan-card";
         const heading = document.createElement("h3");
-        heading.textContent = `${deposit.tier_name || "Plan"} Plan`;
+        const tierName = deposit.tier_name || "Plan";
+        const normalizedTierName = ["Standard", "Pro", "VIP"].find(
+          (tier) => tier.toLowerCase() === tierName.toLowerCase(),
+        );
+        if (normalizedTierName) {
+          window.setTranslatedText(heading, `${normalizedTierName} Plan`);
+        } else if (tierName === "Plan") {
+          window.setTranslatedText(heading, "Plan");
+        } else {
+          heading.textContent = `${tierName} Plan`;
+        }
         card.append(heading);
 
         const addValue = (label, value) => {
           const row = document.createElement("div");
           row.className = "active-plan-value";
           const name = document.createElement("span");
-          name.textContent = label;
+          window.setTranslatedText(name, label);
           const amount = document.createElement("strong");
           amount.textContent = value;
           row.append(name, amount);
@@ -1546,12 +1585,13 @@
           countdown.dataset.unlockAt = String(unlockAt);
           countdown.setAttribute("role", "status");
         } else {
-          countdown.textContent = "Unlock schedule unavailable";
+          window.setTranslatedText(countdown, "Unlock schedule unavailable");
         }
         card.append(countdown);
         list.append(card);
       });
       updateActivePlanCountdowns();
+      window.refreshTranslations();
     }
 
     window.updateActivePlanCountdowns = (nowMs = Date.now()) => {
@@ -1559,13 +1599,15 @@
         const remainingMs = Number(badge.dataset.unlockAt) - nowMs;
         if (remainingMs <= 0) {
           badge.className = "withdrawal-unlocked";
-          badge.textContent = "Withdrawal Unlocked";
+          window.setTranslatedText(badge, "Withdrawal Unlocked");
           return;
         }
-        const days = Math.floor(remainingMs / 86400000);
-        const hours = Math.floor((remainingMs % 86400000) / 3600000);
-        const minutes = Math.floor((remainingMs % 3600000) / 60000);
-        badge.textContent = `Withdrawal unlocks in ${days}d ${hours}h ${minutes}m`;
+        const { days, hours, minutes } = getUnlockCountdownParts(remainingMs);
+        window.setTranslatedText(
+          badge,
+          "Withdrawal unlocks in {days}d {hours}h {minutes}m",
+          { days, hours, minutes },
+        );
       });
       renderWithdrawalOptions(currentDashboardDeposits, currentDashboardWithdrawals, nowMs);
     };
@@ -1641,6 +1683,7 @@
           formatDashboardMoney(Number(withdrawal.amount || 0)),
         ].forEach((value) => {
           const cell = document.createElement("td");
+          cell.dataset.noTranslate = "true";
           cell.textContent = value;
           row.append(cell);
         });
@@ -1648,7 +1691,7 @@
         const status = document.createElement("span");
         const statusText = withdrawal.status || "Pending";
         status.className = `status-badge ${statusText === "Approved" ? "status-approved" : statusText === "Rejected" ? "status-rejected" : "status-pending"}`;
-        status.textContent = statusText;
+        window.setTranslatedText(status, statusText);
         statusCell.append(status);
         row.append(statusCell);
         tbody.append(row);
@@ -1660,11 +1703,11 @@
       document.getElementById("statAvailable").textContent = "$0.00";
       document.getElementById("statInvested").textContent = "$0.00";
       document.getElementById("statProfit").textContent = "$0.00";
-      document.getElementById("statTierRate").textContent = "No active plan";
-      document.getElementById("statLockStatus").textContent = "No active lock";
-      document.getElementById("statUnlockTimer").textContent = "No active lock";
-      document.getElementById("statUnlockRule").textContent = "No active lock";
-      document.getElementById("activeTierBadge").textContent = "Active Plan: None";
+      window.setTranslatedText(document.getElementById("statTierRate"), "No active plan");
+      window.setTranslatedText(document.getElementById("statLockStatus"), "No active lock");
+      window.setTranslatedText(document.getElementById("statUnlockTimer"), "No active lock");
+      window.setTranslatedText(document.getElementById("statUnlockRule"), "No active lock");
+      window.setTranslatedText(document.getElementById("activeTierBadge"), "Active Plan: None");
       if (typeof window.refreshDashboardLiveProfit === "function") {
         window.refreshDashboardLiveProfit(0, [], null);
       }
@@ -1678,16 +1721,24 @@
       list.replaceChildren();
 
       if (notifications.length === 0) {
-        list.textContent = "No alerts yet";
-        document.getElementById("latestAlertTitle").textContent = "No recent alerts";
-        document.getElementById("latestAlertText").textContent = "Account updates will appear here.";
+        window.setTranslatedText(list, "No alerts yet");
+        const latestTitle = document.getElementById("latestAlertTitle");
+        const latestText = document.getElementById("latestAlertText");
+        delete latestTitle.dataset.noTranslate;
+        delete latestText.dataset.noTranslate;
+        window.setTranslatedText(latestTitle, "No recent alerts");
+        window.setTranslatedText(latestText, "Account updates will appear here.");
         document.getElementById("latestAlertDate").textContent = "";
         return;
       }
 
       const latest = notifications[0];
-      document.getElementById("latestAlertTitle").textContent = latest.title || "Account alert";
-      document.getElementById("latestAlertText").textContent = latest.message || "";
+      const latestTitle = document.getElementById("latestAlertTitle");
+      const latestText = document.getElementById("latestAlertText");
+      latestTitle.dataset.noTranslate = "true";
+      latestText.dataset.noTranslate = "true";
+      latestTitle.textContent = latest.title || "Account alert";
+      latestText.textContent = latest.message || "";
       const latestDate = latest.created_at ? new Date(latest.created_at) : null;
       document.getElementById("latestAlertDate").textContent =
         latestDate && !Number.isNaN(latestDate.getTime()) ? latestDate.toLocaleString() : "";
@@ -1701,9 +1752,11 @@
         details.className = "notif-content";
         const title = document.createElement("div");
         title.className = "notif-title";
+        title.dataset.noTranslate = "true";
         title.textContent = notification.title || "Alert";
         const message = document.createElement("div");
         message.className = "notif-msg";
+        message.dataset.noTranslate = "true";
         message.textContent = notification.message || "";
         details.append(title, message);
         const notificationDate = notification.created_at ? new Date(notification.created_at) : null;
@@ -1717,7 +1770,7 @@
 
         const badge = document.createElement("span");
         badge.className = `status-badge ${isUnread ? "status-approved" : "status-read"}`;
-        badge.textContent = isUnread ? "New" : "Read";
+        window.setTranslatedText(badge, isUnread ? "New" : "Read");
         const actions = document.createElement("div");
         actions.className = "notif-actions";
         actions.append(badge);
@@ -1725,8 +1778,8 @@
           const readButton = document.createElement("button");
           readButton.type = "button";
           readButton.className = "notif-read-button";
-          readButton.textContent = "Mark read";
-          readButton.setAttribute("aria-label", `Mark ${notification.title || "alert"} as read`);
+          window.setTranslatedText(readButton, "Mark read");
+          readButton.setAttribute("aria-label", "Mark read");
           readButton.addEventListener("click", () => markNotificationRead(notification.id, readButton));
           actions.append(readButton);
         }
@@ -1809,10 +1862,12 @@
         const date = deposit.created_at ? new Date(deposit.created_at) : null;
 
         const dateCell = document.createElement("td");
+        dateCell.dataset.noTranslate = "true";
         dateCell.textContent = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() : "—";
         row.append(dateCell);
 
         const amountCell = document.createElement("td");
+        amountCell.dataset.noTranslate = "true";
         amountCell.textContent = Number.isFinite(amount) ? formatDashboardMoney(amount) : "—";
         const cryptoAmount = formatStoredCryptoAmount(deposit.crypto_amount, deposit.crypto_symbol);
         if (cryptoAmount) {
@@ -1829,6 +1884,7 @@
           deposit.receipt_filename || "—",
         ].forEach((value) => {
           const cell = document.createElement("td");
+          cell.dataset.noTranslate = "true";
           cell.textContent = value;
           row.append(cell);
         });
@@ -1836,7 +1892,7 @@
         const statusCell = document.createElement("td");
         const badge = document.createElement("span");
         badge.className = `status-badge ${statusClass}`;
-        badge.textContent = status;
+        window.setTranslatedText(badge, status);
         statusCell.append(badge);
         row.append(statusCell);
         tbody.append(row);
@@ -1864,6 +1920,7 @@
       if (tabName === "overview") {
         document.querySelectorAll(".tab-panel").forEach((panel) => panel.classList.remove("active"));
         document.getElementById("dashboardOverview").hidden = false;
+        window.refreshTranslations();
         return;
       }
       const view = document.getElementById(`tab-${tabName}`);
@@ -1879,6 +1936,7 @@
       if (tabName === "support") {
         loadSupportMessages();
       }
+      window.refreshTranslations();
     }
     window.switchTab = switchTab;
 
@@ -1996,20 +2054,43 @@
     function previewTierFromAmount() {
       const amt = parseFloat(document.getElementById("depositAmount").value) || 0;
       const matchEl = document.getElementById("tierAutoMatch");
+      matchEl.replaceChildren();
       if (amt < 100) {
         matchEl.style.color = "#f87171";
-        matchEl.textContent = "Minimum deposit is $100.";
+        const label = document.createElement("span");
+        window.setTranslatedText(label, "Minimum deposit:");
+        matchEl.append(label, " $100");
       } else if (amt < 500) {
         matchEl.style.color = "#38bdf8";
-        matchEl.textContent = `$${amt.toFixed(2)} matches Standard (6.250% daily • 30 days lock).`;
+        renderTierMatch(matchEl, amt, "Standard", 6.25);
       } else if (amt < 2000) {
         matchEl.style.color = "#10b981";
-        matchEl.textContent = `$${amt.toFixed(2)} matches Pro (8.000% daily • 30 days lock).`;
+        renderTierMatch(matchEl, amt, "Pro", 8);
       } else {
         matchEl.style.color = "#f59e0b";
-        matchEl.textContent = `$${amt.toFixed(2)} matches VIP (10.000% daily • 30 days lock).`;
+        renderTierMatch(matchEl, amt, "VIP", 10);
       }
       updateCryptoAmount();
+    }
+
+    function renderTierMatch(container, amount, tierName, dailyRate) {
+      const label = document.createElement("span");
+      window.setTranslatedText(label, "Deposit:");
+      const plan = document.createElement("span");
+      window.setTranslatedText(plan, `${tierName} Plan`);
+      const rateUnit = document.createElement("span");
+      window.setTranslatedText(rateUnit, "/ day");
+      const lock = document.createElement("span");
+      window.setTranslatedText(lock, "30-Day Lock");
+      container.append(
+        label,
+        ` ${formatDashboardMoney(amount)} · `,
+        plan,
+        ` · ${dailyRate.toFixed(3)}% `,
+        rateUnit,
+        " · ",
+        lock,
+      );
     }
 
     function previewReceiptImage() {
@@ -2276,7 +2357,5 @@
       }
     }, 5000);
   </script>
-  <!-- Shared script supplies reusable loading states and auto-dismissing status feedback. -->
-  <script src="/script.js"></script>
 </body>
 </html>
