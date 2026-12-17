@@ -302,6 +302,14 @@ const languageNames = {
   sw: "Kiswahili",
 };
 
+// FlagCDN PNGs are served locally so the picker does not make third-party requests from visitors.
+const languageFlagCodes = {
+  en: "gb", es: "es", fr: "fr", de: "de", pt: "pt", it: "it", nl: "nl", pl: "pl",
+  uk: "ua", ru: "ru", tr: "tr", ar: "sa", hi: "in", bn: "bd", ur: "pk", zh: "cn",
+  ja: "jp", ko: "kr", vi: "vn", th: "th", id: "id", ms: "my", tl: "ph", ro: "ro",
+  el: "gr", cs: "cz", sv: "se", hu: "hu", sw: "tz",
+};
+
 // Keep phrase order explicit so the same core interface and plan terms are covered in each locale.
 const localePhraseKeys = {
   common: [
@@ -1352,6 +1360,7 @@ function applyLanguage(language) {
   document.documentElement.lang = selectedLanguage;
   document.querySelectorAll("[data-language-selector]").forEach((selector) => {
     selector.value = selectedLanguage;
+    updateLanguagePicker(selector, selectedLanguage);
   });
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -1388,16 +1397,165 @@ function setLanguage(language) {
   applyLanguage(selectedLanguage);
 }
 
+const languagePickerStates = new WeakMap();
+let languagePickerCounter = 0;
+
+function updateLanguagePicker(selector, language) {
+  const picker = languagePickerStates.get(selector);
+  if (!picker) return;
+
+  picker.selectedFlag.src = `/static/flags/${languageFlagCodes[language]}.png`;
+  picker.selectedName.textContent = languageNames[language];
+  picker.trigger.setAttribute("aria-valuetext", languageNames[language]);
+  picker.optionButtons.forEach(({ code, button }) => {
+    button.setAttribute("aria-selected", String(code === language));
+  });
+}
+
+function setLanguagePickerExpanded(picker, expanded, focusIndex) {
+  picker.options.hidden = !expanded;
+  picker.root.classList.toggle("is-open", expanded);
+  picker.trigger.setAttribute("aria-expanded", String(expanded));
+  if (expanded && Number.isInteger(focusIndex)) {
+    picker.optionButtons[focusIndex]?.button.focus();
+  }
+}
+
+function createLanguagePicker(selector) {
+  const parent = selector.parentElement;
+  const root = document.createElement("div");
+  root.className = "language-picker";
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "language-select language-picker-trigger";
+  trigger.id = `languagePickerTrigger${++languagePickerCounter}`;
+  trigger.setAttribute("role", "combobox");
+  trigger.setAttribute("aria-haspopup", "listbox");
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.setAttribute("aria-controls", `${trigger.id}Options`);
+  trigger.setAttribute("aria-label", selector.getAttribute("aria-label") || "Select language");
+
+  const selectedFlag = document.createElement("img");
+  selectedFlag.className = "language-flag";
+  selectedFlag.alt = "";
+  selectedFlag.width = 20;
+  selectedFlag.height = 14;
+  selectedFlag.setAttribute("aria-hidden", "true");
+  const selectedName = document.createElement("span");
+  selectedName.className = "language-picker-name";
+  trigger.append(selectedFlag, selectedName);
+
+  const options = document.createElement("div");
+  options.className = "language-picker-options";
+  options.id = `${trigger.id}Options`;
+  options.setAttribute("role", "listbox");
+  options.setAttribute("aria-label", selector.getAttribute("aria-label") || "Select language");
+  options.hidden = true;
+
+  const optionButtons = [];
+  Object.entries(languageNames).forEach(([code, name]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "language-picker-option";
+    button.dataset.languageCode = code;
+    button.setAttribute("role", "option");
+    button.setAttribute("aria-selected", "false");
+
+    const flag = document.createElement("img");
+    flag.className = "language-flag";
+    flag.src = `/static/flags/${languageFlagCodes[code]}.png`;
+    flag.alt = "";
+    flag.width = 20;
+    flag.height = 14;
+    flag.loading = "lazy";
+    flag.decoding = "async";
+    flag.setAttribute("aria-hidden", "true");
+
+    const label = document.createElement("span");
+    label.textContent = name;
+    button.append(flag, label);
+    options.append(button);
+    optionButtons.push({ code, button });
+  });
+
+  const picker = { root, trigger, options, selectedFlag, selectedName, optionButtons };
+  languagePickerStates.set(selector, picker);
+  selector.classList.add("language-select-native");
+  selector.setAttribute("aria-hidden", "true");
+  selector.tabIndex = -1;
+  parent.insertBefore(root, selector);
+  root.append(selector, trigger, options);
+  updateLanguagePicker(selector, selector.value);
+
+  if (selector.id) {
+    document.querySelectorAll("label[for]").forEach((label) => {
+      if (label.htmlFor === selector.id) label.htmlFor = trigger.id;
+    });
+  }
+
+  trigger.addEventListener("click", () => {
+    setLanguagePickerExpanded(picker, options.hidden);
+  });
+  trigger.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setLanguagePickerExpanded(picker, true, event.key === "ArrowDown" ? 0 : optionButtons.length - 1);
+    } else if (event.key === "Escape") {
+      setLanguagePickerExpanded(picker, false);
+    }
+  });
+  options.addEventListener("keydown", (event) => {
+    const currentIndex = optionButtons.findIndex(({ button }) => button === document.activeElement);
+    let nextIndex = currentIndex;
+    if (event.key === "ArrowDown") nextIndex = (currentIndex + 1) % optionButtons.length;
+    else if (event.key === "ArrowUp") nextIndex = (currentIndex - 1 + optionButtons.length) % optionButtons.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = optionButtons.length - 1;
+    else if (event.key === "Escape") {
+      event.preventDefault();
+      setLanguagePickerExpanded(picker, false);
+      trigger.focus();
+      return;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    optionButtons[nextIndex].button.focus();
+  });
+  optionButtons.forEach(({ code, button }) => {
+    button.addEventListener("click", () => {
+      selector.value = code;
+      selector.dispatchEvent(new Event("change", { bubbles: true }));
+      setLanguagePickerExpanded(picker, false);
+      trigger.focus();
+    });
+  });
+  root.addEventListener("focusout", () => {
+    window.setTimeout(() => {
+      if (!root.contains(document.activeElement)) setLanguagePickerExpanded(picker, false);
+    }, 0);
+  });
+}
+
+document.addEventListener("pointerdown", (event) => {
+  document.querySelectorAll(".language-picker.is-open").forEach((root) => {
+    if (root.contains(event.target)) return;
+    const selector = root.querySelector("[data-language-selector]");
+    const picker = selector && languagePickerStates.get(selector);
+    if (picker) setLanguagePickerExpanded(picker, false);
+  });
+});
+
 // Keep every selector aligned to the same supported-language list and browser-local preference.
 document.querySelectorAll("[data-language-selector]").forEach((selector) => {
   selector.replaceChildren();
   Object.entries(languageNames).forEach(([code, name]) => {
     const option = document.createElement("option");
     option.value = code;
-    // A globe avoids flag emojis that can render as two-letter codes on Windows.
-    option.textContent = `🌐 ${name}`;
+    option.textContent = name;
     selector.append(option);
   });
+  createLanguagePicker(selector);
 });
 
 document.querySelectorAll("[data-language-selector]").forEach((selector) => {
