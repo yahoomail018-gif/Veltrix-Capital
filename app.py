@@ -421,10 +421,18 @@ def api_register():
     email = (data.get("email") or "").strip().lower()
     phone = (data.get("phone") or "").strip()
     password = data.get("password") or ""
-    country = (data.get("country") or "Global").strip()
+    # Accept free-text countries after trimming, while respecting the users.country column width.
+    raw_country = data.get("country", "Global")
+    if not isinstance(raw_country, str):
+        return jsonify({"error": "Enter a valid country."}), 400
+    country = raw_country.strip()
 
     if not full_name or not email or not phone or len(password) < 6:
         return jsonify({"error": "Name, email, phone number, and at least 6-character password are required."}), 400
+    if not country:
+        return jsonify({"error": "Country is required."}), 400
+    if len(country) > 80:
+        return jsonify({"error": "Country must be 80 characters or fewer."}), 400
 
     conn = get_db()
     try:

@@ -61,6 +61,22 @@ if (amountInput && amountNotice && resPlan && resDaily && resWeekly && resMonthl
   updateCalculator();
 }
 
+// Reveal a required free-text country only for the catch-all registration selection.
+const registrationCountrySelect = document.getElementById("country");
+const otherCountryInput = document.getElementById("other-country-group");
+const otherCountryContainer = document.getElementById("other-country-container");
+if (registrationCountrySelect && otherCountryInput && otherCountryContainer) {
+  function syncOtherCountryField() {
+    const isOtherCountry = registrationCountrySelect.value === "Other";
+    otherCountryContainer.hidden = !isOtherCountry;
+    otherCountryInput.required = isOtherCountry;
+    if (!isOtherCountry) otherCountryInput.value = "";
+  }
+
+  registrationCountrySelect.addEventListener("change", syncOtherCountryField);
+  syncOtherCountryField();
+}
+
 // Route the fixed dashboard actions through the existing tab system and reveal their panels before scrolling.
 document.querySelectorAll("[data-action-bar-tab]").forEach((button) => {
   button.addEventListener("click", () => {
