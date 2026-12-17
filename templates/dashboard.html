@@ -9,7 +9,6 @@
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
   <!-- Shared stylesheet supplies the professional dashboard/footer visual system. -->
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="/static/language-picker.css" />
   <style>
     :root {
       --bg-main: #0b1120;
@@ -748,10 +747,6 @@
         flex-wrap: nowrap;
       }
 
-      .language-picker {
-        flex: 0 0 180px;
-      }
-
       .brand {
         gap: 0.42rem;
         font-size: 0.9rem;
@@ -913,36 +908,27 @@
       <span>Veltrix <strong>Capital</strong></span>
     </div>
 
-    <select class="language-select" data-language-selector aria-label="Select language">
-      <option value="en">English</option>
-      <option value="es">Español</option>
-      <option value="fr">Français</option>
-      <option value="de">Deutsch</option>
-      <option value="pl">Polski</option>
-      <option value="uk">Українська</option>
-      <option value="ru">Русский</option>
-      <option value="pt">Português</option>
-    </select>
-
     <div class="top-actions">
       <a href="/logout" class="btn btn-primary">Sign Out</a>
     </div>
 
     <button type="button" class="dashboard-menu-toggle" data-mobile-menu-toggle
-      aria-controls="dashboardMobileNav" aria-expanded="false" aria-label="Open navigation menu">
+      aria-controls="dashboardMobileNav" aria-expanded="false" aria-label="Open navigation menu"
+      data-i18n-aria-label="Open navigation menu">
       <span class="dashboard-menu-icon" aria-hidden="true"></span>
     </button>
   </header>
 
   <!-- Keep the drawer outside the sticky, blurred header so fixed positioning uses the viewport. -->
-  <nav id="dashboardMobileNav" class="dashboard-mobile-nav" aria-label="Mobile account navigation">
+  <nav id="dashboardMobileNav" class="dashboard-mobile-nav" aria-label="Mobile account navigation"
+    data-i18n-aria-label="Mobile account navigation">
     <div class="dashboard-mobile-nav-inner">
       <button type="button" onclick="switchTab('overview')">Overview</button>
       <button type="button" onclick="switchTab('deposit')">Deposit</button>
       <button type="button" onclick="switchTab('withdraw')">Withdrawal</button>
       <button type="button" onclick="switchTab('support')">Support</button>
       <button type="button" onclick="switchTab('alerts')">
-        Alerts <span class="unread-count" aria-label="unread alerts">0</span>
+        Alerts <span class="unread-count" aria-label="unread alerts" data-i18n-aria-label="unread alerts">0</span>
       </button>
       <button type="button" onclick="switchTab('profile')">Profile</button>
       <a href="/logout">Sign Out</a>
@@ -1040,7 +1026,7 @@
             <div class="crypto-amount-row">
               <div>
                 <span class="crypto-amount-label">Exact Crypto Amount to Send</span>
-                <strong id="cryptoAmountDisplay" class="crypto-amount-value">Calculating...</strong>
+                <strong id="cryptoAmountDisplay" class="crypto-amount-value" data-no-translate="true">Calculating...</strong>
               </div>
               <button type="button" id="copyCryptoAmountButton" class="btn btn-gold" onclick="copyCryptoAmount(this)" disabled>
                 Copy Amount
@@ -1058,7 +1044,8 @@
 
               <div class="form-group">
                 <label for="txHash">Transaction Hash / Reference ID</label>
-                <input type="text" id="txHash" placeholder="e.g. 9f8a7c6d5e4b..." required />
+                <input type="text" id="txHash" placeholder="e.g. 9f8a7c6d5e4b..."
+                  data-no-translate="true" required />
               </div>
             </div>
 
@@ -1142,12 +1129,14 @@
 
           <div class="form-group">
             <label for="withdrawAmount">Withdrawal Amount (USD $)</label>
-            <input type="number" id="withdrawAmount" min="0.01" step="0.01" placeholder="Enter unlocked plan profit" required />
+            <input type="number" id="withdrawAmount" min="0.01" step="0.01" placeholder="Enter unlocked plan profit"
+              data-i18n-placeholder="Enter unlocked plan profit" required />
           </div>
 
           <div class="form-group">
             <label for="withdrawWallet">Destination Wallet Address</label>
-            <input type="text" id="withdrawWallet" placeholder="Enter your USDT / BTC / ETH wallet address" required />
+            <input type="text" id="withdrawWallet" placeholder="Enter your USDT / BTC / ETH wallet address"
+              data-i18n-placeholder="Enter your USDT / BTC / ETH wallet address" required />
           </div>
 
           <button type="submit" class="btn btn-gold" style="padding: 0.78rem 1.3rem;">Submit for Admin Approval</button>
@@ -1199,32 +1188,38 @@
           <div class="form-grid-2">
             <div class="form-group">
               <label for="profName">Full Name</label>
-              <input type="text" id="profName" placeholder="Your full name" required />
+              <input type="text" id="profName" placeholder="Your full name"
+                data-i18n-placeholder="Your full name" required />
             </div>
 
             <div class="form-group">
               <label for="profCountry">Country</label>
-              <input type="text" id="profCountry" placeholder="Your country" required />
+              <input type="text" id="profCountry" placeholder="Your country"
+                data-i18n-placeholder="Your country" required />
             </div>
           </div>
 
           <div class="form-grid-2">
             <div class="form-group">
               <label for="profPhone">Phone Number</label>
-              <input type="text" id="profPhone" placeholder="Your phone number" />
+              <input type="text" id="profPhone" placeholder="Your phone number"
+                data-i18n-placeholder="Your phone number" />
             </div>
 
             <div class="form-group">
               <label for="profWallet">Default Withdrawal Wallet Address</label>
-              <input type="text" id="profWallet" placeholder="Paste your receiving crypto wallet" />
+              <input type="text" id="profWallet" placeholder="Paste your receiving crypto wallet"
+                data-i18n-placeholder="Paste your receiving crypto wallet" />
             </div>
           </div>
 
           <div class="form-group">
             <label for="profNewPassword">New Password (leave blank to keep current)</label>
             <div class="password-field">
-              <input type="password" id="profNewPassword" minlength="6" placeholder="Enter new password if changing" />
-              <button type="button" class="password-toggle" data-password-toggle aria-controls="profNewPassword" aria-label="Show password" aria-pressed="false">Show</button>
+              <input type="password" id="profNewPassword" minlength="6" placeholder="Enter new password if changing"
+                data-i18n-placeholder="Enter new password if changing" />
+              <button type="button" class="password-toggle" data-password-toggle aria-controls="profNewPassword"
+                aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
             </div>
           </div>
 
@@ -1250,7 +1245,8 @@
         </div>
         <form id="supportMessageForm" class="chat-compose">
           <label for="supportMessageInput">Message</label>
-          <textarea id="supportMessageInput" rows="3" maxlength="4000" placeholder="How can we help?" required></textarea>
+          <textarea id="supportMessageInput" rows="3" maxlength="4000" placeholder="How can we help?"
+            data-i18n-placeholder="How can we help?" required></textarea>
           <p class="chat-compose-hint">Press Enter to send · Shift+Enter for a new line.</p>
           <button type="submit" class="btn btn-primary">Send message</button>
         </form>
@@ -1265,7 +1261,8 @@
         <strong>Veltrix Capital</strong>
         <p>Institutional digital asset services with transparent account reporting.</p>
       </div>
-      <nav class="dashboard-footer-links" aria-label="Dashboard footer navigation">
+      <nav class="dashboard-footer-links" aria-label="Dashboard footer navigation"
+        data-i18n-aria-label="Dashboard footer navigation">
         <a href="/dashboard.html">Dashboard</a>
         <a href="/index.html#plans">Plans</a>
         <a href="mailto:support@veltrixcapital.com">Support</a>
@@ -1278,7 +1275,7 @@
   </footer>
 
   <!-- Fixed dashboard actions expose one focused view at a time; icons sit above concise labels. -->
-  <nav class="fixed-action-bar" aria-label="Quick actions">
+  <nav class="fixed-action-bar" aria-label="Quick actions" data-i18n-aria-label="Quick actions">
     <button type="button" data-action-bar-menu aria-controls="dashboardMobileNav" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>
     </button>

@@ -1311,6 +1311,8 @@ function getStoredLanguage() {
 }
 
 let activeLanguage = getStoredLanguage();
+const isAdminPage = /\/admin(?:\.html)?$/.test(window.location.pathname);
+const isHomePage = window.location.pathname === "/" || /\/index\.html$/.test(window.location.pathname);
 
 function localizeTextNode(node, language) {
   const parent = node.parentElement;
@@ -1349,28 +1351,49 @@ function localizeAttribute(element, attribute, language) {
   const original = previous && (currentValue === previous.rendered || currentValue === previous.original)
     ? previous.original
     : currentValue;
-  const rendered = translations[language]?.[original] || original;
+  const explicitKey = attribute === "placeholder"
+    ? element.dataset.i18nPlaceholder
+    : attribute === "aria-label"
+      ? element.dataset.i18nAriaLabel
+      : null;
+  const rendered = translatePhrase(explicitKey || original, language);
 
   state[attribute] = { original, rendered };
   if (currentValue !== rendered) element.setAttribute(attribute, rendered);
 }
 
-function applyLanguage(language) {
-  const selectedLanguage = supportedLanguages.has(language) ? language : "en";
+function localizeElementText(element, language) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  let textNode = walker.nextNode();
+  while (textNode) {
+    localizeTextNode(textNode, language);
+    textNode = walker.nextNode();
+  }
+}
+
+function applyLanguage(language, persist = false) {
+  const requestedLanguage = language || getStoredLanguage();
+  const selectedLanguage = supportedLanguages.has(requestedLanguage) ? requestedLanguage : "en";
+  activeLanguage = selectedLanguage;
+  if (persist) {
+    try {
+      localStorage.setItem("veltrix_lang", selectedLanguage);
+    } catch (error) {
+      console.warn("Language preference could not be saved to local storage.", error);
+    }
+  }
   document.documentElement.lang = selectedLanguage;
-  document.querySelectorAll("[data-language-selector]").forEach((selector) => {
+  const selectors = isHomePage ? document.querySelectorAll("[data-language-selector]") : [];
+  selectors.forEach((selector) => {
     selector.value = selectedLanguage;
     updateLanguagePicker(selector, selectedLanguage);
   });
 
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  let textNode = walker.nextNode();
-  while (textNode) {
-    localizeTextNode(textNode, selectedLanguage);
-    textNode = walker.nextNode();
-  }
+  localizeElementText(document.body, selectedLanguage);
 
-  document.querySelectorAll("[placeholder], [aria-label], [title]").forEach((element) => {
+  document.querySelectorAll(
+    "[placeholder], [aria-label], [title], [data-i18n-placeholder], [data-i18n-aria-label]",
+  ).forEach((element) => {
     ["placeholder", "aria-label", "title"].forEach((attribute) => {
       localizeAttribute(element, attribute, selectedLanguage);
     });
@@ -1387,14 +1410,7 @@ window.setTranslatedText = (element, key, values = {}) => {
 window.refreshTranslations = () => applyLanguage(activeLanguage);
 
 function setLanguage(language) {
-  const selectedLanguage = supportedLanguages.has(language) ? language : "en";
-  activeLanguage = selectedLanguage;
-  try {
-    localStorage.setItem("veltrix_lang", selectedLanguage);
-  } catch (error) {
-    console.warn("Language preference could not be saved to local storage.", error);
-  }
-  applyLanguage(selectedLanguage);
+  applyLanguage(language, true);
 }
 
 const languagePickerStates = new WeakMap();
@@ -1546,8 +1562,11 @@ document.addEventListener("pointerdown", (event) => {
   });
 });
 
-// Keep every selector aligned to the same supported-language list and browser-local preference.
-document.querySelectorAll("[data-language-selector]").forEach((selector) => {
+// The home page is the only page that renders the language picker; preferences remain browser-local.
+const languageSelectors = isHomePage
+  ? document.querySelectorAll("[data-language-selector]")
+  : [];
+languageSelectors.forEach((selector) => {
   selector.replaceChildren();
   Object.entries(languageNames).forEach(([code, name]) => {
     const option = document.createElement("option");
@@ -1558,11 +1577,20 @@ document.querySelectorAll("[data-language-selector]").forEach((selector) => {
   createLanguagePicker(selector);
 });
 
-document.querySelectorAll("[data-language-selector]").forEach((selector) => {
+languageSelectors.forEach((selector) => {
   selector.addEventListener("change", () => setLanguage(selector.value));
 });
 
-applyLanguage(activeLanguage);
+// Preserve the admin page's prior synchronous initialization; investor pages reapply on lifecycle returns.
+if (isAdminPage) {
+  applyLanguage(activeLanguage);
+} else {
+  document.addEventListener("DOMContentLoaded", () => applyLanguage(getStoredLanguage()));
+  window.addEventListener("pageshow", () => applyLanguage(getStoredLanguage()));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") applyLanguage(getStoredLanguage());
+  });
+}
 
 // Keep dynamically rendered fixed UI in the selected language without touching user messages.
 const languageObserver = new MutationObserver((mutations) => {
@@ -1573,25 +1601,32 @@ const languageObserver = new MutationObserver((mutations) => {
       return;
     }
     if (mutation.type === "attributes") {
-      localizeAttribute(mutation.target, mutation.attributeName, language);
+      if (mutation.attributeName === "data-i18n") {
+        localizeElementText(mutation.target, language);
+      } else if (mutation.attributeName === "data-i18n-placeholder") {
+        localizeAttribute(mutation.target, "placeholder", language);
+      } else if (mutation.attributeName === "data-i18n-aria-label") {
+        localizeAttribute(mutation.target, "aria-label", language);
+      } else {
+        localizeAttribute(mutation.target, mutation.attributeName, language);
+      }
       return;
     }
     mutation.addedNodes.forEach((addedNode) => {
       if (addedNode.nodeType === Node.TEXT_NODE) {
         localizeTextNode(addedNode, language);
       } else if (addedNode.nodeType === Node.ELEMENT_NODE) {
-        const walker = document.createTreeWalker(addedNode, NodeFilter.SHOW_TEXT);
-        let textNode = walker.nextNode();
-        while (textNode) {
-          localizeTextNode(textNode, language);
-          textNode = walker.nextNode();
-        }
-        if (addedNode.matches("[placeholder], [aria-label], [title]")) {
+        localizeElementText(addedNode, language);
+        if (addedNode.matches(
+          "[placeholder], [aria-label], [title], [data-i18n-placeholder], [data-i18n-aria-label]",
+        )) {
           ["placeholder", "aria-label", "title"].forEach((attribute) => {
             localizeAttribute(addedNode, attribute, language);
           });
         }
-        addedNode.querySelectorAll("[placeholder], [aria-label], [title]").forEach((element) => {
+        addedNode.querySelectorAll(
+          "[placeholder], [aria-label], [title], [data-i18n-placeholder], [data-i18n-aria-label]",
+        ).forEach((element) => {
           ["placeholder", "aria-label", "title"].forEach((attribute) => {
             localizeAttribute(element, attribute, language);
           });
@@ -1602,7 +1637,14 @@ const languageObserver = new MutationObserver((mutations) => {
 });
 languageObserver.observe(document.body, {
   attributes: true,
-  attributeFilter: ["placeholder", "aria-label", "title"],
+  attributeFilter: [
+    "placeholder",
+    "aria-label",
+    "title",
+    "data-i18n",
+    "data-i18n-placeholder",
+    "data-i18n-aria-label",
+  ],
   childList: true,
   characterData: true,
   subtree: true,
