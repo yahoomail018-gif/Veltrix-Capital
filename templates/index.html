@@ -10,46 +10,16 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Header improvement: compact brand and consistently sized action controls -->
+  <!-- Keep the home header to the static brand and account actions on every viewport. -->
   <header class="navbar">
     <div class="container nav-inner">
-      <!-- Keep the wordmark static; page navigation remains in the adjacent menu. -->
+      <!-- Keep the wordmark static and non-navigating. -->
       <div class="brand">
         <span class="brand-mark">V</span>
         <span>Veltrix <strong>Capital</strong></span>
       </div>
 
-      <select class="language-select" data-language-selector aria-label="Select language">
-        <option value="en">English</option>
-        <option value="es">Español</option>
-        <option value="fr">Français</option>
-        <option value="de">Deutsch</option>
-        <option value="pl">Polski</option>
-        <option value="uk">Українська</option>
-        <option value="ru">Русский</option>
-        <option value="pt">Português</option>
-        <option value="ig">Igbo (ig)</option>
-      </select>
-
       <nav class="nav-links">
-        <div class="nav-section-links">
-          <a href="#plans">Plans</a>
-          <a href="#calculator">Calculator</a>
-          <a href="#how-it-works">How It Works</a>
-        </div>
-
-        <details class="mobile-menu" id="publicNavigationMenu">
-          <summary aria-label="Open navigation menu">
-            <span class="menu-icon" aria-hidden="true"></span>
-            <span class="menu-label">Menu</span>
-          </summary>
-          <div class="mobile-menu-links">
-            <a href="#plans">Plans</a>
-            <a href="#calculator">Calculator</a>
-            <a href="#how-it-works">How It Works</a>
-          </div>
-        </details>
-
         <div class="nav-actions">
           <a href="login.html" class="btn btn-outline nav-login">Login</a>
           <a href="register.html" class="btn btn-primary nav-start">Get Started</a>
@@ -71,6 +41,20 @@
         <div class="hero-actions">
           <a href="register.html" class="btn btn-primary btn-lg">Start Investing ($100 Min)</a>
           <a href="#calculator" class="btn btn-outline btn-lg">Calculate Earnings</a>
+        </div>
+        <div class="hero-language-control">
+          <label for="homeLanguage" data-i18n="Select language">Select language</label>
+          <select id="homeLanguage" class="language-select" data-language-selector aria-label="Select language">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="pl">Polski</option>
+            <option value="uk">Українська</option>
+            <option value="ru">Русский</option>
+            <option value="pt">Português</option>
+            <option value="ig">Igbo (ig)</option>
+          </select>
         </div>
       </div>
 
@@ -271,9 +255,9 @@
 
   <!-- Fixed icon navigation keeps the four principal site actions reachable while scrolling. -->
   <nav class="fixed-action-bar" aria-label="Quick actions">
-    <button type="button" data-action-bar-menu aria-controls="publicNavigationMenu" aria-expanded="false">
+    <a href="/login.html">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>
-    </button>
+    </a>
     <a href="/login.html?action=deposit">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 19h14"/></svg><span>Deposit</span>
     </a>

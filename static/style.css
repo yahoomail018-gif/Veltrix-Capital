@@ -122,14 +122,9 @@ canvas {
   gap: 1.25rem;
 }
 
-.nav-section-links,
 .nav-actions {
   display: flex;
   align-items: center;
-}
-
-.nav-section-links {
-  gap: 1.1rem;
 }
 
 .nav-actions {
@@ -164,14 +159,18 @@ canvas {
   outline-offset: 2px;
 }
 
-.nav-section-links a {
-  color: var(--text-muted);
-  text-decoration: none;
-  font-size: 0.95rem;
+.hero-language-control {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
 }
 
-.nav-section-links a:hover {
-  color: var(--text-primary);
+.hero-language-control label {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 .nav-links .btn {
@@ -194,11 +193,6 @@ canvas {
   font-size: 0.75rem;
   font-weight: 800;
   line-height: 1;
-}
-
-.mobile-menu {
-  display: none;
-  position: relative;
 }
 
 /* Buttons */
@@ -706,42 +700,6 @@ canvas {
   outline: none;
 }
 
-/* Allow the existing public navigation menu to open from the fixed Menu item. */
-.mobile-menu.is-quick-open {
-  position: fixed;
-  right: 1rem;
-  bottom: calc(6.1rem + env(safe-area-inset-bottom));
-  z-index: 1000;
-  display: block;
-}
-
-.mobile-menu.is-quick-open .mobile-menu-links {
-  display: grid;
-  top: auto;
-  right: 0;
-  bottom: calc(100% + 0.55rem);
-  width: 210px;
-  padding: 0.45rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  background: var(--bg-card);
-  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.38);
-}
-
-.mobile-menu.is-quick-open .mobile-menu-links a {
-  min-height: 42px;
-  display: flex;
-  align-items: center;
-  padding: 0.55rem 0.7rem;
-  border-radius: 7px;
-  color: var(--text-primary);
-  text-decoration: none;
-}
-
-.mobile-menu.is-quick-open .mobile-menu-links a:hover {
-  background: var(--bg-elevated);
-}
-
 /* The account drawer is also available on desktop when Menu is tapped in the fixed bar. */
 .dashboard-mobile-nav.is-open {
   position: fixed;
@@ -1058,91 +1016,18 @@ canvas {
   .calc-results {
     grid-template-columns: repeat(2, 1fr);
   }
-
-  /* At tablet widths, keep section links in the menu instead of crowding the header row. */
-  .nav-section-links {
-    display: none;
-  }
-
-  .mobile-menu {
-    display: block;
-  }
-
-  .mobile-menu summary {
-    min-height: 40px;
-    padding: 0 0.7rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    list-style: none;
-    cursor: pointer;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    color: var(--text-primary);
-  }
-
-  .mobile-menu summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .menu-icon {
-    width: 15px;
-    height: 2px;
-    background: currentColor;
-    box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor;
-  }
-
-  .mobile-menu-links {
-    position: absolute;
-    top: calc(100% + 0.55rem);
-    right: 0;
-    width: 190px;
-    display: grid;
-    padding: 0.45rem;
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    background: var(--bg-card);
-    box-shadow: 0 16px 35px rgba(0, 0, 0, 0.38);
-  }
-
-  .mobile-menu-links a {
-    min-height: 42px;
-    display: flex;
-    align-items: center;
-    padding: 0.55rem 0.7rem;
-    border-radius: 7px;
-    color: var(--text-primary);
-    text-decoration: none;
-  }
-
-  .mobile-menu-links a:hover {
-    background: var(--bg-elevated);
-  }
 }
 
 @media (max-width: 640px) {
-  .nav-inner {
-    flex-wrap: wrap;
+  .navbar .nav-inner {
+    flex-wrap: nowrap;
     min-height: 60px;
     padding: 0.55rem 0;
     gap: 0.5rem;
   }
 
-  .language-select {
-    max-width: 112px;
-    min-height: 34px;
-    padding: 0.32rem 1.55rem 0.32rem 0.62rem;
-    background-position: right 0.55rem center;
-    font-size: 0.76rem;
-  }
-
-  .nav-links {
-    width: 100%;
-    justify-content: flex-end;
-  }
-
-  .brand {
+  .navbar .brand {
+    flex: 0 0 auto;
     gap: 0.42rem;
     font-size: 0.92rem;
   }
@@ -1152,83 +1037,32 @@ canvas {
     height: 32px;
   }
 
-  .nav-links {
+  .navbar .nav-links {
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+
+  .navbar .nav-actions {
     gap: 0.38rem;
   }
 
-  .nav-section-links {
-    display: none;
+  .navbar .nav-links .btn {
+    min-height: 36px;
+    padding: 0.4rem 0.58rem;
+    font-size: 0.78rem;
   }
 
-  .mobile-menu {
-    display: block;
-  }
-
-  .mobile-menu summary {
-    min-height: 38px;
-    min-width: 38px;
-    padding: 0 0.55rem;
-    display: inline-flex;
-    align-items: center;
+  .hero-language-control {
     justify-content: center;
-    gap: 0.35rem;
-    list-style: none;
-    cursor: pointer;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    color: var(--text-primary);
   }
 
-  .mobile-menu summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .menu-icon {
-    width: 15px;
-    height: 2px;
-    background: currentColor;
-    box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor;
-  }
-
-  .mobile-menu-links {
-    position: absolute;
-    top: calc(100% + 0.55rem);
-    right: 0;
-    width: 190px;
-    display: grid;
-    padding: 0.45rem;
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    background: var(--bg-card);
-    box-shadow: 0 16px 35px rgba(0, 0, 0, 0.38);
-  }
-
-  .mobile-menu-links a {
-    min-height: 42px;
-    display: flex;
-    align-items: center;
-    padding: 0.55rem 0.7rem;
-    border-radius: 7px;
-    color: var(--text-primary);
-    text-decoration: none;
-  }
-
-  .mobile-menu-links a:hover {
-    background: var(--bg-elevated);
-  }
-
-  .nav-actions {
-    gap: 0.38rem;
-  }
-
-  .nav-links .btn {
-    min-height: 38px;
-    padding: 0.45rem 0.62rem;
-    font-size: 0.82rem;
-  }
-
-  .menu-label {
-    display: none;
+  .hero-language-control .language-select {
+    max-width: 140px;
+    min-height: 34px;
+    padding: 0.32rem 1.55rem 0.32rem 0.62rem;
+    background-position: right 0.55rem center;
+    font-size: 0.76rem;
   }
 
   .hero-actions {

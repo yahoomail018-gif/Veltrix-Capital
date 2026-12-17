@@ -1676,7 +1676,7 @@ document.querySelectorAll("[data-action-bar-tab]").forEach((button) => {
   });
 });
 
-// Reuse each page's existing navigation control from the fixed Menu item.
+// Only fixed Menu controls declaring a drawer toggle it; the home-page Menu link navigates to login.
 document.querySelectorAll("[data-action-bar-menu]").forEach((actionButton) => {
   const menu = document.getElementById(actionButton.getAttribute("aria-controls"));
   if (!menu) return;
