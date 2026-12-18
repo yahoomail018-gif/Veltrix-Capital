@@ -195,6 +195,13 @@ canvas {
   line-height: 1;
 }
 
+/* Keep the localized amount header intact; its responsive wrapper provides horizontal scrolling. */
+.withdrawal-history-table th:nth-child(3),
+.withdrawal-history-table td:nth-child(3) {
+  min-width: 7.5rem;
+  white-space: nowrap;
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

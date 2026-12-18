@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
   <title>Investor Dashboard — Veltrix Capital</title>
   <!-- Use the supplied JPEG for browser tabs and Apple home-screen icons. -->
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
@@ -1038,19 +1039,19 @@
           <form id="depositForm">
             <div class="form-grid-2">
               <div class="form-group">
-                <label for="depositAmount">Deposit Amount (USD $, Min $100)</label>
+                <label for="depositAmount" data-i18n="Deposit Amount (USD $, Min $100)">Deposit Amount (USD $, Min $100)</label>
                 <input type="number" id="depositAmount" min="100" step="1" value="500" oninput="previewTierFromAmount()" required />
               </div>
 
               <div class="form-group">
-                <label for="txHash">Transaction Hash / Reference ID</label>
+                <label for="txHash" data-i18n="Transaction Hash / Reference ID">Transaction Hash / Reference ID</label>
                 <input type="text" id="txHash" placeholder="e.g. 9f8a7c6d5e4b..."
                   data-no-translate="true" required />
               </div>
             </div>
 
             <div class="form-group">
-              <label for="receiptFile">Upload Transaction Receipt (Image)</label>
+              <label for="receiptFile" data-i18n="Upload Transaction Receipt (Image)">Upload Transaction Receipt (Image)</label>
               <input type="file" id="receiptFile" accept="image/*" onchange="previewReceiptImage()" required />
               <img id="receiptImgPreview" class="receipt-preview" alt="Receipt preview" />
             </div>
@@ -1121,25 +1122,25 @@
 
         <form id="withdrawForm">
           <div class="form-group">
-            <label for="withdrawDeposit">Unlocked Plan</label>
+            <label for="withdrawDeposit" data-i18n="Unlocked Plan">Unlocked Plan</label>
             <select id="withdrawDeposit" required>
-              <option value="">No unlocked plans available</option>
+              <option value="" data-i18n="No unlocked plans with available profit">No unlocked plans with available profit</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="withdrawAmount">Withdrawal Amount (USD $)</label>
+            <label for="withdrawAmount" data-i18n="Withdrawal Amount (USD $)">Withdrawal Amount (USD $)</label>
             <input type="number" id="withdrawAmount" min="0.01" step="0.01" placeholder="Enter unlocked plan profit"
               data-i18n-placeholder="Enter unlocked plan profit" required />
           </div>
 
           <div class="form-group">
-            <label for="withdrawWallet">Destination Wallet Address</label>
+            <label for="withdrawWallet" data-i18n="Destination Wallet Address">Destination Wallet Address</label>
             <input type="text" id="withdrawWallet" placeholder="Enter your USDT / BTC / ETH wallet address"
               data-i18n-placeholder="Enter your USDT / BTC / ETH wallet address" required />
           </div>
 
-          <button type="submit" class="btn btn-gold" style="padding: 0.78rem 1.3rem;">Submit for Admin Approval</button>
+          <button type="submit" class="btn btn-gold" data-i18n="Submit for Admin Approval" style="padding: 0.78rem 1.3rem;">Submit for Admin Approval</button>
           <div id="withdrawFeedback" class="feedback" role="status" aria-live="polite"></div>
         </form>
       </div>
@@ -1147,7 +1148,7 @@
       <div class="card">
         <h2>Withdrawal Request History</h2>
         <div class="table-responsive">
-          <table class="deposit-history-table">
+          <table class="deposit-history-table withdrawal-history-table">
             <thead>
               <tr><th data-i18n="Date">Date</th><th data-i18n="Plan">Plan</th><th data-i18n="Amount">Amount</th><th data-i18n="Status">Status</th></tr>
             </thead>
@@ -1235,7 +1236,7 @@
         <div class="support-chat-heading">
           <div>
             <h2>Live Support</h2>
-            <p class="desc">Send a message to the Veltrix support team. Replies appear here automatically.</p>
+            <p class="desc" data-i18n="Send a message to the Veltrix support team.">Send a message to the Veltrix support team.</p>
           </div>
           <button type="button" class="btn btn-outline" onclick="loadSupportMessages()">Refresh</button>
         </div>
@@ -1365,7 +1366,8 @@
         document.querySelector('#supportMessageForm button[type="submit"]').disabled = false;
         if (!Array.isArray(result.messages)) throw new Error("Support response is incomplete.");
         renderSupportMessages(result.messages);
-        status.textContent = "Connected · Replies refresh automatically every few seconds.";
+        window.setTranslatedText(status, "Connected · Replies refresh automatically every few seconds.");
+        window.refreshTranslations();
       } catch (error) {
         console.error("Unable to refresh support chat:", error);
         if (!options.silent) status.textContent = error.message || "Unable to load support messages.";
@@ -1443,6 +1445,7 @@
         renderWithdrawalOptions(dashboardData.deposits, dashboardData.withdrawals);
         renderNotifications(dashboardData.notifications);
         renderActivePlans(dashboardData.deposits);
+        window.refreshTranslations();
 
         // A valid signed-out response is different from a failed refresh and may reset account values.
         if (!user) {
@@ -1622,7 +1625,7 @@
       select.replaceChildren();
       const placeholder = document.createElement("option");
       placeholder.value = "";
-      placeholder.textContent = "No unlocked plans with available profit";
+      window.setTranslatedText(placeholder, "No unlocked plans with available profit");
       select.append(placeholder);
 
       deposits.forEach((deposit) => {
@@ -1656,7 +1659,7 @@
       amount.max = Number.isFinite(available) && available > 0 ? available.toFixed(2) : "";
       amount.placeholder = Number.isFinite(available) && available > 0
         ? `Up to ${formatDashboardMoney(available)}`
-        : "Select an unlocked plan first";
+        : "Enter unlocked plan profit";
       document.querySelector('#withdrawForm button[type="submit"]').disabled =
         !Number.isFinite(available) || available < 0.01;
     }
@@ -1737,10 +1740,19 @@
       const latest = notifications[0];
       const latestTitle = document.getElementById("latestAlertTitle");
       const latestText = document.getElementById("latestAlertText");
-      latestTitle.dataset.noTranslate = "true";
-      latestText.dataset.noTranslate = "true";
-      latestTitle.textContent = latest.title || "Account alert";
-      latestText.textContent = latest.message || "";
+      const isSupportReply = latest.title === "Support replied"
+        && latest.message === "A support agent replied to your live chat.";
+      if (isSupportReply) {
+        delete latestTitle.dataset.noTranslate;
+        delete latestText.dataset.noTranslate;
+        window.setTranslatedText(latestTitle, "Support replied");
+        window.setTranslatedText(latestText, "A support agent replied to your live chat.");
+      } else {
+        latestTitle.dataset.noTranslate = "true";
+        latestText.dataset.noTranslate = "true";
+        latestTitle.textContent = latest.title || "Account alert";
+        latestText.textContent = latest.message || "";
+      }
       const latestDate = latest.created_at ? new Date(latest.created_at) : null;
       document.getElementById("latestAlertDate").textContent =
         latestDate && !Number.isNaN(latestDate.getTime()) ? latestDate.toLocaleString() : "";
@@ -1754,12 +1766,22 @@
         details.className = "notif-content";
         const title = document.createElement("div");
         title.className = "notif-title";
-        title.dataset.noTranslate = "true";
-        title.textContent = notification.title || "Alert";
+        const isSupportNotification = notification.title === "Support replied"
+          && notification.message === "A support agent replied to your live chat.";
+        if (isSupportNotification) {
+          window.setTranslatedText(title, "Support replied");
+        } else {
+          title.dataset.noTranslate = "true";
+          title.textContent = notification.title || "Alert";
+        }
         const message = document.createElement("div");
         message.className = "notif-msg";
-        message.dataset.noTranslate = "true";
-        message.textContent = notification.message || "";
+        if (isSupportNotification) {
+          window.setTranslatedText(message, "A support agent replied to your live chat.");
+        } else {
+          message.dataset.noTranslate = "true";
+          message.textContent = notification.message || "";
+        }
         details.append(title, message);
         const notificationDate = notification.created_at ? new Date(notification.created_at) : null;
         if (notificationDate && !Number.isNaN(notificationDate.getTime())) {
