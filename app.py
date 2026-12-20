@@ -1,12 +1,15 @@
 import json
 import math
 import os
+import re
 import secrets
+import smtplib
 import threading
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
+from email.message import EmailMessage
 from flask import Flask, jsonify, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 import psycopg2
@@ -20,15 +23,94 @@ load_dotenv(override=True)
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "veltrix-secret-key-change-me")
 
-# Centralize network names, symbols, display precision, and offline prices for all rate calculations.
+# Centralize network names, symbols, display precision, and realistic fallback prices (Dec 20, 2026).
 CRYPTO_NETWORKS = {
     "USDT (TRC20)": {"symbol": "USDT", "coingecko_id": "tether", "decimals": 2, "fallback_price": 1.00},
-    "Bitcoin (BTC)": {"symbol": "BTC", "coingecko_id": "bitcoin", "decimals": 8, "fallback_price": 95000.00},
-    "Ethereum (ERC20)": {"symbol": "ETH", "coingecko_id": "ethereum", "decimals": 6, "fallback_price": 3200.00},
+    "Bitcoin (BTC)": {"symbol": "BTC", "coingecko_id": "bitcoin", "decimals": 8, "fallback_price": 46742.16},
+    "Ethereum (ERC20)": {"symbol": "ETH", "coingecko_id": "ethereum", "decimals": 6, "fallback_price": 1545.23},
 }
 CRYPTO_RATE_CACHE_SECONDS = 60
 crypto_rate_cache = {"expires_at": 0.0, "rates": None}
 crypto_rate_cache_lock = threading.Lock()
+
+# Calling code, allowed national digit lengths, and prefix rules for country-to-phone matching.
+COUNTRY_PHONE_RULES = {
+    "Nigeria": {"dial": "234", "lengths": (10,), "pattern": r"^(70|80|81|90|91)\d{8}$"},
+    "United States": {"dial": "1", "lengths": (10,), "pattern": r"^[2-9]\d{9}$"},
+    "Canada": {"dial": "1", "lengths": (10,), "pattern": r"^[2-9]\d{9}$"},
+    "United Kingdom": {"dial": "44", "lengths": (10,), "pattern": r"^7\d{9}$"},
+    "Germany": {"dial": "49", "lengths": (10, 11), "pattern": r"^1[5-7]\d{8,9}$"},
+    "Italy": {"dial": "39", "lengths": (9, 10), "pattern": r"^3\d{8,9}$"},
+    "France": {"dial": "33", "lengths": (9,), "pattern": r"^[67]\d{8}$"},
+    "Philippines": {"dial": "63", "lengths": (10,), "pattern": r"^9\d{9}$"},
+    "Poland": {"dial": "48", "lengths": (9,), "pattern": r"^[4-8]\d{8}$"},
+    "Ukraine": {"dial": "380", "lengths": (9,), "pattern": r"^\d{9}$"},
+}
+
+PENDING_REGISTRATIONS = {}
+PENDING_REG_LOCK = threading.Lock()
+OTP_TTL_SECONDS = 600
+OTP_RESEND_COOLDOWN = 60
+
+
+def normalize_and_validate_phone(country: str, raw_phone: str):
+    """Validate that raw_phone matches the selected country's calling code and format."""
+    cleaned = re.sub(r"[^\d+]", "", (raw_phone or "").strip())
+    digits = re.sub(r"\D", "", cleaned)
+
+    if not country:
+        return None, "Choose a country first."
+
+    if country == "Other":
+        if not cleaned.startswith("+") or not (7 <= len(digits) <= 15):
+            return None, "For Other countries, enter a valid international number starting with + (7–15 digits)."
+        return f"+{digits}", None
+
+    rule = COUNTRY_PHONE_RULES.get(country)
+    if not rule:
+        if not (7 <= len(digits) <= 15):
+            return None, "Enter a valid phone number (7–15 digits)."
+        return f"+{digits}", None
+
+    dial = rule["dial"]
+    if cleaned.startswith("+"):
+        if not digits.startswith(dial):
+            return None, f"Phone number does not match {country} (+{dial})."
+        national = digits[len(dial):]
+    else:
+        if digits.startswith(dial) and len(digits) > max(rule["lengths"]):
+            national = digits[len(dial):]
+        elif country not in ("United States", "Canada"):
+            national = digits.lstrip("0")
+        else:
+            national = digits
+
+    if len(national) not in rule["lengths"] or not re.match(rule["pattern"], national):
+        return None, f"Phone number does not match {country} (+{dial}). Please check the dialing code and digits."
+
+    return f"+{dial}{national}", None
+
+
+def dispatch_otp(channel: str, destination: str, code: str, purpose: str):
+    """Send OTP via SMTP when configured; otherwise log safely and return a non-prod demo hint."""
+    smtp_host = os.getenv("SMTP_HOST")
+    if channel == "email" and smtp_host:
+        msg = EmailMessage()
+        msg["Subject"] = f"Veltrix Capital {purpose} Code"
+        msg["From"] = os.getenv("SMTP_FROM", "no-reply@veltrixcapital.com")
+        msg["To"] = destination
+        msg.set_content(f"Your Veltrix Capital verification code is {code}. It expires in 10 minutes.")
+        with smtplib.SMTP(smtp_host, int(os.getenv("SMTP_PORT", "587"))) as server:
+            server.starttls()
+            if os.getenv("SMTP_USER"):
+                server.login(os.getenv("SMTP_USER"), os.getenv("SMTP_PASS", ""))
+            server.send_message(msg)
+        return "sent", None
+
+    app.logger.warning("OTP [%s via %s -> %s]: %s", purpose, channel, destination, code)
+    is_prod = (os.getenv("FLASK_ENV") or "").lower() == "production" or bool(os.getenv("RENDER"))
+    preview = None if is_prod else code
+    return "demo", preview
 
 
 def get_crypto_rates():
@@ -61,7 +143,6 @@ def get_crypto_rates():
                     raise ValueError(f"Invalid USD price returned for {details['symbol']}.")
                 rates[network] = price
         except Exception as error:
-            # Log API failures while serving stable fallback rates to keep deposit entry usable offline.
             app.logger.warning("Unable to fetch live crypto rates; using fallback rates: %s", error)
             rates = fallback_rates
 
@@ -83,7 +164,6 @@ def init_db():
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            # Stores investor accounts, balances, plan tier, and password reset info
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     id SERIAL PRIMARY KEY,
@@ -105,7 +185,6 @@ def init_db():
                 );
             """)
 
-            # Stores user deposits, uploaded receipts, approval status, and withdrawal unlock date
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS deposits (
                     id SERIAL PRIMARY KEY,
@@ -127,20 +206,15 @@ def init_db():
                 );
             """)
 
-            # Migrate existing deposit tables without disturbing previously stored receipt records.
             cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS crypto_amount NUMERIC(30, 12);")
             cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS crypto_symbol VARCHAR(12);")
-            # Ensure older databases also gain the exact approval timestamp used for live profit accrual.
             cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS approved_at TIMESTAMP;")
 
-            # Backfill legacy approved rows safely: created_at is the nearest reliable
-            # timestamp available for deposits approved before approval tracking existed.
             cur.execute("""
                 UPDATE deposits
                 SET approved_at = created_at
                 WHERE status = 'Approved' AND approved_at IS NULL;
             """)
-            # Every tier uses the same full 30-day withdrawal lock from approval.
             cur.execute("UPDATE deposits SET lock_days = 30 WHERE lock_days IS DISTINCT FROM 30;")
             cur.execute("""
                 UPDATE users
@@ -158,7 +232,6 @@ def init_db():
                   AND unlock_at IS DISTINCT FROM approved_at + INTERVAL '30 days';
             """)
 
-            # Stores investor profit withdrawal requests
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS withdrawals (
                     id SERIAL PRIMARY KEY,
@@ -171,11 +244,9 @@ def init_db():
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                 );
             """)
-            # Preserve older requests while associating new ones with an approved plan.
             cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS deposit_id INTEGER REFERENCES deposits(id) ON DELETE SET NULL;")
             cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP;")
 
-            # Stores persistent alerts/notifications shown on the investor dashboard
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS notifications (
                     id SERIAL PRIMARY KEY,
@@ -187,7 +258,6 @@ def init_db():
                 );
             """)
 
-            # Persist investor/support replies as one ordered conversation per investor.
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS support_messages (
                     id SERIAL PRIMARY KEY,
@@ -198,7 +268,6 @@ def init_db():
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                 );
             """)
-            # Add read state to existing conversations without discarding their history.
             cur.execute("""
                 ALTER TABLE support_messages
                 ADD COLUMN IF NOT EXISTS is_read BOOLEAN NOT NULL DEFAULT FALSE;
@@ -212,7 +281,6 @@ def init_db():
                 ON support_messages (user_id, sender_role, is_read);
             """)
 
-            # Stores receiving crypto wallet addresses shown to investors when depositing
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS platform_wallets (
                     network_key VARCHAR(40) PRIMARY KEY,
@@ -220,7 +288,6 @@ def init_db():
                 );
             """)
 
-            # Seed default wallet addresses if they do not exist yet
             default_wallets = {
                 "USDT (TRC20)": os.getenv("USDT_TRC20_ADDRESS", "TYourUSDTTRC20DepositAddressHere"),
                 "Bitcoin (BTC)": os.getenv("BTC_ADDRESS", "bc1qYourBitcoinDepositAddressHere"),
@@ -237,7 +304,6 @@ def init_db():
         conn.close()
 
 
-# Helper function to insert an alert notification for a specific user
 def create_alert(cur, user_id, title, message):
     cur.execute("""
         INSERT INTO notifications (user_id, title, message)
@@ -245,7 +311,6 @@ def create_alert(cur, user_id, title, message):
     """, (user_id, title, message))
 
 
-# Accrue profit only for fully completed 24-hour periods from the exact approval timestamp.
 def calculate_accrued_profit(deposits, now=None):
     now_utc = now or datetime.now(timezone.utc)
     if now_utc.tzinfo is None:
@@ -290,7 +355,6 @@ def calculate_accrued_profit(deposits, now=None):
 
 
 def dashboard_timestamp(value):
-    """Serialize database timestamps as UTC ISO strings for consistent browser parsing."""
     if not isinstance(value, datetime):
         return value
     if value.tzinfo is None:
@@ -301,7 +365,6 @@ def dashboard_timestamp(value):
 
 
 def dashboard_number(value):
-    """Keep dashboard balance fields numeric and finite even if legacy rows are malformed."""
     try:
         number = float(value)
     except (TypeError, ValueError, OverflowError):
@@ -310,7 +373,6 @@ def dashboard_number(value):
 
 
 def empty_dashboard_payload():
-    """Provide one complete, safe response shape for signed-out and database-error cases."""
     now_utc = datetime.now(timezone.utc)
     return {
         "user": None,
@@ -334,7 +396,6 @@ def empty_dashboard_payload():
     }
 
 
-# Determine plan tier and daily ROI rate; all tiers now share one 30-day lock.
 def classify_tier(amount: Decimal):
     if amount >= Decimal("2000.00"):
         return ("VIP", Decimal("0.1000"), 30)
@@ -343,7 +404,6 @@ def classify_tier(amount: Decimal):
     return ("Standard", Decimal("0.0625"), 30)
 
 
-# Resolve investor actions only against the account authenticated in this session.
 def get_current_user(cur):
     user_id = session.get("user_id")
     if not user_id:
@@ -352,16 +412,13 @@ def get_current_user(cur):
     return cur.fetchone()
 
 
-# Helper to verify admin passcode from request header or JSON body
 def verify_admin(req):
     expected = os.getenv("ADMIN_PASSCODE", "055012").strip()
     provided = req.headers.get("X-Admin-Passcode") or (req.get_json(silent=True) or {}).get("passcode")
-    # Trim both values so whitespace in an environment setting or submitted passcode does not lock out the admin.
     return isinstance(provided, str) and provided.strip() == expected
 
 
 def fetch_admin_support_conversations(cur):
-    """Fetch one latest message and the unread investor count for every support thread."""
     cur.execute("""
         WITH latest_messages AS (
             SELECT DISTINCT ON (user_id)
@@ -400,13 +457,11 @@ def fetch_admin_support_conversations(cur):
 # ==========================================
 # HTML PAGE & STATIC ASSET ROUTES
 # ==========================================
-# Keep uptime checks independent from database availability and connection startup.
 @app.route("/health", methods=["GET", "HEAD"])
 def health():
     return "OK", 200
 
 
-# Serve the homepage at both the site root and /index.html, as linked by the templates.
 @app.route("/index.html")
 @app.route("/")
 def index():
@@ -435,7 +490,6 @@ def dashboard():
 
 @app.route("/logout")
 def logout():
-    # Clear the authenticated session before sending the visitor to the login page.
     session.clear()
     return redirect("/login.html")
 
@@ -445,7 +499,6 @@ def admin():
     return render_template("admin.html")
 
 
-# Serve style.css and script.js from the static folder so HTML links work
 @app.route("/style.css")
 def serve_css():
     return app.send_static_file("style.css")
@@ -460,31 +513,152 @@ def serve_js():
 # AUTHENTICATION & PASSWORD RESET API ROUTES
 # ==========================================
 
-# Register a new investor account
+@app.route("/api/register/request-otp", methods=["POST"])
+def api_register_request_otp():
+    data = request.get_json(silent=True) or {}
+    full_name = (data.get("full_name") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    raw_phone = (data.get("phone") or "").strip()
+    password = data.get("password") or ""
+    country_rule_key = (data.get("country_rule_key") or data.get("country") or "").strip()
+    other_country = (data.get("other_country") or "").strip()
+    country = other_country if country_rule_key == "Other" else (data.get("country") or country_rule_key).strip()
+
+    if not full_name or not email or not raw_phone or len(password) < 8:
+        return jsonify({"error": "Full name, email, phone number, and at least 8-character password are required."}), 400
+    if not country or len(country) > 80:
+        return jsonify({"error": "Enter a valid country (80 characters or fewer)."}), 400
+
+    normalized_phone, phone_err = normalize_and_validate_phone(country_rule_key or country, raw_phone)
+    if phone_err:
+        return jsonify({"error": phone_err}), 400
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM users WHERE LOWER(email) = LOWER(%s);", (email,))
+            if cur.fetchone():
+                return jsonify({"error": "Email is already registered."}), 409
+
+            cur.execute("SELECT id FROM users WHERE phone = %s;", (normalized_phone,))
+            if cur.fetchone():
+                return jsonify({"error": "Phone number is already registered."}), 409
+    finally:
+        conn.close()
+
+    now = time.time()
+    with PENDING_REG_LOCK:
+        existing = PENDING_REGISTRATIONS.get(email)
+        if existing and now - existing["sent_at"] < OTP_RESEND_COOLDOWN:
+            wait = int(OTP_RESEND_COOLDOWN - (now - existing["sent_at"]))
+            return jsonify({"error": f"Please wait {wait}s before requesting another code."}), 429
+
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        PENDING_REGISTRATIONS[email] = {
+            "full_name": full_name,
+            "email": email,
+            "phone": normalized_phone,
+            "country": country,
+            "password_hash": generate_password_hash(password),
+            "code": code,
+            "expires_at": now + OTP_TTL_SECONDS,
+            "sent_at": now,
+        }
+
+    delivery_status, preview = dispatch_otp("phone", normalized_phone, code, "Registration")
+    payload = {
+        "message": (
+            f"Verification code sent to {normalized_phone}."
+            if delivery_status == "sent"
+            else f"SMS provider not configured; use the demo code for {normalized_phone}."
+        ),
+        "phone": normalized_phone,
+        "delivery_status": delivery_status,
+    }
+    if preview:
+        payload["dev_otp_hint"] = preview
+    return jsonify(payload)
+
+
+@app.route("/api/register/verify-otp", methods=["POST"])
+def api_register_verify_otp():
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    code = (data.get("code") or "").strip()
+
+    if not email or not re.fullmatch(r"\d{6}", code):
+        return jsonify({"error": "Enter your email and the 6-digit verification code."}), 400
+
+    with PENDING_REG_LOCK:
+        pending = PENDING_REGISTRATIONS.get(email)
+        if not pending:
+            return jsonify({"error": "No pending registration found. Request a code first."}), 400
+        if time.time() > pending["expires_at"]:
+            PENDING_REGISTRATIONS.pop(email, None)
+            return jsonify({"error": "Verification code expired. Request a new code."}), 400
+        if not secrets.compare_digest(pending["code"], code):
+            return jsonify({"error": "Invalid verification code."}), 400
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM users WHERE LOWER(email) = LOWER(%s);", (email,))
+            if cur.fetchone():
+                return jsonify({"error": "Email is already registered."}), 409
+
+            cur.execute("SELECT id FROM users WHERE phone = %s;", (pending["phone"],))
+            if cur.fetchone():
+                return jsonify({"error": "Phone number is already registered."}), 409
+
+            cur.execute("""
+                INSERT INTO users (full_name, email, phone, password_hash, country)
+                VALUES (%s, %s, %s, %s, %s)
+                RETURNING id, full_name, email, phone, country;
+            """, (
+                pending["full_name"],
+                pending["email"],
+                pending["phone"],
+                pending["password_hash"],
+                pending["country"],
+            ))
+            user = cur.fetchone()
+            create_alert(cur, user["id"], "Welcome to Veltrix Capital", "Account verified and created. Minimum deposit is $100.")
+        conn.commit()
+        with PENDING_REG_LOCK:
+            PENDING_REGISTRATIONS.pop(email, None)
+        session["user_id"] = user["id"]
+        return jsonify({"message": "Account verified and created.", "user": user, "redirect": "/dashboard.html"}), 201
+    finally:
+        conn.close()
+
+
 @app.route("/api/register", methods=["POST"])
 def api_register():
     data = request.get_json(force=True)
     full_name = (data.get("full_name") or "").strip()
     email = (data.get("email") or "").strip().lower()
-    phone = (data.get("phone") or "").strip()
+    raw_phone = (data.get("phone") or "").strip()
     password = data.get("password") or ""
-    # Accept free-text countries after trimming, while respecting the users.country column width.
     raw_country = data.get("country", "Global")
     if not isinstance(raw_country, str):
         return jsonify({"error": "Enter a valid country."}), 400
     country = raw_country.strip()
 
-    if not full_name or not email or not phone or len(password) < 6:
+    if not full_name or not email or not raw_phone or len(password) < 6:
         return jsonify({"error": "Name, email, phone number, and at least 6-character password are required."}), 400
     if not country:
         return jsonify({"error": "Country is required."}), 400
     if len(country) > 80:
         return jsonify({"error": "Country must be 80 characters or fewer."}), 400
 
+    country_rule_key = (data.get("country_rule_key") or country).strip()
+    phone, phone_err = normalize_and_validate_phone(country_rule_key, raw_phone)
+    if phone_err:
+        return jsonify({"error": phone_err}), 400
+
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            # Prevent duplicate email and phone registrations before inserting the account.
             cur.execute("SELECT id FROM users WHERE email = %s;", (email,))
             if cur.fetchone():
                 return jsonify({"error": "Email is already registered."}), 409
@@ -493,7 +667,6 @@ def api_register():
             if cur.fetchone():
                 return jsonify({"error": "Phone number is already registered."}), 409
 
-            # Hash password before saving to database
             pw_hash = generate_password_hash(password)
             cur.execute("""
                 INSERT INTO users (full_name, email, phone, password_hash, country)
@@ -509,7 +682,6 @@ def api_register():
         conn.close()
 
 
-# Sign in an existing investor
 @app.route("/api/login", methods=["POST"])
 def api_login():
     data = request.get_json(force=True)
@@ -519,7 +691,6 @@ def api_login():
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            # The same sign-in field accepts either an email address or the registered phone.
             cur.execute("""
                 SELECT * FROM users
                 WHERE LOWER(email) = LOWER(%s) OR phone = %s
@@ -534,13 +705,12 @@ def api_login():
         conn.close()
 
 
-# Generate a temporary 6-digit password reset code for a registered email or phone.
 @app.route("/api/forgot-password/request", methods=["POST"])
 def api_forgot_request():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify({"error": "Choose email or phone and enter your registered contact."}), 400
-    raw_method = data.get("method")
+    raw_method = data.get("method") or data.get("channel")
     method = raw_method.strip().lower() if isinstance(raw_method, str) else ""
     raw_identifier = data.get("identifier") or data.get("email") or data.get("phone") or ""
     identifier = raw_identifier.strip() if isinstance(raw_identifier, str) else ""
@@ -548,6 +718,13 @@ def api_forgot_request():
         method = "phone" if data.get("phone") else "email"
     if method not in {"email", "phone"} or not identifier:
         return jsonify({"error": "Choose email or phone and enter your registered contact."}), 400
+
+    if method == "phone":
+        country = (data.get("country") or "").strip()
+        normalized_phone, phone_err = normalize_and_validate_phone(country, identifier)
+        if phone_err:
+            return jsonify({"error": phone_err}), 400
+        identifier = normalized_phone
 
     code = f"{secrets.randbelow(900000) + 100000}"
     expiry = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=20)
@@ -569,30 +746,41 @@ def api_forgot_request():
                 WHERE id = %s;
             """, (code, expiry, user["id"]))
         conn.commit()
+
+        delivery_status, preview = dispatch_otp(method, identifier, code, "Password Reset")
         if method == "phone":
-            return jsonify({
-                "message": "SMS delivery is not configured; use the demo code below.",
+            payload = {
+                "message": (
+                    f"Reset code sent to {identifier}."
+                    if delivery_status == "sent"
+                    else "SMS delivery is not configured; use the demo code below."
+                ),
                 "channel": "phone",
-                "delivery_status": "demo",
-                "preview_code": code,
-            })
-        return jsonify({
-            "message": "Email delivery is not configured; use the demo code below.",
-            "channel": "email",
-            "delivery_status": "demo",
-            "preview_code": code,
-        })
+                "delivery_status": delivery_status,
+            }
+        else:
+            payload = {
+                "message": (
+                    f"Reset code sent to {identifier.lower()}."
+                    if delivery_status == "sent"
+                    else "Email delivery is not configured; use the demo code below."
+                ),
+                "channel": "email",
+                "delivery_status": delivery_status,
+            }
+        if preview:
+            payload["preview_code"] = preview
+        return jsonify(payload)
     finally:
         conn.close()
 
 
-# Verify a stored reset code by email or phone, then consume it while changing the password.
 @app.route("/api/forgot-password/reset", methods=["POST"])
 def api_forgot_reset():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify({"error": "Enter your registered contact, reset code, and new password."}), 400
-    raw_method = data.get("method")
+    raw_method = data.get("method") or data.get("channel")
     method = raw_method.strip().lower() if isinstance(raw_method, str) else ""
     raw_identifier = data.get("identifier") or data.get("email") or data.get("phone") or ""
     identifier = raw_identifier.strip() if isinstance(raw_identifier, str) else ""
@@ -623,7 +811,7 @@ def api_forgot_reset():
                     (identifier,),
                 )
             user = cur.fetchone()
-            if not user or user["reset_code"] != code:
+            if not user or not user["reset_code"] or not secrets.compare_digest(user["reset_code"], code):
                 return jsonify({"error": "Invalid reset code."}), 400
             now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
             if not user["reset_expiry"] or now_utc >= user["reset_expiry"]:
@@ -645,13 +833,11 @@ def api_forgot_reset():
 # INVESTOR DASHBOARD, DEPOSITS & WITHDRAWALS
 # ==========================================
 
-# Return cached live USD prices or safe fallback values for all supported deposit networks.
 @app.route("/api/crypto-rates", methods=["GET"])
 def api_crypto_rates():
     return jsonify({"rates": get_crypto_rates()})
 
 
-# Fetch a complete dashboard snapshot with safe defaults when the session or database is unavailable.
 @app.route("/api/dashboard", methods=["GET"])
 def api_dashboard():
     payload = empty_dashboard_payload()
@@ -685,7 +871,6 @@ def api_dashboard():
             """, (user["id"],))
             deposits = cur.fetchall()
 
-            # Use one UTC instant for both the discrete accrual calculation and the response.
             now_utc = datetime.now(timezone.utc)
             live_accrued_profit, approval_times = calculate_accrued_profit(deposits, now_utc)
             for deposit in deposits:
@@ -717,7 +902,6 @@ def api_dashboard():
                 withdrawal["amount"] = dashboard_number(withdrawal.get("amount"))
                 withdrawal["created_at"] = dashboard_timestamp(withdrawal.get("created_at"))
 
-            # Exclude credentials and normalize all account amounts to finite JSON numbers.
             user.pop("password_hash", None)
             balance_fields = ("available_balance", "total_invested", "accumulated_profit")
             for field in balance_fields:
@@ -742,7 +926,6 @@ def api_dashboard():
             }
             return jsonify(payload)
     except Exception:
-        # Return a whole, machine-readable default payload; never expose a partial database snapshot.
         app.logger.exception("Unable to load dashboard data.")
         payload = empty_dashboard_payload()
         payload["error"] = "Dashboard data is temporarily unavailable."
@@ -752,10 +935,9 @@ def api_dashboard():
             try:
                 conn.close()
             except Exception:
-                app.logger.exception("Unable to close dashboard database connection.")
+                app.logger.exception("Unable to close database connection.")
 
 
-# Return only the signed-in investor's messages and accept their next live-chat message.
 @app.route("/api/support/messages", methods=["GET", "POST"])
 def api_support_messages():
     user_id = session.get("user_id")
@@ -804,7 +986,6 @@ def api_support_messages():
         conn.close()
 
 
-# Persist the current investor's read state when alerts are opened or explicitly cleared.
 @app.route("/api/notifications/read-all", methods=["POST"])
 def api_mark_notifications_read():
     user_id = session.get("user_id")
@@ -827,7 +1008,6 @@ def api_mark_notifications_read():
         conn.close()
 
 
-# Let investors persist a single alert's read state without affecting other notifications.
 @app.route("/api/notifications/<int:notification_id>/read", methods=["POST"])
 def api_mark_notification_read(notification_id: int):
     user_id = session.get("user_id")
@@ -852,7 +1032,6 @@ def api_mark_notification_read(notification_id: int):
         conn.close()
 
 
-# Submit a new deposit ($100 minimum) with transaction receipt image data
 @app.route("/api/deposits", methods=["POST"])
 def api_create_deposit():
     data = request.get_json(force=True)
@@ -861,7 +1040,6 @@ def api_create_deposit():
     except Exception:
         return jsonify({"error": "Invalid deposit amount."}), 400
 
-    # Enforce $100 minimum deposit
     if not amount.is_finite() or amount < Decimal("100.00"):
         return jsonify({"error": "Minimum deposit is $100."}), 400
 
@@ -875,7 +1053,6 @@ def api_create_deposit():
     submitted_crypto_amount = data.get("crypto_amount")
     submitted_crypto_symbol = data.get("crypto_symbol")
 
-    # Preserve the amount shown to the investor; older clients are calculated server-side.
     if submitted_crypto_amount is None and submitted_crypto_symbol is None:
         current_rate = Decimal(str(get_crypto_rates()[network]))
         crypto_amount = amount / current_rate
@@ -935,7 +1112,6 @@ def api_create_deposit():
         conn.close()
 
 
-# Queue a plan-specific withdrawal for admin approval after its 30-day lock expires.
 @app.route("/api/withdrawals", methods=["POST"])
 def api_withdraw():
     user_id = session.get("user_id")
@@ -1024,7 +1200,6 @@ def api_withdraw():
         conn.close()
 
 
-# Update investor profile details, default payout wallet, or password
 @app.route("/api/profile", methods=["POST"])
 def api_update_profile():
     data = request.get_json(force=True)
@@ -1064,7 +1239,6 @@ def api_update_profile():
 # ADMIN API ROUTES (Receipts, Balances, Wallets)
 # ==========================================
 
-# Verify admin passcode before opening admin data
 @app.route("/api/admin/login", methods=["POST"])
 def api_admin_login():
     if not verify_admin(request):
@@ -1072,7 +1246,6 @@ def api_admin_login():
     return jsonify({"message": "Admin unlocked."})
 
 
-# Load current users, pending receipts, wallets, and KPI values for the admin panel.
 @app.route("/api/admin/overview", methods=["GET"])
 def api_admin_overview():
     if not verify_admin(request):
@@ -1148,7 +1321,6 @@ def api_admin_overview():
         conn.close()
 
 
-# Return the latest preview and unread count for every investor support conversation.
 @app.route("/api/admin/support/conversations", methods=["GET"])
 def api_admin_support_conversations():
     if not verify_admin(request):
@@ -1163,7 +1335,6 @@ def api_admin_support_conversations():
         conn.close()
 
 
-# Load a full investor conversation, mark incoming messages read, or save an admin reply.
 @app.route("/api/admin/support/messages/<int:user_id>", methods=["GET", "POST"])
 @app.route("/api/admin/support-chats/<int:user_id>/messages", methods=["GET", "POST"])
 def api_admin_support_messages(user_id: int):
@@ -1219,7 +1390,6 @@ def api_admin_support_messages(user_id: int):
         conn.close()
 
 
-# Permanently remove an investor; related records use ON DELETE CASCADE foreign keys.
 @app.route("/api/admin/users/<int:user_id>", methods=["DELETE"])
 def api_delete_user(user_id: int):
     if not verify_admin(request):
@@ -1241,7 +1411,6 @@ def api_delete_user(user_id: int):
         conn.close()
 
 
-# Approve or reject a user's deposit receipt and set withdrawal unlock timestamp
 @app.route("/api/admin/deposits/<int:deposit_id>/review", methods=["POST"])
 def api_review_deposit(deposit_id: int):
     if not verify_admin(request):
@@ -1261,7 +1430,6 @@ def api_review_deposit(deposit_id: int):
                 return jsonify({"error": "Deposit record not found."}), 404
 
             now = datetime.utcnow()
-            # Start the universal 30-day lock at the exact admin approval time.
             lock_days = 30
             unlock_at = now + timedelta(days=lock_days) if decision == "Approved" else None
 
@@ -1307,7 +1475,6 @@ def api_review_deposit(deposit_id: int):
         conn.close()
 
 
-# Approve or reject queued withdrawals without paying out automatically.
 @app.route("/api/admin/withdrawals/<int:withdrawal_id>/review", methods=["POST"])
 def api_review_withdrawal(withdrawal_id: int):
     if not verify_admin(request):
@@ -1350,7 +1517,6 @@ def api_review_withdrawal(withdrawal_id: int):
         conn.close()
 
 
-# Edit a user's balance (credit, debit, or set exact value) and send an alert notification
 @app.route("/api/admin/users/<int:user_id>/balance", methods=["POST"])
 def api_edit_user_balance(user_id: int):
     if not verify_admin(request):
@@ -1402,7 +1568,6 @@ def api_edit_user_balance(user_id: int):
         conn.close()
 
 
-# Update platform receiving wallet addresses shown to investors
 @app.route("/api/admin/wallets", methods=["POST"])
 def api_update_wallets():
     if not verify_admin(request):

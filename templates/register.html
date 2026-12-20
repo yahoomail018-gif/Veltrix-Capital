@@ -22,7 +22,12 @@
     }
 
     /* Allow auth cards and their flex/grid children to shrink to the phone viewport. */
-    * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+    }
 
     html,
     body {
@@ -147,6 +152,20 @@
       border-color: var(--emerald);
     }
 
+    .field-hint {
+      margin-top: 0.35rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .field-hint.error {
+      color: #fca5a5;
+    }
+
+    .field-hint.ok {
+      color: #6ee7b7;
+    }
+
     /* Keep the Show/Hide button positioned within each password field. */
     .password-field {
       position: relative;
@@ -175,6 +194,39 @@
       outline-offset: 2px;
     }
 
+    .otp-panel {
+      margin-top: 1.1rem;
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .otp-actions {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-submit {
       width: 100%;
       max-width: 100%;
@@ -201,22 +253,6 @@
     .btn-submit:disabled {
       cursor: wait;
       opacity: 0.85;
-    }
-
-    .button-spinner {
-      display: inline-block;
-      width: 0.9rem;
-      height: 0.9rem;
-      margin-right: 0.55rem;
-      border: 2px solid rgba(4, 19, 13, 0.35);
-      border-top-color: transparent;
-      border-radius: 50%;
-      vertical-align: -0.12rem;
-      animation: button-spin 0.7s linear infinite;
-    }
-
-    @keyframes button-spin {
-      to { transform: rotate(360deg); }
     }
 
     .status-msg {
@@ -327,7 +363,7 @@
       <!-- Keep all auth status messages at the top of the card, above the fields. -->
       <div id="statusBox" class="status-msg" role="alert" aria-live="polite"></div>
 
-      <form id="registerForm">
+      <form id="registerForm" novalidate>
         <div class="form-group">
           <label for="fullName">Full Name</label>
           <input type="text" id="fullName" placeholder="e.g. Daniel Carter" required />
@@ -339,14 +375,12 @@
         </div>
 
         <div class="form-group">
-          <label for="phone">Phone Number</label>
-          <input type="tel" id="phone" placeholder="+1 555 234 5678" autocomplete="tel" required />
-        </div>
-
-        <div class="form-group">
           <label for="country">Country</label>
           <select id="country" required>
             <option value="" selected disabled data-i18n="Choose your country">Choose your country</option>
+            <optgroup label="Africa">
+              <option value="Nigeria">Nigeria</option>
+            </optgroup>
             <!-- Group known countries by region; names are alphabetized within each group. -->
             <optgroup label="Americas">
               <option value="Antigua and Barbuda">Antigua and Barbuda</option>
@@ -496,6 +530,12 @@
         </div>
 
         <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" placeholder="+234 801 234 5678" autocomplete="tel" data-no-translate="true" required />
+          <div id="phoneHint" class="field-hint">Select a country to validate the matching dialing code.</div>
+        </div>
+
+        <div class="form-group">
           <label for="preferredPlan">Preferred Tier</label>
           <select id="preferredPlan">
             <option value="Standard">Standard — $100–$499 (6.250% / day • 2 wks lock)</option>
@@ -507,8 +547,8 @@
         <div class="form-group">
           <label for="password">Password</label>
           <div class="password-field">
-            <input type="password" id="password" minlength="6" placeholder="Minimum 6 characters"
-              data-i18n-placeholder="Minimum 6 characters" required />
+            <input type="password" id="password" minlength="8" placeholder="Minimum 8 characters"
+              data-i18n-placeholder="Minimum 8 characters" required />
             <button type="button" class="password-toggle" data-password-toggle aria-controls="password"
               aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
           </div>
@@ -517,14 +557,27 @@
         <div class="form-group">
           <label for="confirmPassword">Confirm Password</label>
           <div class="password-field">
-            <input type="password" id="confirmPassword" minlength="6" placeholder="Re-enter password"
+            <input type="password" id="confirmPassword" minlength="8" placeholder="Re-enter password"
               data-i18n-placeholder="Re-enter password" required />
             <button type="button" class="password-toggle" data-password-toggle aria-controls="confirmPassword"
               aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
           </div>
         </div>
 
-        <button type="submit" id="registerSubmitButton" class="btn-submit">Create Account</button>
+        <div id="otpPanel" class="otp-panel" hidden>
+          <div class="form-group" style="margin-bottom: 0.4rem;">
+            <label for="otpCode">6-Digit Verification Code</label>
+            <input type="text" id="otpCode" inputmode="numeric" maxlength="6" pattern="\d{6}"
+              placeholder="Enter 6-digit code" data-no-translate="true" />
+            <div id="otpDestinationHint" class="field-hint"></div>
+          </div>
+          <div class="otp-actions">
+            <button type="button" id="resendOtpButton" class="btn-secondary" disabled>Resend Code (60s)</button>
+            <button type="button" id="editDetailsButton" class="btn-secondary">Change Details</button>
+          </div>
+        </div>
+
+        <button type="submit" id="registerSubmitButton" class="btn-submit">Send Verification Code</button>
       </form>
 
       <div class="auth-footer">
@@ -541,7 +594,72 @@
   </nav>
 
   <script>
-    // Pre-select plan if user clicked a plan button on index.html
+    const COUNTRY_PHONE_RULES = {
+      "Nigeria": { dial: "234", lengths: [10], pattern: /^(70|80|81|90|91)\d{8}$/, example: "+234 801 234 5678" },
+      "United States": { dial: "1", lengths: [10], pattern: /^[2-9]\d{9}$/, example: "+1 555 234 5678" },
+      "Canada": { dial: "1", lengths: [10], pattern: /^[2-9]\d{9}$/, example: "+1 416 555 0199" },
+      "United Kingdom": { dial: "44", lengths: [10], pattern: /^7\d{9}$/, example: "+44 7700 900123" },
+      "Germany": { dial: "49", lengths: [10, 11], pattern: /^1[5-7]\d{8,9}$/, example: "+49 1512 3456789" },
+      "Italy": { dial: "39", lengths: [9, 10], pattern: /^3\d{8,9}$/, example: "+39 312 345 6789" },
+      "France": { dial: "33", lengths: [9], pattern: /^[67]\d{8}$/, example: "+33 6 12 34 56 78" },
+      "Philippines": { dial: "63", lengths: [10], pattern: /^9\d{9}$/, example: "+63 917 123 4567" },
+      "Poland": { dial: "48", lengths: [9], pattern: /^[4-8]\d{8}$/, example: "+48 512 345 678" },
+      "Ukraine": { dial: "380", lengths: [9], pattern: /^\d{9}$/, example: "+380 50 123 4567" }
+    };
+
+    function validateCountryPhone(country, rawPhone) {
+      const cleaned = String(rawPhone || "").replace(/[^\d+]/g, "");
+      const digits = cleaned.replace(/\D/g, "");
+
+      if (!country) {
+        return { valid: false, normalized: "", message: "Choose a country first." };
+      }
+
+      if (country === "Other") {
+        const ok = cleaned.startsWith("+") && digits.length >= 7 && digits.length <= 15;
+        return {
+          valid: ok,
+          normalized: ok ? `+${digits}` : "",
+          message: ok ? "" : "For Other countries, enter a valid number starting with + (7–15 digits)."
+        };
+      }
+
+      const rule = COUNTRY_PHONE_RULES[country];
+      if (!rule) {
+        const ok = digits.length >= 7 && digits.length <= 15;
+        return {
+          valid: ok,
+          normalized: ok ? `+${digits}` : "",
+          message: ok ? "" : "Enter a valid international phone number."
+        };
+      }
+
+      let national = digits;
+      if (cleaned.startsWith("+")) {
+        if (!digits.startsWith(rule.dial)) {
+          return {
+            valid: false,
+            normalized: "",
+            message: `Phone number does not match ${country} (+${rule.dial}). Example: ${rule.example}`
+          };
+        }
+        national = digits.slice(rule.dial.length);
+      } else if (digits.startsWith(rule.dial) && digits.length > Math.max(...rule.lengths)) {
+        national = digits.slice(rule.dial.length);
+      } else if (country !== "United States" && country !== "Canada") {
+        national = digits.replace(/^0+/, "");
+      }
+
+      const valid = rule.lengths.includes(national.length) && rule.pattern.test(national);
+      return {
+        valid,
+        normalized: valid ? `+${rule.dial}${national}` : "",
+        message: valid
+          ? ""
+          : `Phone number does not match ${country} (+${rule.dial}). Example: ${rule.example}`
+      };
+    }
+
     const params = new URLSearchParams(window.location.search);
     const chosenPlan = params.get("plan");
     if (chosenPlan) {
@@ -552,68 +670,246 @@
       select.value = formatted;
     }
 
-    // Submit the required phone number and use shared loading/timed feedback for each outcome.
-    document.getElementById("registerForm").addEventListener("submit", async function (e) {
-      e.preventDefault();
-      const statusBox = document.getElementById("statusBox");
-      const submitButton = document.getElementById("registerSubmitButton");
+    const countrySelect = document.getElementById("country");
+    const otherCountryWrap = document.getElementById("other-country-container");
+    const otherCountryInput = document.getElementById("other-country-group");
+    const phoneInput = document.getElementById("phone");
+    const phoneHint = document.getElementById("phoneHint");
+    const otpPanel = document.getElementById("otpPanel");
+    const otpCodeInput = document.getElementById("otpCode");
+    const otpDestinationHint = document.getElementById("otpDestinationHint");
+    const resendOtpButton = document.getElementById("resendOtpButton");
+    const editDetailsButton = document.getElementById("editDetailsButton");
+    const submitButton = document.getElementById("registerSubmitButton");
+    const statusBox = document.getElementById("statusBox");
+
+    let otpRequested = false;
+    let resendTimer = null;
+    let pendingPayload = null;
+
+    function updatePhoneHint() {
+      const country = countrySelect.value;
+      otherCountryWrap.hidden = country !== "Other";
+      otherCountryInput.required = country === "Other";
+
+      const rule = COUNTRY_PHONE_RULES[country];
+      if (rule) {
+        phoneInput.placeholder = rule.example;
+      }
+
+      const rawPhone = phoneInput.value.trim();
+      if (!rawPhone) {
+        phoneHint.className = "field-hint";
+        phoneHint.textContent = rule
+          ? `Expected format for ${country}: ${rule.example}`
+          : "Select a country to validate the matching dialing code.";
+        return;
+      }
+
+      const check = validateCountryPhone(country, rawPhone);
+      if (check.valid) {
+        phoneHint.className = "field-hint ok";
+        phoneHint.textContent = `Matched ${country}: ${check.normalized}`;
+      } else {
+        phoneHint.className = "field-hint error";
+        phoneHint.textContent = check.message;
+      }
+    }
+
+    function startResendCooldown(seconds = 60) {
+      clearInterval(resendTimer);
+      let remaining = seconds;
+      resendOtpButton.disabled = true;
+      resendOtpButton.textContent = `Resend Code (${remaining}s)`;
+
+      resendTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(resendTimer);
+          resendOtpButton.disabled = false;
+          resendOtpButton.textContent = "Resend Code";
+        } else {
+          resendOtpButton.textContent = `Resend Code (${remaining}s)`;
+        }
+      }, 1000);
+    }
+
+    function setDetailsLocked(locked) {
+      ["fullName", "email", "country", "other-country-group", "phone", "preferredPlan", "password", "confirmPassword"]
+        .forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = locked;
+        });
+    }
+
+    async function requestRegistrationOtp() {
       window.clearStatusMessage(statusBox);
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const selectedCountry = countrySelect.value;
+      const otherCountry = otherCountryInput.value.trim();
+      const country = selectedCountry === "Other" ? otherCountry : selectedCountry;
+      const rawPhone = phoneInput.value.trim();
+      const preferredPlan = document.getElementById("preferredPlan").value;
       const pass = document.getElementById("password").value;
       const confirmPass = document.getElementById("confirmPassword").value;
 
+      if (!fullName || !email || !selectedCountry || !rawPhone) {
+        window.showStatusMessage(statusBox, "Please fill in your name, email, country, and phone number.", "error");
+        return;
+      }
+      if (selectedCountry === "Other" && !otherCountry) {
+        window.showStatusMessage(statusBox, "Please specify your country name.", "error");
+        return;
+      }
+
+      const phoneCheck = validateCountryPhone(selectedCountry, rawPhone);
+      if (!phoneCheck.valid) {
+        updatePhoneHint();
+        window.showStatusMessage(statusBox, phoneCheck.message, "error");
+        return;
+      }
+
+      if (pass.length < 8) {
+        window.showStatusMessage(statusBox, "Password must be at least 8 characters.", "error");
+        return;
+      }
       if (pass !== confirmPass) {
         window.showStatusMessage(statusBox, "Passwords do not match. Please check and try again.", "error");
         return;
       }
 
-      window.setButtonLoading(submitButton, true, "Creating account...");
-      let registrationSucceeded = false;
-      const userData = {
-        fullName: document.getElementById("fullName").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-        country: document.getElementById("country").value === "Other"
-          ? document.getElementById("other-country-group").value.trim()
-          : document.getElementById("country").value,
-        preferredPlan: document.getElementById("preferredPlan").value,
+      const payload = {
+        full_name: fullName,
+        email,
+        phone: phoneCheck.normalized,
+        country,
+        country_rule_key: selectedCountry,
+        other_country: otherCountry,
+        password: pass,
+        preferred_plan: preferredPlan,
       };
 
+      window.setButtonLoading(submitButton, true, "Sending code...");
       try {
-        const response = await fetch("/api/register", {
+        const response = await fetch("/api/register/request-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          window.showStatusMessage(
+            statusBox,
+            result.error || "Unable to send verification code. Check your details.",
+            "error"
+          );
+          return;
+        }
+
+        pendingPayload = {
+          fullName,
+          email,
+          phone: phoneCheck.normalized,
+          country,
+          preferredPlan,
+        };
+        otpRequested = true;
+        otpPanel.hidden = false;
+        setDetailsLocked(true);
+        otpDestinationHint.textContent = `Code sent to ${phoneCheck.normalized} (and ${email} if configured).`;
+        submitButton.textContent = "Verify Code & Create Account";
+        otpCodeInput.focus();
+        startResendCooldown(60);
+
+        const hintText = result.dev_otp_hint
+          ? `${result.message} (Dev code: ${result.dev_otp_hint})`
+          : (result.message || "Verification code sent. Enter the 6-digit code below.");
+        window.showStatusMessage(statusBox, hintText, "success");
+      } catch (error) {
+        console.error("OTP request failed:", error);
+        window.showStatusMessage(statusBox, "Unable to connect. Please try again.", "error");
+      } finally {
+        window.setButtonLoading(submitButton, false);
+        if (otpRequested) {
+          submitButton.textContent = "Verify Code & Create Account";
+        }
+      }
+    }
+
+    countrySelect.addEventListener("change", updatePhoneHint);
+    phoneInput.addEventListener("input", updatePhoneHint);
+    otherCountryInput.addEventListener("input", updatePhoneHint);
+
+    resendOtpButton.addEventListener("click", async () => {
+      setDetailsLocked(false);
+      await requestRegistrationOtp();
+      if (otpRequested) setDetailsLocked(true);
+    });
+
+    editDetailsButton.addEventListener("click", () => {
+      otpRequested = false;
+      otpPanel.hidden = true;
+      otpCodeInput.value = "";
+      clearInterval(resendTimer);
+      setDetailsLocked(false);
+      submitButton.textContent = "Send Verification Code";
+      window.clearStatusMessage(statusBox);
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      if (!otpRequested) {
+        await requestRegistrationOtp();
+        return;
+      }
+
+      window.clearStatusMessage(statusBox);
+      const code = otpCodeInput.value.trim();
+      if (!/^\d{6}$/.test(code)) {
+        window.showStatusMessage(statusBox, "Enter the 6-digit verification code.", "error");
+        return;
+      }
+
+      window.setButtonLoading(submitButton, true, "Verifying code...");
+      let registrationSucceeded = false;
+
+      try {
+        const response = await fetch("/api/register/verify-otp", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "same-origin",
           body: JSON.stringify({
-            full_name: userData.fullName,
-            email: userData.email,
-            phone: userData.phone,
-            password: pass,
-            country: userData.country,
+            email: pendingPayload.email,
+            code,
           }),
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
           window.showStatusMessage(
             statusBox,
-            result.error || "Unable to create account. Please try again.",
-            "error",
+            result.error || "Invalid or expired verification code.",
+            "error"
           );
           return;
         }
 
-        localStorage.setItem("veltrix_preview_user", JSON.stringify(userData));
-        window.showStatusMessage(statusBox, "Account created! Redirecting to your dashboard...", "success");
+        localStorage.setItem("veltrix_preview_user", JSON.stringify(pendingPayload));
+        window.showStatusMessage(statusBox, "Account verified and created! Redirecting...", "success");
         registrationSucceeded = true;
-        // Continue to the requested panel when registration came from a fixed action.
         const action = new URLSearchParams(window.location.search).get("action");
         const target = action === "deposit" ? "#deposit-panel" : action === "withdraw" ? "#withdrawal-panel" : "";
-        window.location.href = `/dashboard.html${target}`;
+        window.location.href = result.redirect || `/dashboard.html${target}`;
       } catch (error) {
-        console.error("Registration request failed:", error);
+        console.error("OTP verification failed:", error);
         window.showStatusMessage(statusBox, "Unable to connect. Please try again.", "error");
       } finally {
         if (!registrationSucceeded) {
           window.setButtonLoading(submitButton, false);
+          submitButton.textContent = "Verify Code & Create Account";
         }
       }
     });

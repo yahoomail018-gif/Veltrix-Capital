@@ -5,10 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
   <title>Investor Dashboard — Veltrix Capital</title>
-  <!-- Use the supplied JPEG for browser tabs and Apple home-screen icons. -->
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
-  <!-- Shared stylesheet supplies the professional dashboard/footer visual system. -->
   <link rel="stylesheet" href="style.css" />
   <style>
     :root {
@@ -25,8 +23,7 @@
       --red: #ef4444;
     }
 
-    /* Keep all dashboard elements shrinkable so content cannot widen the viewport. */
-    * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
 
     html,
     body {
@@ -43,11 +40,9 @@
       line-height: 1.55;
       min-height: 100vh;
       overflow-wrap: anywhere;
-      /* Keep the footer and last focused-view controls above the fixed action bar. */
       padding-bottom: 6rem;
     }
 
-    /* Clip page-level overflow; table wrappers below own any intentional horizontal scrolling. */
     main,
     .container,
     .topbar,
@@ -70,7 +65,6 @@
       min-width: 0;
     }
 
-    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -117,7 +111,6 @@
       max-width: 100%;
     }
 
-    /* Give desktop and mobile users the same account actions through a responsive drawer. */
     .dashboard-menu-toggle {
       display: none;
       width: 42px;
@@ -141,9 +134,7 @@
       transition: transform 0.2s ease;
     }
 
-    .dashboard-menu-icon {
-      position: relative;
-    }
+    .dashboard-menu-icon { position: relative; }
 
     .dashboard-menu-icon::before,
     .dashboard-menu-icon::after {
@@ -155,21 +146,11 @@
     .dashboard-menu-icon::before { transform: translateY(-6px); }
     .dashboard-menu-icon::after { transform: translateY(6px); }
 
-    .dashboard-menu-toggle[aria-expanded="true"] .dashboard-menu-icon {
-      background: transparent;
-    }
+    .dashboard-menu-toggle[aria-expanded="true"] .dashboard-menu-icon { background: transparent; }
+    .dashboard-menu-toggle[aria-expanded="true"] .dashboard-menu-icon::before { transform: rotate(45deg); }
+    .dashboard-menu-toggle[aria-expanded="true"] .dashboard-menu-icon::after { transform: rotate(-45deg); }
 
-    .dashboard-menu-toggle[aria-expanded="true"] .dashboard-menu-icon::before {
-      transform: rotate(45deg);
-    }
-
-    .dashboard-menu-toggle[aria-expanded="true"] .dashboard-menu-icon::after {
-      transform: rotate(-45deg);
-    }
-
-    .dashboard-mobile-nav {
-      display: none;
-    }
+    .dashboard-mobile-nav { display: none; }
 
     .btn {
       display: inline-flex;
@@ -188,37 +169,13 @@
       overflow-wrap: anywhere;
     }
 
-    .btn-primary {
-      background: var(--emerald);
-      color: #04130d;
-    }
+    .btn-primary { background: var(--emerald); color: #04130d; }
+    .btn-primary:hover { background: var(--emerald-dark); color: #ffffff; }
+    .btn-gold { background: var(--gold); color: #181002; }
+    .btn-outline { border-color: #334155; background: transparent; color: var(--text-primary); }
+    .btn-outline:hover { background: var(--bg-elevated); }
 
-    .btn-primary:hover {
-      background: var(--emerald-dark);
-      color: #ffffff;
-    }
-
-    .btn-gold {
-      background: var(--gold);
-      color: #181002;
-    }
-
-    .btn-outline {
-      border-color: #334155;
-      background: transparent;
-      color: var(--text-primary);
-    }
-
-    .btn-outline:hover {
-      background: var(--bg-elevated);
-    }
-
-    /* Main Container */
-    .container {
-      width: min(1200px, 94%);
-      max-width: 100%;
-      margin: 1.75rem auto 3rem;
-    }
+    .container { width: min(1200px, 94%); max-width: 100%; margin: 1.75rem auto 3rem; }
 
     .welcome-row {
       display: flex;
@@ -229,14 +186,8 @@
       margin-bottom: 1.5rem;
     }
 
-    .welcome-row h1 {
-      font-size: 1.65rem;
-    }
-
-    .welcome-row p {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-    }
+    .welcome-row h1 { font-size: 1.65rem; }
+    .welcome-row p { color: var(--text-muted); font-size: 0.92rem; }
 
     .tier-pill {
       padding: 0.4rem 0.9rem;
@@ -248,7 +199,6 @@
       color: var(--gold);
     }
 
-    /* Stats Grid */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -263,32 +213,12 @@
       padding: 1.25rem;
     }
 
-    .stat-label {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 0.35rem;
-    }
+    .stat-label { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .stat-value { font-size: 1.45rem; font-weight: 800; }
+    .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem; }
 
-    .stat-value {
-      font-size: 1.45rem;
-      font-weight: 800;
-    }
-
-    .stat-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 0.25rem;
-    }
-
-    /* Keep a separate tracker for every approved deposit instead of merging plan tiers. */
-    .active-plans-section {
-      margin: 0 0 1.75rem;
-    }
-
-    .active-plans-section > h2 {
-      margin-bottom: 0.9rem;
-      font-size: 1.2rem;
-    }
+    .active-plans-section { margin: 0 0 1.75rem; }
+    .active-plans-section > h2 { margin-bottom: 0.9rem; font-size: 1.2rem; }
 
     .active-plans-grid {
       display: grid;
@@ -303,10 +233,7 @@
       background: var(--bg-card);
     }
 
-    .active-plan-card h3 {
-      margin-bottom: 0.8rem;
-      color: var(--text-primary);
-    }
+    .active-plan-card h3 { margin-bottom: 0.8rem; color: var(--text-primary); }
 
     .active-plan-value {
       display: flex;
@@ -317,10 +244,7 @@
       font-size: 0.85rem;
     }
 
-    .active-plan-value strong {
-      color: var(--text-primary);
-      text-align: right;
-    }
+    .active-plan-value strong { color: var(--text-primary); text-align: right; }
 
     .withdrawal-countdown,
     .withdrawal-unlocked {
@@ -332,17 +256,9 @@
       font-weight: 700;
     }
 
-    .withdrawal-countdown {
-      color: var(--gold);
-      background: rgba(245, 158, 11, 0.12);
-    }
+    .withdrawal-countdown { color: var(--gold); background: rgba(245, 158, 11, 0.12); }
+    .withdrawal-unlocked { color: var(--emerald); background: rgba(16, 185, 129, 0.14); }
 
-    .withdrawal-unlocked {
-      color: var(--emerald);
-      background: rgba(16, 185, 129, 0.14);
-    }
-
-    /* Tabs */
     .tabs {
       display: flex;
       gap: 0.5rem;
@@ -369,20 +285,10 @@
       color: var(--emerald);
     }
 
-    .tab-panel {
-      display: none;
-    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
-    .tab-panel.active {
-      display: block;
-    }
-
-    /* Cards & Forms */
-    .two-col {
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-      gap: 1.5rem;
-    }
+    .two-col { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem; }
 
     .card {
       background: var(--bg-card);
@@ -392,33 +298,12 @@
       margin-bottom: 1.25rem;
     }
 
-    .card h2 {
-      font-size: 1.2rem;
-      margin-bottom: 0.4rem;
-    }
+    .card h2 { font-size: 1.2rem; margin-bottom: 0.4rem; }
+    .card p.desc { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem; }
 
-    .card p.desc {
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .form-group {
-      margin-bottom: 1rem;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 0.38rem;
-    }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 0.38rem; }
 
     .form-group input,
     .form-group select {
@@ -431,14 +316,8 @@
       font-size: 0.92rem;
     }
 
-    /* Position the password control inside the field while preserving its existing form styling. */
-    .password-field {
-      position: relative;
-    }
-
-    .password-field input {
-      padding-right: 4.5rem;
-    }
+    .password-field { position: relative; }
+    .password-field input { padding-right: 4.5rem; }
 
     .password-toggle {
       position: absolute;
@@ -454,10 +333,7 @@
       cursor: pointer;
     }
 
-    .password-toggle:focus-visible {
-      outline: 2px solid var(--emerald);
-      outline-offset: 2px;
-    }
+    .password-toggle:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
 
     .wallet-box {
       background: var(--bg-main);
@@ -467,7 +343,6 @@
       margin-bottom: 1.1rem;
     }
 
-    /* Separate the precise send amount from the wallet address so both are easy to verify. */
     .crypto-amount-box {
       background: rgba(16, 185, 129, 0.08);
       border: 1px solid rgba(16, 185, 129, 0.35);
@@ -485,11 +360,7 @@
     }
 
     .crypto-amount-label,
-    .crypto-rate-note {
-      display: block;
-      color: var(--text-muted);
-      font-size: 0.78rem;
-    }
+    .crypto-rate-note { display: block; color: var(--text-muted); font-size: 0.78rem; }
 
     .crypto-amount-value {
       display: block;
@@ -499,16 +370,8 @@
       font-family: monospace;
     }
 
-    .crypto-rate-note {
-      margin-top: 0.55rem;
-    }
-
-    .wallet-box span {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 0.25rem;
-    }
+    .crypto-rate-note { margin-top: 0.55rem; }
+    .wallet-box span { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.25rem; }
 
     .wallet-row {
       display: flex;
@@ -537,7 +400,6 @@
       object-fit: cover;
     }
 
-    /* Keep horizontal table scrolling inside its wrapper instead of widening the page. */
     .table-responsive {
       width: 100%;
       max-width: 100%;
@@ -546,17 +408,9 @@
       overscroll-behavior-x: contain;
     }
 
-    .table-responsive table {
-      min-width: 620px;
-    }
+    .table-responsive table { min-width: 620px; }
 
-    /* Table */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-      table-layout: auto;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; table-layout: auto; }
 
     th, td {
       text-align: left;
@@ -566,24 +420,10 @@
       word-break: break-word;
     }
 
-    code {
-      max-width: 100%;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    th {
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
+    code { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+    th { color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
     .deposit-history-table th:last-child,
-    .deposit-history-table td:last-child {
-      white-space: nowrap;
-      min-width: 92px;
-    }
+    .deposit-history-table td:last-child { white-space: nowrap; min-width: 92px; }
 
     .status-badge {
       padding: 0.22rem 0.55rem;
@@ -597,27 +437,11 @@
       flex-shrink: 0;
     }
 
-    .status-pending {
-      background: rgba(245, 158, 11, 0.16);
-      color: var(--gold);
-    }
+    .status-pending { background: rgba(245, 158, 11, 0.16); color: var(--gold); }
+    .status-approved { background: rgba(16, 185, 129, 0.16); color: var(--emerald); }
+    .status-rejected { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .status-read { background: rgba(148, 163, 184, 0.14); color: var(--text-muted); }
 
-    .status-approved {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--emerald);
-    }
-
-    .status-rejected {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-    }
-
-    .status-read {
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--text-muted);
-    }
-
-    /* Notification Items */
     .notif-item {
       padding: 0.9rem 1rem;
       border-radius: 10px;
@@ -635,46 +459,17 @@
       background: linear-gradient(100deg, rgba(16, 185, 129, 0.07), var(--bg-main) 38%);
     }
 
-    .notif-title {
-      font-weight: 700;
-      font-size: 0.92rem;
-      margin-bottom: 0.2rem;
-    }
+    .notif-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 0.2rem; }
+    .notif-msg { color: var(--text-muted); font-size: 0.86rem; line-height: 1.5; overflow-wrap: anywhere; }
 
-    .notif-msg {
-      color: var(--text-muted);
-      font-size: 0.86rem;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    .feedback {
-      margin-top: 0.85rem;
-      padding: 0.7rem 0.85rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      display: none;
-    }
-
-    .feedback.ok {
-      display: block;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
-    }
-
-    .feedback.err {
-      display: block;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
-    }
+    .feedback { margin-top: 0.85rem; padding: 0.7rem 0.85rem; border-radius: 8px; font-size: 0.88rem; display: none; }
+    .feedback.ok { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .feedback.err { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
 
     .text-emerald { color: var(--emerald); }
     .text-gold { color: var(--gold); }
     .text-cyan { color: var(--cyan); }
 
-    /* Polished footer layout shared with the dashboard's dark visual system. */
     .dashboard-footer {
       border-top: 1px solid var(--border-subtle);
       background: #080d19;
@@ -690,36 +485,12 @@
       padding: 2.25rem 0 1.35rem;
     }
 
-    .dashboard-footer-brand strong {
-      display: block;
-      color: var(--text-primary);
-      font-size: 1.05rem;
-      margin-bottom: 0.35rem;
-    }
+    .dashboard-footer-brand strong { display: block; color: var(--text-primary); font-size: 1.05rem; margin-bottom: 0.35rem; }
+    .dashboard-footer-links { display: flex; justify-content: flex-end; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    .dashboard-footer-links a { color: var(--text-muted); text-decoration: none; white-space: nowrap; }
+    .dashboard-footer-links a:hover { color: var(--text-primary); }
 
-    .dashboard-footer-links {
-      display: flex;
-      justify-content: flex-end;
-      align-items: flex-start;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .dashboard-footer-links a {
-      color: var(--text-muted);
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .dashboard-footer-links a:hover {
-      color: var(--text-primary);
-    }
-
-    .dashboard-security-copy {
-      max-width: 760px;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border-subtle);
-    }
+    .dashboard-security-copy { max-width: 760px; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
 
     .dashboard-copyright {
       align-self: end;
@@ -730,45 +501,16 @@
       text-align: right;
     }
 
-    /* Compact navigation and actions into viewport-sized columns on phones. */
     @media (max-width: 900px) {
-      .stats-grid,
-      .two-col,
-      .form-grid-2 {
-        grid-template-columns: 1fr;
-      }
+      .stats-grid, .two-col, .form-grid-2 { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 640px) {
-      .topbar {
-        min-height: 60px;
-        padding: 0.55rem 2%;
-        align-items: center;
-        gap: 0.4rem;
-        flex-wrap: nowrap;
-      }
-
-      .brand {
-        gap: 0.42rem;
-        font-size: 0.9rem;
-        flex-shrink: 0;
-      }
-
-      .brand-mark {
-        width: 30px;
-        height: 30px;
-      }
-
-      .top-actions {
-        display: none;
-      }
-
-      .dashboard-menu-toggle {
-        display: grid;
-        flex: 0 0 auto;
-        place-items: center;
-        margin-left: auto;
-      }
+      .topbar { min-height: 60px; padding: 0.55rem 2%; align-items: center; gap: 0.4rem; flex-wrap: nowrap; }
+      .brand { gap: 0.42rem; font-size: 0.9rem; flex-shrink: 0; }
+      .brand-mark { width: 30px; height: 30px; }
+      .top-actions { display: none; }
+      .dashboard-menu-toggle { display: grid; flex: 0 0 auto; place-items: center; margin-left: auto; }
 
       .dashboard-mobile-nav {
         position: absolute;
@@ -794,11 +536,7 @@
         visibility: visible;
       }
 
-      .dashboard-mobile-nav-inner {
-        display: grid;
-        min-height: 0;
-        overflow: hidden;
-      }
+      .dashboard-mobile-nav-inner { display: grid; min-height: 0; overflow: hidden; }
 
       .dashboard-mobile-nav button,
       .dashboard-mobile-nav a {
@@ -818,92 +556,28 @@
       }
 
       .dashboard-mobile-nav button:hover,
-      .dashboard-mobile-nav a:hover {
-        background: var(--bg-elevated);
-      }
+      .dashboard-mobile-nav a:hover { background: var(--bg-elevated); }
 
-      .container {
-        width: 94%;
-        margin-top: 1rem;
-      }
-
-      .card {
-        padding: 1.15rem;
-        border-radius: 12px;
-      }
-
-      .card h2 {
-        font-size: 1.08rem;
-        line-height: 1.35;
-        margin-bottom: 0.55rem;
-      }
-
-      .card .desc {
-        line-height: 1.55;
-      }
-
-      .stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.65rem;
-        margin-bottom: 1.25rem;
-      }
-
-      .stat-card {
-        padding: 1rem 0.85rem;
-        min-height: 116px;
-      }
-
-      .stat-card:first-child,
-      .stat-card:nth-child(2) {
-        min-height: 108px;
-      }
-
-      .stat-value {
-        font-size: 1.25rem;
-      }
-
-      .stat-sub {
-        font-size: 0.76rem;
-        line-height: 1.45;
-        margin-top: 0.3rem;
-      }
-
-      .dashboard-footer .dashboard-footer-inner {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-        padding: 1.75rem 0 1.15rem;
-      }
-
-      .dashboard-footer-links {
-        justify-content: flex-start;
-        gap: 0.75rem 1rem;
-      }
-
-      .dashboard-security-copy,
-      .dashboard-copyright {
-        text-align: left;
-        justify-self: start;
-      }
-
-      .tabs {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .tab-btn {
-        padding: 0.5rem 0.3rem;
-        overflow-wrap: anywhere;
-      }
-
-      .crypto-amount-value {
-        font-size: 1.05rem;
-      }
+      .container { width: 94%; margin-top: 1rem; }
+      .card { padding: 1.15rem; border-radius: 12px; }
+      .card h2 { font-size: 1.08rem; line-height: 1.35; margin-bottom: 0.55rem; }
+      .card .desc { line-height: 1.55; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-bottom: 1.25rem; }
+      .stat-card { padding: 1rem 0.85rem; min-height: 116px; }
+      .stat-card:first-child, .stat-card:nth-child(2) { min-height: 108px; }
+      .stat-value { font-size: 1.25rem; }
+      .stat-sub { font-size: 0.76rem; line-height: 1.45; margin-top: 0.3rem; }
+      .dashboard-footer .dashboard-footer-inner { grid-template-columns: 1fr; gap: 1rem; padding: 1.75rem 0 1.15rem; }
+      .dashboard-footer-links { justify-content: flex-start; gap: 0.75rem 1rem; }
+      .dashboard-security-copy, .dashboard-copyright { text-align: left; justify-self: start; }
+      .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tab-btn { padding: 0.5rem 0.3rem; overflow-wrap: anywhere; }
+      .crypto-amount-value { font-size: 1.05rem; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <!-- The logo is intentionally non-navigating; use Back to Home in the menu instead. -->
     <div class="brand">
       <span class="brand-mark">V</span>
       <span>Veltrix <strong>Capital</strong></span>
@@ -920,7 +594,6 @@
     </button>
   </header>
 
-  <!-- Keep the drawer outside the sticky, blurred header so fixed positioning uses the viewport. -->
   <nav id="dashboardMobileNav" class="dashboard-mobile-nav" aria-label="Mobile account navigation"
     data-i18n-aria-label="Mobile account navigation">
     <div class="dashboard-mobile-nav-inner">
@@ -938,67 +611,61 @@
   </nav>
 
   <main class="container">
-    <!-- The overview is the only dashboard content shown until a focused view is selected. -->
     <section id="dashboardOverview" class="dashboard-overview">
-    <div class="welcome-row">
-      <div>
-        <h1>Welcome, <span id="userDisplayName">Investor</span></h1>
-        <p id="userDisplayMeta">Global Account • Default Payout: USDT (TRC20)</p>
-      </div>
-      <span id="activeTierBadge" class="tier-pill" data-i18n="Active Plan: None">Active Plan: None</span>
-    </div>
-
-    <!-- A clean latest-alert preview links into the persistent alerts panel below. -->
-    <div class="alert-banner" id="latestAlertBanner">
-      <div class="latest-alert-copy">
-        <p class="latest-alert-label" data-i18n="Latest account alert">Latest account alert</p>
-        <h2 id="latestAlertTitle" data-i18n="No recent alerts">No recent alerts</h2>
-        <p id="latestAlertText" data-i18n="Account updates will appear here.">Account updates will appear here.</p>
-        <time id="latestAlertDate"></time>
-      </div>
-      <button type="button" class="btn btn-outline" onclick="switchTab('alerts')">
-        View Alerts <span class="unread-count" aria-label="unread alerts">0</span>
-      </button>
-    </div>
-
-    <!-- Balance & Lock Summary -->
-    <section class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label" data-i18n="Available Balance">Available Balance</div>
-        <!-- Start at zero; the signed-in account's actual balance is loaded from the API below. -->
-        <div class="stat-value text-emerald" id="statAvailable">$0.00</div>
-        <div class="stat-sub" data-i18n="Ready for allocation or withdrawal">Ready for allocation or withdrawal</div>
+      <div class="welcome-row">
+        <div>
+          <h1>Welcome, <span id="userDisplayName">Investor</span></h1>
+          <p id="userDisplayMeta">Global Account • Default Payout: USDT (TRC20)</p>
+        </div>
+        <span id="activeTierBadge" class="tier-pill" data-i18n="Active Plan: None">Active Plan: None</span>
       </div>
 
-      <div class="stat-card">
-        <div class="stat-label" data-i18n="Total Invested">Total Invested</div>
-        <div class="stat-value" id="statInvested">$0.00</div>
-        <div class="stat-sub" id="statTierRate">No active plan</div>
+      <div class="alert-banner" id="latestAlertBanner">
+        <div class="latest-alert-copy">
+          <p class="latest-alert-label" data-i18n="Latest account alert">Latest account alert</p>
+          <h2 id="latestAlertTitle" data-i18n="No recent alerts">No recent alerts</h2>
+          <p id="latestAlertText" data-i18n="Account updates will appear here.">Account updates will appear here.</p>
+          <time id="latestAlertDate"></time>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="switchTab('alerts')">
+          View Alerts <span class="unread-count" aria-label="unread alerts">0</span>
+        </button>
       </div>
 
-      <div class="stat-card">
-        <div class="stat-label" data-i18n="Accumulated Profit">Accumulated Profit</div>
-        <div class="stat-value text-gold" id="statProfit">$0.00</div>
-        <div class="stat-sub" id="statLockStatus">No active lock</div>
-      </div>
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="Available Balance">Available Balance</div>
+          <div class="stat-value text-emerald" id="statAvailable">$0.00</div>
+          <div class="stat-sub" data-i18n="Ready for allocation or withdrawal">Ready for allocation or withdrawal</div>
+        </div>
 
-      <div class="stat-card">
-        <div class="stat-label" data-i18n="Profit Unlock Status">Profit Unlock Status</div>
-        <div class="stat-value text-cyan" id="statUnlockTimer">No active lock</div>
-        <div class="stat-sub" id="statUnlockRule">No active lock</div>
-      </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="Total Invested">Total Invested</div>
+          <div class="stat-value" id="statInvested">$0.00</div>
+          <div class="stat-sub" id="statTierRate">No active plan</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="Accumulated Profit">Accumulated Profit</div>
+          <div class="stat-value text-gold" id="statProfit">$0.00</div>
+          <div class="stat-sub" id="statLockStatus">No active lock</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="Profit Unlock Status">Profit Unlock Status</div>
+          <div class="stat-value text-cyan" id="statUnlockTimer">No active lock</div>
+          <div class="stat-sub" id="statUnlockRule">No active lock</div>
+        </div>
+      </section>
+
+      <section class="active-plans-section" aria-labelledby="activePlansHeading">
+        <h2 id="activePlansHeading" data-i18n="Active Plans & Withdrawal Schedule">Active Plans &amp; Withdrawal Schedule</h2>
+        <div id="activePlansList" class="active-plans-grid">
+          <p class="stat-sub" data-i18n="No approved plans yet.">No approved plans yet.</p>
+        </div>
+      </section>
     </section>
 
-    <!-- Each approved deposit retains its own tier, earned profit, and withdrawal schedule. -->
-    <section class="active-plans-section" aria-labelledby="activePlansHeading">
-      <h2 id="activePlansHeading" data-i18n="Active Plans & Withdrawal Schedule">Active Plans &amp; Withdrawal Schedule</h2>
-      <div id="activePlansList" class="active-plans-grid">
-        <p class="stat-sub" data-i18n="No approved plans yet.">No approved plans yet.</p>
-      </div>
-    </section>
-    </section>
-
-    <!-- Deposit is a dedicated view so its forms and history never mix with other dashboard content. -->
     <section id="tab-deposit" class="tab-panel" data-action-panel="deposit">
       <div class="two-col" id="deposit-panel">
         <div class="card">
@@ -1022,7 +689,6 @@
             </div>
           </div>
 
-          <!-- Display the live-rate conversion beside the destination wallet and allow copying the numeric amount. -->
           <div class="crypto-amount-box" aria-live="polite">
             <div class="crypto-amount-row">
               <div>
@@ -1045,8 +711,7 @@
 
               <div class="form-group">
                 <label for="txHash" data-i18n="Transaction Hash / Reference ID">Transaction Hash / Reference ID</label>
-                <input type="text" id="txHash" placeholder="e.g. 9f8a7c6d5e4b..."
-                  data-no-translate="true" required />
+                <input type="text" id="txHash" placeholder="e.g. 9f8a7c6d5e4b..." data-no-translate="true" required />
               </div>
             </div>
 
@@ -1102,7 +767,6 @@
                 <th data-i18n="Status">Status</th>
               </tr>
             </thead>
-            <!-- The amount column shows both the submitted USD value and its recorded crypto equivalent. -->
             <tbody id="depositHistoryBody">
               <tr>
                 <td colspan="6">No deposit submissions yet</td>
@@ -1117,7 +781,7 @@
       <div class="card" id="withdrawal-panel" style="max-width: 640px;">
         <h2>Request a Withdrawal</h2>
         <p class="desc">
-        <span data-i18n="Select an individual plan marked">Select an individual plan marked</span> <strong data-i18n="Withdrawal Unlocked">Withdrawal Unlocked</strong>. <span data-i18n="Requests remain pending until an administrator reviews them.">Requests remain pending until an administrator reviews them.</span>
+          <span data-i18n="Select an individual plan marked">Select an individual plan marked</span> <strong data-i18n="Withdrawal Unlocked">Withdrawal Unlocked</strong>. <span data-i18n="Requests remain pending until an administrator reviews them.">Requests remain pending until an administrator reviews them.</span>
         </p>
 
         <form id="withdrawForm">
@@ -1160,7 +824,6 @@
       </div>
     </section>
 
-    <!-- Alerts are a dedicated view and load from the authenticated dashboard snapshot. -->
     <section id="tab-alerts" class="tab-panel" data-action-panel="alerts">
       <div class="card">
         <div class="alerts-toolbar">
@@ -1171,7 +834,6 @@
           <button type="button" class="btn btn-outline" onclick="markAllRead(this)">Mark All as Read</button>
         </div>
 
-        <!-- Notifications are populated from the authenticated dashboard response. -->
         <div id="notificationsList">
           <p class="notif-msg">No alerts yet</p>
         </div>
@@ -1179,7 +841,6 @@
       </div>
     </section>
 
-    <!-- Profile stays hidden until opened from the existing account menu. -->
     <section id="tab-profile" class="tab-panel" data-action-panel="profile">
       <div class="card" style="max-width: 720px;">
         <h2>Edit Profile & Payout Details</h2>
@@ -1189,28 +850,24 @@
           <div class="form-grid-2">
             <div class="form-group">
               <label for="profName">Full Name</label>
-              <input type="text" id="profName" placeholder="Your full name"
-                data-i18n-placeholder="Your full name" required />
+              <input type="text" id="profName" placeholder="Your full name" data-i18n-placeholder="Your full name" required />
             </div>
 
             <div class="form-group">
               <label for="profCountry">Country</label>
-              <input type="text" id="profCountry" placeholder="Your country"
-                data-i18n-placeholder="Your country" required />
+              <input type="text" id="profCountry" placeholder="Your country" data-i18n-placeholder="Your country" required />
             </div>
           </div>
 
           <div class="form-grid-2">
             <div class="form-group">
               <label for="profPhone">Phone Number</label>
-              <input type="text" id="profPhone" placeholder="Your phone number"
-                data-i18n-placeholder="Your phone number" />
+              <input type="text" id="profPhone" placeholder="Your phone number" data-i18n-placeholder="Your phone number" />
             </div>
 
             <div class="form-group">
               <label for="profWallet">Default Withdrawal Wallet Address</label>
-              <input type="text" id="profWallet" placeholder="Paste your receiving crypto wallet"
-                data-i18n-placeholder="Paste your receiving crypto wallet" />
+              <input type="text" id="profWallet" placeholder="Paste your receiving crypto wallet" data-i18n-placeholder="Paste your receiving crypto wallet" />
             </div>
           </div>
 
@@ -1230,7 +887,6 @@
       </div>
     </section>
 
-    <!-- Persisted live support chat occupies its own focused dashboard view. -->
     <section id="tab-support" class="tab-panel" data-action-panel="support">
       <div class="card support-chat-panel">
         <div class="support-chat-heading">
@@ -1255,7 +911,6 @@
     </section>
   </main>
 
-  <!-- Institutional footer: clear security, asset-management, reporting, and navigation details. -->
   <footer class="dashboard-footer">
     <div class="container dashboard-footer-inner">
       <div class="dashboard-footer-brand">
@@ -1275,7 +930,6 @@
     </div>
   </footer>
 
-  <!-- Fixed dashboard actions expose one focused view at a time; icons sit above concise labels. -->
   <nav class="fixed-action-bar" aria-label="Quick actions" data-i18n-aria-label="Quick actions">
     <button type="button" data-action-bar-menu aria-controls="dashboardMobileNav" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>
@@ -1291,12 +945,9 @@
     </button>
   </nav>
 
-  <!-- Load shared translation helpers before dashboard initialization renders dynamic labels. -->
   <script src="/script.js"></script>
   <script>
-    // Wallet destinations are loaded from the server with the rest of the user's dashboard data.
     let walletAddresses = {};
-    // Keep an immediate offline conversion available while the cached live USD prices are loading.
     const cryptoRateFallbacks = {
       "USDT (TRC20)": 1.00,
       "Bitcoin (BTC)": 95000.00,
@@ -1309,7 +960,6 @@
     };
     let cryptoRates = { ...cryptoRateFallbacks };
 
-    // Validate the entire snapshot before rendering it; failed refreshes leave the last good view intact.
     let currentDashboardDeposits = [];
     let currentDashboardWithdrawals = [];
     let supportMessagesRequestInProgress = false;
@@ -1447,13 +1097,11 @@
         renderActivePlans(dashboardData.deposits);
         window.refreshTranslations();
 
-        // A valid signed-out response is different from a failed refresh and may reset account values.
         if (!user) {
           resetDashboardSummary();
           return;
         }
 
-        // The authenticated database record is the source of truth for the greeting and profile form.
         const registeredName = typeof user.full_name === "string" ? user.full_name.trim() : "";
         document.getElementById("userDisplayName").textContent = registeredName || "Investor";
         document.getElementById("profName").value = registeredName;
@@ -1463,7 +1111,6 @@
 
         document.getElementById("statAvailable").textContent = formatMoney(user.available_balance);
         document.getElementById("statInvested").textContent = formatMoney(user.total_invested);
-        // Manual/admin profit remains the base; approved-deposit profit uses completed 24-hour days.
         if (typeof window.refreshDashboardLiveProfit === "function") {
           window.refreshDashboardLiveProfit(
             user.accumulated_profit,
@@ -1503,7 +1150,6 @@
           window.setTranslatedText(document.getElementById("statLockStatus"), "No active lock");
         }
 
-        // Only approved deposits carry an unlock timestamp; pending deposits must not start a lock.
         const unlockTimes = (dashboardData.deposits || [])
           .filter((deposit) => deposit.status === "Approved" && deposit.unlock_at)
           .map((deposit) => Date.parse(deposit.unlock_at))
@@ -1531,11 +1177,10 @@
           window.setTranslatedText(document.getElementById("statUnlockRule"), "No active lock");
         }
       } catch {
-        // Network errors, timeouts, cold starts, and malformed snapshots are retried silently.
+        // Transient errors retry silently.
       }
     }
 
-    // Render one card per approved deposit and update each countdown against its own unlock time.
     function renderActivePlans(deposits) {
       const list = document.getElementById("activePlansList");
       list.replaceChildren();
@@ -1617,7 +1262,6 @@
       renderWithdrawalOptions(currentDashboardDeposits, currentDashboardWithdrawals, nowMs);
     };
 
-    // Populate withdrawal choices only from individually unlocked plans and reserve pending/paid amounts.
     function renderWithdrawalOptions(deposits, withdrawals, nowMs = Date.now()) {
       const select = document.getElementById("withdrawDeposit");
       if (!select) return;
@@ -1664,7 +1308,6 @@
         !Number.isFinite(available) || available < 0.01;
     }
 
-    // Keep requests visible with their plan and current admin-review status.
     function renderWithdrawalHistory(withdrawals, deposits) {
       const tbody = document.getElementById("withdrawalHistoryBody");
       tbody.replaceChildren();
@@ -1703,7 +1346,6 @@
       });
     }
 
-    // A valid signed-out response clears values; transient refresh errors never do.
     function resetDashboardSummary() {
       document.getElementById("statAvailable").textContent = "$0.00";
       document.getElementById("statInvested").textContent = "$0.00";
@@ -1718,7 +1360,6 @@
       }
     }
 
-    // Render trusted API data with text nodes so notification and deposit values cannot become HTML.
     function renderNotifications(notifications) {
       const list = document.getElementById("notificationsList");
       const unreadCount = notifications.filter((notification) => !notification.is_read).length;
@@ -1783,6 +1424,7 @@
           message.textContent = notification.message || "";
         }
         details.append(title, message);
+
         const notificationDate = notification.created_at ? new Date(notification.created_at) : null;
         if (notificationDate && !Number.isNaN(notificationDate.getTime())) {
           const date = document.createElement("time");
@@ -1811,7 +1453,6 @@
         list.append(item);
       });
 
-      // If the investor opened Alerts before the snapshot arrived, persist that read action now.
       if (document.getElementById("tab-alerts").classList.contains("active") && unreadCount > 0) {
         markAllRead();
       }
@@ -1855,7 +1496,6 @@
       }
     }
 
-    // Show a real empty state until the authenticated deposit history has been loaded.
     function renderDepositHistory(deposits) {
       const tbody = document.getElementById("depositHistoryBody");
       tbody.replaceChildren();
@@ -1923,7 +1563,6 @@
       });
     }
 
-    // Preserve the database's exact decimal string when showing previously submitted coin amounts.
     function formatStoredCryptoAmount(value, symbol) {
       const precision = { USDT: 2, BTC: 8, ETH: 6 }[symbol];
       if (value == null || !precision) return "";
@@ -1970,7 +1609,6 @@
       updateCryptoAmount();
     }
 
-    // Recalculate the display from the selected network's current cached USD rate.
     function updateCryptoAmount() {
       const amountUsd = Number(document.getElementById("depositAmount").value);
       const network = document.getElementById("depositNetwork").value;
@@ -1982,7 +1620,8 @@
 
       if (!format || !Number.isFinite(rate) || rate <= 0) {
         amountDisplay.textContent = "Rate unavailable";
-        amountDisplay.dataset.cryptoAmount = "";
+        delete amountDisplay.dataset.cryptoAmount;
+        delete amountDisplay.dataset.cryptoSymbol;
         copyButton.disabled = true;
         rateNote.textContent = "A valid USD rate is not available for this network.";
         return;
@@ -1997,7 +1636,8 @@
 
       if (!Number.isFinite(amountUsd) || amountUsd <= 0) {
         amountDisplay.textContent = "Enter a deposit amount";
-        amountDisplay.dataset.cryptoAmount = "";
+        delete amountDisplay.dataset.cryptoAmount;
+        delete amountDisplay.dataset.cryptoSymbol;
         copyButton.disabled = true;
         return;
       }
@@ -2009,7 +1649,6 @@
       copyButton.disabled = amountUsd < 100;
     }
 
-    // Load the app's cached public prices; local defaults continue to work if the endpoint is unreachable.
     async function loadCryptoRates() {
       try {
         const response = await fetch("/api/crypto-rates");
@@ -2032,7 +1671,6 @@
       updateCryptoAmount();
     }
 
-    // Copy only the numeric coin amount so wallets receive no symbol or surrounding text.
     async function copyCryptoAmount(button) {
       const cryptoAmount = document.getElementById("cryptoAmountDisplay").dataset.cryptoAmount;
       const fb = document.getElementById("depositFeedback");
@@ -2053,7 +1691,6 @@
       }
     }
 
-    // Avoid reporting a successful copy until a server-provided address is actually copied.
     async function copyWalletAddress(button) {
       const addr = document.getElementById("platformWalletAddress").textContent;
       const fb = document.getElementById("depositFeedback");
@@ -2132,7 +1769,6 @@
       reader.readAsDataURL(file);
     }
 
-    // The API stores receipt images as their original DataURL, including the MIME type and base64 data.
     function readReceiptAsDataUrl(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -2155,11 +1791,18 @@
       const file = document.getElementById("receiptFile").files[0];
       const txRef = document.getElementById("txHash").value.trim();
       const fb = document.getElementById("depositFeedback");
-      const cryptoAmount = document.getElementById("cryptoAmountDisplay").dataset.cryptoAmount;
-      const cryptoSymbol = cryptoNetworkFormats[net].symbol;
+      const format = cryptoNetworkFormats[net];
+      const displayEl = document.getElementById("cryptoAmountDisplay");
+      const cryptoAmount = displayEl.dataset.cryptoAmount;
+      const cryptoSymbol = displayEl.dataset.cryptoSymbol || format?.symbol;
 
       if (isNaN(amt) || amt < 100) {
         window.showStatusMessage(fb, "Deposit amount must be at least $100.", "error");
+        return;
+      }
+
+      if (!cryptoAmount || !cryptoSymbol) {
+        window.showStatusMessage(fb, "Unable to calculate crypto amount for this deposit.", "error");
         return;
       }
 
@@ -2199,7 +1842,6 @@
 
         window.showStatusMessage(fb, "Deposit and receipt submitted! Awaiting admin confirmation.", "success");
         this.reset();
-        // Reset restores the amount's HTML default, so clear all transaction fields explicitly after success.
         document.getElementById("depositAmount").value = "";
         document.getElementById("txHash").value = "";
         document.getElementById("receiptFile").value = "";
@@ -2218,7 +1860,6 @@
 
     document.getElementById("withdrawDeposit").addEventListener("change", updateWithdrawalAmountBounds);
 
-    // Submit a plan-specific request to the server; approval remains an explicit admin action.
     document.getElementById("withdrawForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const fb = document.getElementById("withdrawFeedback");
@@ -2260,7 +1901,6 @@
       }
     });
 
-    // Send support messages to the server and refresh the conversation after each successful delivery.
     document.getElementById("supportMessageForm").addEventListener("submit", async function (event) {
       event.preventDefault();
       const input = document.getElementById("supportMessageInput");
@@ -2289,7 +1929,6 @@
       }
     });
 
-    // Save account changes through Flask so the database remains the source of truth.
     document.getElementById("profileForm").addEventListener("submit", async function (event) {
       event.preventDefault();
       const submitButton = this.querySelector('button[type="submit"]');
@@ -2321,7 +1960,6 @@
       }
     });
 
-    // Persist the read-all action first, then refresh from the backend's canonical alert state.
     async function markAllRead(button) {
       if (alertReadRequestInProgress
         || document.querySelectorAll(".notif-item.unread").length === 0) return;
@@ -2358,7 +1996,6 @@
       }
     }
 
-    // Deep links from the fixed actions open the requested panel on arrival.
     const actionTab = {
       "#deposit-panel": "deposit",
       "#withdrawal-panel": "withdraw",
