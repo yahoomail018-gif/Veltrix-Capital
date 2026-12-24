@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
-  <title>Create Account â€” Veltrix Capital</title>
+  <title>Create Account — Veltrix Capital</title>
   <!-- Use the supplied JPEG for browser tabs and Apple home-screen icons. -->
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
@@ -352,7 +352,7 @@
       <span class="brand-mark">V</span>
       <span>Veltrix <strong>Capital</strong></span>
     </div>
-    <a href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem;">â† Back to Home</a>
+    <a href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem;">← Back to Home</a>
   </header>
 
   <main class="auth-wrapper">
@@ -538,9 +538,9 @@
         <div class="form-group">
           <label for="preferredPlan">Preferred Tier</label>
           <select id="preferredPlan">
-            <option value="Standard">Standard â€” $100â€“$499 (6.250% / day â€¢ 2 wks lock)</option>
-            <option value="Pro">Pro â€” $500â€“$1,999 (8.000% / day â€¢ 1 wk lock)</option>
-            <option value="VIP">VIP â€” $2,000+ (10.000% / day â€¢ 2 days lock)</option>
+            <option value="Standard">Standard — $100–$499 (6.250% / day • 2 wks lock)</option>
+            <option value="Pro">Pro — $500–$1,999 (8.000% / day • 1 wk lock)</option>
+            <option value="VIP">VIP — $2,000+ (10.000% / day • 2 days lock)</option>
           </select>
         </div>
 
@@ -565,11 +565,6 @@
         </div>
 
         
-          <div class="otp-actions">
-            <button type="button" id="resendOtpButton" class="btn-secondary" disabled>Resend Code (60s)</button>
-            <button type="button" id="editDetailsButton" class="btn-secondary">Change Details</button>
-          </div>
-        </div>
 
         <button type="submit" id="registerSubmitButton" class="btn-submit">Create Account</button>
       </form>
@@ -614,7 +609,7 @@
         return {
           valid: ok,
           normalized: ok ? `+${digits}` : "",
-          message: ok ? "" : "For Other countries, enter a valid number starting with + (7â€“15 digits)."
+          message: ok ? "" : "For Other countries, enter a valid number starting with + (7–15 digits)."
         };
       }
 
@@ -669,9 +664,16 @@
     const otherCountryInput = document.getElementById("other-country-group");
     const phoneInput = document.getElementById("phone");
     const phoneHint = document.getElementById("phoneHint");
+    const otpPanel = document.getElementById("otpPanel");
+    const otpCodeInput = document.getElementById("otpCode");
+    const otpDestinationHint = document.getElementById("otpDestinationHint");
+    const resendOtpButton = document.getElementById("resendOtpButton");
+    const editDetailsButton = document.getElementById("editDetailsButton");
     const submitButton = document.getElementById("registerSubmitButton");
     const statusBox = document.getElementById("statusBox");
 
+    let otpRequested = false;
+    let resendTimer = null;
     let pendingPayload = null;
 
     function updatePhoneHint() {
@@ -836,6 +838,16 @@
       if (otpRequested) setDetailsLocked(true);
     });
 
+    editDetailsButton.addEventListener("click", () => {
+      otpRequested = false;
+      otpPanel.hidden = true;
+      otpCodeInput.value = "";
+      clearInterval(resendTimer);
+      setDetailsLocked(false);
+      submitButton.textContent = "Create Account";
+      window.clearStatusMessage(statusBox);
+    });
+
     document.getElementById("registerForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       window.clearStatusMessage(statusBox);
@@ -894,18 +906,8 @@
         window.setButtonLoading(submitButton, false);
         submitButton.textContent = "Create Account";
       }
-    });const result = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          window.showStatusMessage(
-            statusBox,
-            result.error || "Invalid or expired verification code.",
-            "error"
-          );
-          return;
-        }
-
-        localStorage.setItem("veltrix_preview_user", JSON.stringify(pendingPayload));
-        </script>
+    });
+  </script>
   <!-- Shared script provides password toggles plus reusable loading and status helpers. -->
   <script src="/script.js"></script>
 </body>
