@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
-  <title>Create Account — Veltrix Capital</title>
+  <title>Create Account â€” Veltrix Capital</title>
   <!-- Use the supplied JPEG for browser tabs and Apple home-screen icons. -->
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
@@ -352,7 +352,7 @@
       <span class="brand-mark">V</span>
       <span>Veltrix <strong>Capital</strong></span>
     </div>
-    <a href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem;">← Back to Home</a>
+    <a href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem;">â† Back to Home</a>
   </header>
 
   <main class="auth-wrapper">
@@ -538,9 +538,9 @@
         <div class="form-group">
           <label for="preferredPlan">Preferred Tier</label>
           <select id="preferredPlan">
-            <option value="Standard">Standard — $100–$499 (6.250% / day • 2 wks lock)</option>
-            <option value="Pro">Pro — $500–$1,999 (8.000% / day • 1 wk lock)</option>
-            <option value="VIP">VIP — $2,000+ (10.000% / day • 2 days lock)</option>
+            <option value="Standard">Standard â€” $100â€“$499 (6.250% / day â€¢ 2 wks lock)</option>
+            <option value="Pro">Pro â€” $500â€“$1,999 (8.000% / day â€¢ 1 wk lock)</option>
+            <option value="VIP">VIP â€” $2,000+ (10.000% / day â€¢ 2 days lock)</option>
           </select>
         </div>
 
@@ -564,20 +564,14 @@
           </div>
         </div>
 
-        <div id="otpPanel" class="otp-panel" hidden>
-          <div class="form-group" style="margin-bottom: 0.4rem;">
-            <label for="otpCode">6-Digit Verification Code</label>
-            <input type="text" id="otpCode" inputmode="numeric" maxlength="6" pattern="\d{6}"
-              placeholder="Enter 6-digit code" data-no-translate="true" />
-            <div id="otpDestinationHint" class="field-hint"></div>
-          </div>
+        
           <div class="otp-actions">
             <button type="button" id="resendOtpButton" class="btn-secondary" disabled>Resend Code (60s)</button>
             <button type="button" id="editDetailsButton" class="btn-secondary">Change Details</button>
           </div>
         </div>
 
-        <button type="submit" id="registerSubmitButton" class="btn-submit">Send Verification Code</button>
+        <button type="submit" id="registerSubmitButton" class="btn-submit">Create Account</button>
       </form>
 
       <div class="auth-footer">
@@ -620,7 +614,7 @@
         return {
           valid: ok,
           normalized: ok ? `+${digits}` : "",
-          message: ok ? "" : "For Other countries, enter a valid number starting with + (7–15 digits)."
+          message: ok ? "" : "For Other countries, enter a valid number starting with + (7â€“15 digits)."
         };
       }
 
@@ -675,16 +669,9 @@
     const otherCountryInput = document.getElementById("other-country-group");
     const phoneInput = document.getElementById("phone");
     const phoneHint = document.getElementById("phoneHint");
-    const otpPanel = document.getElementById("otpPanel");
-    const otpCodeInput = document.getElementById("otpCode");
-    const otpDestinationHint = document.getElementById("otpDestinationHint");
-    const resendOtpButton = document.getElementById("resendOtpButton");
-    const editDetailsButton = document.getElementById("editDetailsButton");
     const submitButton = document.getElementById("registerSubmitButton");
     const statusBox = document.getElementById("statusBox");
 
-    let otpRequested = false;
-    let resendTimer = null;
     let pendingPayload = null;
 
     function updatePhoneHint() {
@@ -849,45 +836,65 @@
       if (otpRequested) setDetailsLocked(true);
     });
 
-    editDetailsButton.addEventListener("click", () => {
-      otpRequested = false;
-      otpPanel.hidden = true;
-      otpCodeInput.value = "";
-      clearInterval(resendTimer);
-      setDetailsLocked(false);
-      submitButton.textContent = "Send Verification Code";
-      window.clearStatusMessage(statusBox);
-    });
-
     document.getElementById("registerForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-
-      if (!otpRequested) {
-        await requestRegistrationOtp();
-        return;
-      }
-
       window.clearStatusMessage(statusBox);
-      const code = otpCodeInput.value.trim();
-      if (!/^\d{6}$/.test(code)) {
-        window.showStatusMessage(statusBox, "Enter the 6-digit verification code.", "error");
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const countryInput = document.getElementById("country");
+      const country = countryInput ? countryInput.value.trim() : "Global";
+      const phoneRaw = document.getElementById("phone").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (!fullName || !email || !phoneRaw || password.length < 6) {
+        window.showStatusMessage(statusBox, "Complete all required fields (password at least 6 characters).", "error");
+        return;
+      }
+      if (password !== confirmPassword) {
+        window.showStatusMessage(statusBox, "Passwords do not match.", "error");
         return;
       }
 
-      window.setButtonLoading(submitButton, true, "Verifying code...");
-      let registrationSucceeded = false;
+      const phoneCheck = validatePhoneForCountry(country, phoneRaw);
+      if (!phoneCheck.valid) {
+        window.showStatusMessage(statusBox, phoneCheck.message, "error");
+        return;
+      }
 
+      window.setButtonLoading(submitButton, true, "Creating account...");
       try {
-        const response = await fetch("/api/register/verify-otp", {
+        const response = await fetch("/api/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
           body: JSON.stringify({
-            email: pendingPayload.email,
-            code,
+            full_name: fullName,
+            email,
+            country,
+            country_rule_key: phoneCheck.ruleKey || country,
+            phone: phoneCheck.normalized,
+            password,
           }),
         });
         const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          window.showStatusMessage(statusBox, result.error || "Unable to create account.", "error");
+          window.setButtonLoading(submitButton, false);
+          submitButton.textContent = "Create Account";
+          return;
+        }
+        const params = new URLSearchParams(window.location.search);
+        const plan = params.get("plan");
+        const target = plan ? `?plan=${encodeURIComponent(plan)}` : "";
+        window.location.href = result.redirect || `/dashboard.html${target}`;
+      } catch (error) {
+        console.error("Registration failed:", error);
+        window.showStatusMessage(statusBox, "Unable to connect. Please try again.", "error");
+        window.setButtonLoading(submitButton, false);
+        submitButton.textContent = "Create Account";
+      }
+    });const result = await response.json().catch(() => ({}));
         if (!response.ok) {
           window.showStatusMessage(
             statusBox,
@@ -898,22 +905,7 @@
         }
 
         localStorage.setItem("veltrix_preview_user", JSON.stringify(pendingPayload));
-        window.showStatusMessage(statusBox, "Account verified and created! Redirecting...", "success");
-        registrationSucceeded = true;
-        const action = new URLSearchParams(window.location.search).get("action");
-        const target = action === "deposit" ? "#deposit-panel" : action === "withdraw" ? "#withdrawal-panel" : "";
-        window.location.href = result.redirect || `/dashboard.html${target}`;
-      } catch (error) {
-        console.error("OTP verification failed:", error);
-        window.showStatusMessage(statusBox, "Unable to connect. Please try again.", "error");
-      } finally {
-        if (!registrationSucceeded) {
-          window.setButtonLoading(submitButton, false);
-          submitButton.textContent = "Verify Code & Create Account";
-        }
-      }
-    });
-  </script>
+        </script>
   <!-- Shared script provides password toggles plus reusable loading and status helpers. -->
   <script src="/script.js"></script>
 </body>

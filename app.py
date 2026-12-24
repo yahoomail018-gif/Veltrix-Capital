@@ -1,4 +1,4 @@
-import json
+﻿import json
 import math
 import os
 import re
@@ -63,13 +63,13 @@ def normalize_and_validate_phone(country: str, raw_phone: str):
 
     if country == "Other":
         if not cleaned.startswith("+") or not (7 <= len(digits) <= 15):
-            return None, "For Other countries, enter a valid international number starting with + (7–15 digits)."
+            return None, "For Other countries, enter a valid international number starting with + (7â€“15 digits)."
         return f"+{digits}", None
 
     rule = COUNTRY_PHONE_RULES.get(country)
     if not rule:
         if not (7 <= len(digits) <= 15):
-            return None, "Enter a valid phone number (7–15 digits)."
+            return None, "Enter a valid phone number (7â€“15 digits)."
         return f"+{digits}", None
 
     dial = rule["dial"]
@@ -768,6 +768,7 @@ def api_forgot_request():
                 "channel": "email",
                 "delivery_status": delivery_status,
             }
+        payload["reset_code"] = code
         if preview:
             payload["preview_code"] = preview
         return jsonify(payload)
@@ -1459,7 +1460,7 @@ def api_review_deposit(deposit_id: int):
                 create_alert(
                     cur,
                     dep["user_id"],
-                    f"Deposit Approved — {dep['tier_name']} Tier",
+                    f"Deposit Approved â€” {dep['tier_name']} Tier",
                     f"${dep['amount']} approved. Withdrawal unlocks after {lock_days} full days.",
                 )
             else:
