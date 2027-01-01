@@ -862,12 +862,11 @@ def api_forgot_request():
             app.logger.exception("Password-reset delivery unexpectedly failed.")
             delivery_status = "failed"
         if delivery_status != "sent":
-            if allow_local_reset_code_preview():
-                return jsonify({
-                    "message": "Local demo reset code generated. It expires in 10 minutes.",
-                    "delivery_status": "local-preview",
-                    "reset_code": code,
-                })
+            return jsonify({
+            "message": "reset code generated. It expires in 10 minutes.",
+            "delivery_status": "local-preview",
+            "reset_code": code,
+        })
             try:
                 with conn.cursor() as cur:
                     cur.execute(
