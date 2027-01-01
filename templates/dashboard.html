@@ -217,6 +217,7 @@
     .stat-label { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.35rem; }
     .stat-value { font-size: 1.45rem; font-weight: 800; }
     .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem; }
+    .stat-sub.stat-sub--compact { font-size: 0.66rem; line-height: 1.25; margin-top: 0.2rem; }
 
     .active-plans-section { margin: 0 0 1.75rem; }
     .active-plans-section > h2 { margin-bottom: 0.9rem; font-size: 1.2rem; }
@@ -626,7 +627,7 @@
         <div class="stat-card">
           <div class="stat-label">Bonus Balance</div>
           <div class="stat-value text-emerald" id="statBonusBalance">$0.00</div>
-          <div class="stat-sub" id="statBonusStatus">Includes a $5 signup bonus and $3 referral rewards. A qualifying deposit is required; admin approval is needed to withdraw.</div>
+          <div class="stat-sub stat-sub--compact" id="statBonusStatus">$5 welcome · $3 referral. Unlocks after first deposit (or referral's deposit).</div>
         </div>
       </section>
 
@@ -1142,7 +1143,7 @@
         document.getElementById("statInvested").textContent = formatMoney(user.total_invested);
         document.getElementById("statBonusBalance").textContent = formatMoney(user.bonus_balance || 0);
         document.getElementById("statBonusStatus").textContent =
-          "Includes a $5 signup bonus and $3 referral rewards. A qualifying deposit is required; admin approval is needed to withdraw.";
+          "$5 welcome · $3 referral. Unlocks after first deposit (or referral's deposit).";
         const withdrawalPasswordUpdatedAt = user.withdrawal_password_updated_at
           ? new Date(user.withdrawal_password_updated_at)
           : null;
@@ -1396,7 +1397,7 @@
       document.getElementById("statProfit").textContent = "$0.00";
       document.getElementById("statBonusBalance").textContent = "$0.00";
       document.getElementById("statBonusStatus").textContent =
-        "Includes a $5 signup bonus and $3 referral rewards. A qualifying deposit is required; admin approval is needed to withdraw.";
+        "$5 welcome · $3 referral. Unlocks after first deposit (or referral's deposit).";
       document.getElementById("withdrawalPasswordUpdated").textContent = "No withdrawal password set.";
       window.setTranslatedText(document.getElementById("statTierRate"), "No active plan");
       window.setTranslatedText(document.getElementById("statLockStatus"), "No active lock");
