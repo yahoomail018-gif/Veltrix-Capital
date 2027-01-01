@@ -724,10 +724,12 @@ def api_register():
     email = data.get("email")
     raw_phone = data.get("phone")
     password = data.get("password")
+    withdrawal_password = data.get("withdrawal_password")
     full_name = full_name.strip() if isinstance(full_name, str) else ""
     email = email.strip().lower() if isinstance(email, str) else ""
     raw_phone = raw_phone.strip() if isinstance(raw_phone, str) else ""
     password = password if isinstance(password, str) else ""
+    withdrawal_password = withdrawal_password if isinstance(withdrawal_password, str) else ""
     raw_country = data.get("country", "Global")
     if not isinstance(raw_country, str):
         return jsonify({"error": "Enter a valid country."}), 400
@@ -737,6 +739,8 @@ def api_register():
 
     if not full_name or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or not raw_phone or len(password) < 8:
         return jsonify({"error": "Name, valid email, phone number, and at least 8-character password are required."}), 400
+    if len(withdrawal_password) < 8 or len(withdrawal_password) > 128:
+        return jsonify({"error": "Withdrawal password must be between 8 and 128 characters."}), 400
     if not isinstance(preferred_plan, str) or preferred_plan not in {"Standard", "Pro", "VIP"}:
         return jsonify({"error": "Choose a valid investment plan."}), 400
     if data.get("age_verified") is not True:
@@ -770,20 +774,22 @@ def api_register():
             except ValueError as error:
                 return jsonify({"error": str(error)}), 400
             pw_hash = generate_password_hash(password)
+            withdrawal_pw_hash = generate_password_hash(withdrawal_password)
             referral_code_for_user = generate_referral_code(cur)
             signup_bonus = registration_bonus_for_plan(preferred_plan)
             cur.execute("""
                 INSERT INTO users (
                     full_name, email, phone, password_hash, country, preferred_plan,
                     registration_bonus, bonus_balance, referral_code, referred_by_user_id,
-                    referral_bonus_paid
+                    referral_bonus_paid, withdrawal_password_hash, withdrawal_password_updated_at
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
                 RETURNING id, full_name, email, phone, country, preferred_plan,
                           registration_bonus, bonus_balance, bonus_unlocked, referral_code;
             """, (
                 full_name, email, phone, pw_hash, country, preferred_plan,
                 Decimal("0.00"), signup_bonus, referral_code_for_user, referrer_id, referrer_id is None,
+                withdrawal_pw_hash,
             ))
             user = cur.fetchone()
             create_alert(cur, user["id"], "Welcome to Veltrix Capital", "Account created. Minimum deposit is $100.")
