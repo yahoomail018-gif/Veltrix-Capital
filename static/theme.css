@@ -89,8 +89,7 @@ body.home-page #plans .section-header p {
   color: #E2E8F0 !important;
 }
 
-.footer,
-.dashboard-footer {
+.footer {
   background: #ffffff !important;
   color: #475569 !important;
   border-color: #e2e8f0 !important;
@@ -100,14 +99,11 @@ body.home-page #plans .section-header p {
 .footer-column h3,
 .footer-column a,
 .footer-column a:hover,
-.footer-bottom,
-.dashboard-footer,
-.dashboard-footer a {
+.footer-bottom {
   color: #0f172a !important;
 }
 
-.footer-column a:hover,
-.dashboard-footer a:hover {
+.footer-column a:hover {
   color: #047857 !important;
 }
 

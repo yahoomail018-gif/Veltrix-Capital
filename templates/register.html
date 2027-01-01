@@ -277,18 +277,6 @@
       color: #6ee7b7;
     }
 
-    .auth-footer {
-      margin-top: 1.35rem;
-      text-align: center;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .auth-footer a {
-      color: var(--emerald);
-      text-decoration: none;
-      font-weight: 600;
-    }
     .terms-panel {
       margin: 0.85rem 0;
       border: 1px solid var(--border-subtle);
@@ -602,7 +590,7 @@
           <small class="field-hint">Used to authorize withdrawals. You can change this later in your dashboard.</small>
         </div>
 
-        <details class="terms-panel">
+        <details class="terms-panel" id="terms">
           <summary>Terms and Policy</summary>
           <div class="terms-copy">
             By creating an account, you agree to our Terms of Service and Privacy Policy. Your account is protected with encrypted security and dedicated withdrawal verification, and your information is kept strictly confidential.
@@ -616,9 +604,6 @@
         <button type="submit" id="registerSubmitButton" class="btn-submit">Create Account</button>
       </form>
 
-      <div class="auth-footer">
-        Already have an account? <a href="login.html">Sign In</a>
-      </div>
     </div>
   </main>
 

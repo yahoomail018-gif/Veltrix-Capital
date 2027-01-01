@@ -471,37 +471,6 @@
     .text-gold { color: var(--gold); }
     .text-cyan { color: var(--cyan); }
 
-    .dashboard-footer {
-      border-top: 1px solid var(--border-subtle);
-      background: #080d19;
-      color: var(--text-muted);
-      font-size: 0.86rem;
-    }
-
-    .dashboard-footer .dashboard-footer-inner {
-      display: grid;
-      grid-template-columns: 1.8fr 1fr;
-      gap: 1.25rem 2rem;
-      margin: 0 auto;
-      padding: 2.25rem 0 1.35rem;
-    }
-
-    .dashboard-footer-brand strong { display: block; color: var(--text-primary); font-size: 1.05rem; margin-bottom: 0.35rem; }
-    .dashboard-footer-links { display: flex; justify-content: flex-end; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
-    .dashboard-footer-links a { color: var(--text-muted); text-decoration: none; white-space: nowrap; }
-    .dashboard-footer-links a:hover { color: var(--text-primary); }
-
-    .dashboard-security-copy { max-width: 760px; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
-
-    .dashboard-copyright {
-      align-self: end;
-      justify-self: end;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border-subtle);
-      width: 100%;
-      text-align: right;
-    }
-
     @media (max-width: 900px) {
       .stats-grid, .two-col, .form-grid-2 { grid-template-columns: 1fr; }
     }
@@ -568,9 +537,6 @@
       .stat-card:first-child, .stat-card:nth-child(2) { min-height: 108px; }
       .stat-value { font-size: 1.25rem; }
       .stat-sub { font-size: 0.76rem; line-height: 1.45; margin-top: 0.3rem; }
-      .dashboard-footer .dashboard-footer-inner { grid-template-columns: 1fr; gap: 1rem; padding: 1.75rem 0 1.15rem; }
-      .dashboard-footer-links { justify-content: flex-start; gap: 0.75rem 1rem; }
-      .dashboard-security-copy, .dashboard-copyright { text-align: left; justify-self: start; }
       .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .tab-btn { padding: 0.5rem 0.3rem; overflow-wrap: anywhere; }
       .crypto-amount-value { font-size: 1.05rem; }
@@ -987,25 +953,6 @@
       </div>
     </section>
   </main>
-
-  <footer class="dashboard-footer">
-    <div class="container dashboard-footer-inner">
-      <div class="dashboard-footer-brand">
-        <strong>Veltrix Capital</strong>
-        <p>Institutional digital asset services with transparent account reporting.</p>
-      </div>
-      <nav class="dashboard-footer-links" aria-label="Dashboard footer navigation"
-        data-i18n-aria-label="Dashboard footer navigation">
-        <a href="/dashboard.html">Dashboard</a>
-        <a href="/index.html#plans">Plans</a>
-        <button type="button" onclick="switchTab('support')">Support</button>
-      </nav>
-      <p class="dashboard-security-copy institutional-security-statement">
-        Protected with 256-bit SSL encryption, segregated digital asset management, and 24/7 portfolio reporting.
-      </p>
-      <p class="dashboard-copyright">&copy; 2026 Veltrix Capital. All rights reserved.</p>
-    </div>
-  </footer>
 
   <nav class="fixed-action-bar" aria-label="Quick actions" data-i18n-aria-label="Quick actions">
     <button type="button" data-action-bar-menu aria-controls="dashboardMobileNav" aria-expanded="false">
