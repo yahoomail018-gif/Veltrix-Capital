@@ -376,14 +376,14 @@ canvas {
 }
 
 .live-activity-list {
-  display: grid;
-  gap: 0.75rem;
-  transition: opacity 180ms ease, transform 180ms ease;
-}
-
-.live-activity-list.is-updating {
-  opacity: 0;
-  transform: translateY(8px);
+  --activity-row-height: 66px;
+  --activity-row-gap: 0.75rem;
+  --activity-list-height: 456px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--activity-row-gap);
+  height: var(--activity-list-height);
+  overflow: hidden;
 }
 
 .activity-loading {
@@ -396,12 +396,30 @@ canvas {
   grid-template-columns: minmax(0, 1.7fr) minmax(100px, 0.7fr) minmax(130px, 1fr) minmax(100px, 0.45fr);
   align-items: center;
   gap: 1rem;
+  box-sizing: border-box;
+  flex: 0 0 var(--activity-row-height);
+  height: var(--activity-row-height);
   min-width: 0;
   padding: 0.95rem 1.1rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
   background: #1E293B;
   color: #CBD5E1;
+  transition: transform 240ms ease, opacity 240ms ease;
+}
+
+.activity-item--entering {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.activity-item--leaving {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.activity-item--motion-ready {
+  transition: transform 240ms ease, opacity 240ms ease;
 }
 
 .activity-person {
@@ -471,10 +489,16 @@ canvas {
 }
 
 @media (max-width: 640px) {
+  .live-activity-list {
+    --activity-row-height: 82px;
+    --activity-row-gap: 0.65rem;
+    --activity-list-height: 544px;
+  }
+
   .activity-item {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.75rem;
-    padding: 0.85rem;
+    padding: 0.55rem 0.75rem;
   }
 
   .activity-amount {
@@ -491,8 +515,9 @@ canvas {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-activity-list {
-    transition: none;
+  .activity-item,
+  .activity-item--motion-ready {
+    transition: none !important;
   }
 }
 

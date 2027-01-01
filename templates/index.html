@@ -189,7 +189,7 @@
     <div class="container">
       <div class="section-header">
         <h2 id="liveActivityHeading">Recent Activity</h2>
-        <p>Illustrative sample activity only — these entries are not live investor transactions.</p>
+        <p>Demo activity: generated sample transactions, not live investor data.</p>
       </div>
       <div id="liveActivityList" class="live-activity-list" aria-live="off">
         <p class="activity-loading">Loading sample activity…</p>
@@ -286,24 +286,98 @@
 
   <script>
     (() => {
-      const activities = [
-        { type: "Deposit", name: "Ava Morgan", location: "London, United Kingdom", amount: 1250, wallet: "TQn9...4xKp", time: "Just now" },
-        { type: "Withdrawal", name: "Mateo Silva", location: "Sao Paulo, Brazil", amount: 840, wallet: "0x7a3...9f2e", time: "2 mins ago" },
-        { type: "Deposit", name: "Priya Nair", location: "Singapore, Singapore", amount: 3200, wallet: "bc1q...8mV2", time: "4 mins ago" },
-        { type: "Withdrawal", name: "Liam Chen", location: "Toronto, Canada", amount: 675, wallet: "TQ8b...2wJc", time: "7 mins ago" },
-        { type: "Deposit", name: "Sofia Rossi", location: "Milan, Italy", amount: 10000, wallet: "0x91c...5a0d", time: "9 mins ago" },
-        { type: "Withdrawal", name: "Noah Weber", location: "Berlin, Germany", amount: 410, wallet: "bc1p...3rH7", time: "12 mins ago" },
-        { type: "Deposit", name: "Yuki Tanaka", location: "Tokyo, Japan", amount: 2000, wallet: "TQ5d...7nQa", time: "15 mins ago" },
-        { type: "Withdrawal", name: "Maya Patel", location: "Dubai, United Arab Emirates", amount: 950, wallet: "0xb42...1e6c", time: "18 mins ago" },
+      const investorNames = [
+        "Ava Morgan", "Mateo Silva", "Priya Nair", "Liam Chen", "Sofia Rossi",
+        "Noah Weber", "Yuki Tanaka", "Maya Patel", "Alina Petrov", "Omar Farouk",
+        "Elena Garcia", "Daniel Kim", "Isabelle Laurent", "Luca Bianchi", "Mei Lin",
+        "Declan O'Connor", "Leila Mansour", "Arjun Mehta", "Camila Costa", "Tomas Novak",
+        "Hana Suzuki", "Elias Muller", "Zara Khan", "Gabriel Santos", "Chloe Martin",
+        "Diego Reyes", "Nadia Ivanova", "Ethan Brooks", "Aisha Rahman", "Viktor Sokolov",
+        "Lucia Fernandez", "Kenji Mori", "Mila Jovanovic", "Adam Kowalski", "Ingrid Larsen",
+        "Rafael Oliveira", "Noor Al-Farsi", "Finn Andersen", "Carmen Ruiz", "Wei Zhang",
+        "Sofia Dimitrova", "Marco Conti", "Anika Sharma", "Theo Williams", "Layla Nasser",
+        "Pablo Herrera", "Grace Park", "Anton Volkov", "Sara Lindberg", "Andre Moreau",
+        "Farah Aziz", "Oliver Bennett", "Noura Salem", "Min-jun Choi", "Valentina Rojas",
+        "Emil Fischer", "Kaito Nakamura", "Teresa Costa", "Mikhail Orlov", "Rina Sato",
+        "Amir Hosseini", "Olivia Clark", "Yusuf Demir", "Charlotte Dubois", "Pedro Almeida",
+        "Ayla Yilmaz", "Lucas Pereira", "Elif Kaya", "Sora Kim", "James Wilson",
       ];
-      const visibleCount = 4;
+      const locations = [
+        "London, United Kingdom", "Sao Paulo, Brazil", "Singapore, Singapore", "Toronto, Canada",
+        "Milan, Italy", "Berlin, Germany", "Tokyo, Japan", "Dubai, United Arab Emirates",
+        "Madrid, Spain", "Zurich, Switzerland", "Paris, France", "Sydney, Australia",
+        "Seoul, South Korea", "Amsterdam, Netherlands", "Stockholm, Sweden", "Warsaw, Poland",
+        "Bangkok, Thailand", "Mexico City, Mexico", "Santiago, Chile", "Buenos Aires, Argentina",
+        "Istanbul, Turkey", "Lisbon, Portugal", "Prague, Czechia", "Vienna, Austria",
+        "Copenhagen, Denmark", "Auckland, New Zealand", "Kuala Lumpur, Malaysia", "Manila, Philippines",
+        "Jakarta, Indonesia", "Riyadh, Saudi Arabia", "Muscat, Oman", "Cape Town, South Africa",
+        "Nairobi, Kenya", "Cairo, Egypt", "Casablanca, Morocco", "Doha, Qatar",
+        "Reykjavik, Iceland", "Helsinki, Finland", "Brussels, Belgium", "Athens, Greece",
+        "Budapest, Hungary", "Tbilisi, Georgia", "Yerevan, Armenia", "Baku, Azerbaijan",
+        "Almaty, Kazakhstan", "Tashkent, Uzbekistan", "Kathmandu, Nepal", "Colombo, Sri Lanka",
+        "Ho Chi Minh City, Vietnam", "Phnom Penh, Cambodia", "Tallinn, Estonia", "Riga, Latvia",
+        "Vilnius, Lithuania", "Bucharest, Romania", "Sofia, Bulgaria", "Belgrade, Serbia",
+        "Zagreb, Croatia", "Ljubljana, Slovenia", "Luxembourg, Luxembourg", "Panama City, Panama",
+      ];
+      const visibleCount = 6;
       const activityList = document.getElementById("liveActivityList");
       const usd = new Intl.NumberFormat("en-US", {
         style: "currency",
         currency: "USD",
         minimumFractionDigits: 2,
       });
-      let firstActivityIndex = 0;
+      const walletAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+
+      function shuffle(items) {
+        const shuffled = items.slice();
+        for (let index = shuffled.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+        }
+        return shuffled;
+      }
+
+      function createQueue(source) {
+        return { source, items: shuffle(source()), lastUsed: null };
+      }
+
+      function takeNext(queue) {
+        if (queue.items.length === 0) {
+          queue.items = shuffle(queue.source());
+          const lastIndex = queue.items.length - 1;
+          if (queue.items.length > 1 && queue.items[lastIndex] === queue.lastUsed) {
+            [queue.items[0], queue.items[lastIndex]] = [queue.items[lastIndex], queue.items[0]];
+          }
+        }
+        queue.lastUsed = queue.items.pop();
+        return queue.lastUsed;
+      }
+
+      function randomChars(length, alphabet) {
+        let value = "";
+        for (let index = 0; index < length; index += 1) {
+          value += alphabet[Math.floor(Math.random() * alphabet.length)];
+        }
+        return value;
+      }
+
+      function createWalletPool() {
+        const wallets = new Set();
+        while (wallets.size < investorNames.length) {
+          const format = Math.floor(Math.random() * 3);
+          const address = format === 0
+            ? `T${randomChars(3, walletAlphabet)}...${randomChars(4, walletAlphabet)}`
+            : format === 1
+              ? `0x${randomChars(3, "0123456789abcdef")}...${randomChars(4, "0123456789abcdef")}`
+              : `bc1${randomChars(3, walletAlphabet)}...${randomChars(4, walletAlphabet)}`;
+          wallets.add(address);
+        }
+        return Array.from(wallets);
+      }
+
+      const nameQueue = createQueue(() => investorNames);
+      const locationQueue = createQueue(() => locations);
+      const walletQueue = createQueue(createWalletPool);
 
       function createActivityRow(activity) {
         const row = document.createElement("article");
@@ -340,22 +414,63 @@
         return row;
       }
 
-      function rotateActivity() {
-        activityList.classList.add("is-updating");
-        window.setTimeout(() => {
-          const rows = document.createDocumentFragment();
-          for (let offset = 0; offset < visibleCount; offset += 1) {
-            const index = (firstActivityIndex + offset) % activities.length;
-            rows.append(createActivityRow(activities[index]));
-          }
-          activityList.replaceChildren(rows);
-          activityList.classList.remove("is-updating");
-          firstActivityIndex = (firstActivityIndex + 1) % activities.length;
-        }, 180);
+      function createActivity(ageMinutes) {
+        return {
+          type: Math.random() < 0.5 ? "Deposit" : "Withdrawal",
+          name: takeNext(nameQueue),
+          location: takeNext(locationQueue),
+          amount: Math.round(350 + Math.random() * (14800 - 350)),
+          wallet: takeNext(walletQueue),
+          time: ageMinutes === 0 ? "Just now" : `${ageMinutes} mins ago`,
+        };
       }
 
-      rotateActivity();
-      window.setInterval(rotateActivity, 4500);
+      function addNewestActivity() {
+        const previousRows = Array.from(activityList.children);
+        const previousPositions = new Map(
+          previousRows.map((row) => [row, row.getBoundingClientRect().top]),
+        );
+        const newestRow = createActivityRow(createActivity(0));
+        newestRow.classList.add("activity-item--entering");
+        activityList.prepend(newestRow);
+        const oldestRow = activityList.lastElementChild;
+        oldestRow.classList.add("activity-item--leaving");
+
+        Array.from(activityList.children).slice(1, -1).forEach((row) => {
+          const previousTop = previousPositions.get(row);
+          const offset = previousTop - row.getBoundingClientRect().top;
+          row.style.transition = "none";
+          row.style.transform = `translateY(${offset}px)`;
+        });
+
+        window.requestAnimationFrame(() => {
+          Array.from(activityList.children).forEach((row) => {
+            row.style.transition = "";
+            row.classList.add("activity-item--motion-ready");
+            row.style.transform = "";
+            row.classList.remove("activity-item--entering");
+          });
+          window.setTimeout(() => {
+            oldestRow.remove();
+            Array.from(activityList.children).forEach((row) => {
+              row.classList.remove("activity-item--motion-ready");
+              row.style.transition = "";
+            });
+          }, 240);
+        });
+      }
+
+      const initialRows = document.createDocumentFragment();
+      for (let index = 0; index < visibleCount; index += 1) {
+        initialRows.append(createActivityRow(createActivity(index * 2)));
+      }
+      activityList.replaceChildren(initialRows);
+
+      window.setInterval(() => {
+        if (activityList.children.length === visibleCount) {
+          addNewestActivity();
+        }
+      }, 4500);
     })();
   </script>
 
