@@ -141,6 +141,48 @@ def hash_reset_code(code: str) -> str:
     return hmac.new(secret_bytes, code.encode(), hashlib.sha256).hexdigest()
 
 
+def ensure_password_reset_schema(cur):
+    def load_columns():
+        cur.execute("""
+            SELECT column_name, character_maximum_length
+            FROM information_schema.columns
+            WHERE table_schema = current_schema() AND table_name = 'users';
+        """)
+        return {row["column_name"]: row for row in cur.fetchall()}
+
+    columns = load_columns()
+    required_contact_columns = {"id", "email", "phone"}
+    missing_contact_columns = required_contact_columns - columns.keys()
+    if missing_contact_columns:
+        raise RuntimeError(
+            "Password-reset schema is missing required users columns: "
+            + ", ".join(sorted(missing_contact_columns))
+        )
+
+    reset_column_definitions = {
+        "reset_code": "VARCHAR(255)",
+        "reset_expiry": "TIMESTAMP",
+        "reset_attempts": "INTEGER NOT NULL DEFAULT 0",
+    }
+    for column, definition in reset_column_definitions.items():
+        if column not in columns:
+            cur.execute(f"ALTER TABLE users ADD COLUMN {column} {definition};")
+
+    if "reset_code" not in columns or "reset_expiry" not in columns or "reset_attempts" not in columns:
+        columns = load_columns()
+    if set(reset_column_definitions) - columns.keys():
+        raise RuntimeError("Unable to initialize password-reset columns on users.")
+
+    code_column_length = columns["reset_code"].get("character_maximum_length")
+    if code_column_length is not None and code_column_length < 64:
+        cur.execute("ALTER TABLE users ALTER COLUMN reset_code TYPE VARCHAR(255);")
+        cur.execute("""
+            UPDATE users
+            SET reset_code = NULL, reset_expiry = NULL, reset_attempts = 0
+            WHERE reset_code IS NOT NULL AND reset_code !~ '^[a-f0-9]{64}$';
+        """)
+
+
 def get_crypto_rates():
     """Return cached USD crypto rates, falling back safely if the public API is unavailable."""
     now = time.monotonic()
@@ -761,6 +803,7 @@ def api_forgot_request():
         return jsonify({"error": "Password reset is temporarily unavailable. Please try again."}), 503
     try:
         with conn.cursor() as cur:
+            ensure_password_reset_schema(cur)
             if method == "email":
                 cur.execute("SELECT id FROM users WHERE LOWER(email) = LOWER(%s);", (identifier.lower(),))
             else:
@@ -834,9 +877,11 @@ def api_forgot_reset():
         app.logger.exception("Password-reset code hashing is not configured.")
         return jsonify({"error": "Password reset is temporarily unavailable. Please try again."}), 503
 
-    conn = get_db()
+    conn = None
     try:
+        conn = get_db()
         with conn.cursor() as cur:
+            ensure_password_reset_schema(cur)
             if method == "email":
                 cur.execute(
                     "SELECT id, reset_code, reset_expiry, reset_attempts FROM users WHERE LOWER(email) = LOWER(%s) FOR UPDATE;",
@@ -858,10 +903,11 @@ def api_forgot_reset():
                 )
                 conn.commit()
                 return jsonify({"error": "Reset code has expired."}), 400
-            if user["reset_attempts"] >= 5:
+            attempts_used = user.get("reset_attempts") or 0
+            if attempts_used >= 5:
                 return jsonify({"error": "Too many invalid attempts. Request a new reset code."}), 429
             if not secrets.compare_digest(user["reset_code"], expected_code_hash):
-                attempts = user["reset_attempts"] + 1
+                attempts = attempts_used + 1
                 if attempts >= 5:
                     cur.execute(
                         "UPDATE users SET reset_code = NULL, reset_expiry = NULL, reset_attempts = 0 WHERE id = %s;",
@@ -883,8 +929,15 @@ def api_forgot_reset():
             create_alert(cur, user["id"], "Password Changed", "Your account password was updated.")
         conn.commit()
         return jsonify({"message": "Password updated successfully."})
+    except Exception:
+        app.logger.exception("Password reset verification failed.")
+        return jsonify({"error": "Password reset is temporarily unavailable. Please try again."}), 503
     finally:
-        conn.close()
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                app.logger.exception("Unable to close password-reset verification connection.")
 
 
 # ==========================================
