@@ -290,6 +290,9 @@ def init_db():
                     bonus_unlocked BOOLEAN NOT NULL DEFAULT FALSE,
                     referral_code VARCHAR(24),
                     referred_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                    referral_bonus_paid BOOLEAN NOT NULL DEFAULT TRUE,
+                    withdrawal_password_hash TEXT,
+                    withdrawal_password_updated_at TIMESTAMP,
                     reset_code VARCHAR(255),
                     reset_expiry TIMESTAMP,
                     reset_attempts INTEGER NOT NULL DEFAULT 0,
@@ -302,6 +305,9 @@ def init_db():
             cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS bonus_unlocked BOOLEAN NOT NULL DEFAULT FALSE;")
             cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code VARCHAR(24);")
             cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_bonus_paid BOOLEAN NOT NULL DEFAULT TRUE;")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS withdrawal_password_hash TEXT;")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS withdrawal_password_updated_at TIMESTAMP;")
             cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_code VARCHAR(255);")
             cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_expiry TIMESTAMP;")
             cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_attempts INTEGER NOT NULL DEFAULT 0;")
@@ -340,6 +346,17 @@ def init_db():
                 );
             """)
 
+            cur.execute("""
+                UPDATE users
+                SET referral_bonus_paid = FALSE
+                WHERE referred_by_user_id IS NOT NULL
+                  AND referral_bonus_paid = TRUE
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM deposits
+                      WHERE deposits.user_id = users.id AND deposits.status = 'Approved'
+                  );
+            """)
             cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS crypto_amount NUMERIC(30, 12);")
             cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS crypto_symbol VARCHAR(12);")
             cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS approved_at TIMESTAMP;")
@@ -584,12 +601,7 @@ def classify_tier(amount: Decimal):
 
 
 def registration_bonus_for_plan(plan):
-    plan_minimums = {
-        "Standard": Decimal("100.00"),
-        "Pro": Decimal("2000.00"),
-        "VIP": Decimal("10000.00"),
-    }
-    return (plan_minimums[plan] * Decimal("0.05")).quantize(Decimal("0.01"))
+    return Decimal("5.00")
 
 
 def get_current_user(cur):
@@ -759,17 +771,19 @@ def api_register():
                 return jsonify({"error": str(error)}), 400
             pw_hash = generate_password_hash(password)
             referral_code_for_user = generate_referral_code(cur)
+            signup_bonus = registration_bonus_for_plan(preferred_plan)
             cur.execute("""
                 INSERT INTO users (
                     full_name, email, phone, password_hash, country, preferred_plan,
-                    registration_bonus, referral_code, referred_by_user_id
+                    registration_bonus, bonus_balance, referral_code, referred_by_user_id,
+                    referral_bonus_paid
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING id, full_name, email, phone, country, preferred_plan,
                           registration_bonus, bonus_balance, bonus_unlocked, referral_code;
             """, (
                 full_name, email, phone, pw_hash, country, preferred_plan,
-                registration_bonus_for_plan(preferred_plan), referral_code_for_user, referrer_id,
+                Decimal("0.00"), signup_bonus, referral_code_for_user, referrer_id, referrer_id is None,
             ))
             user = cur.fetchone()
             create_alert(cur, user["id"], "Welcome to Veltrix Capital", "Account created. Minimum deposit is $100.")
@@ -1062,7 +1076,13 @@ def api_dashboard():
                 withdrawal["created_at"] = dashboard_timestamp(withdrawal.get("created_at"))
 
             user.pop("password_hash", None)
-            for private_field in ("reset_code", "reset_expiry", "referred_by_user_id"):
+            for private_field in (
+                "reset_code",
+                "reset_expiry",
+                "referred_by_user_id",
+                "referral_bonus_paid",
+                "withdrawal_password_hash",
+            ):
                 user.pop(private_field, None)
             balance_fields = ("available_balance", "total_invested", "accumulated_profit")
             for field in balance_fields:
@@ -1072,6 +1092,9 @@ def api_dashboard():
             user["registration_bonus"] = dashboard_number(user.get("registration_bonus"))
             user["bonus_balance"] = dashboard_number(user.get("bonus_balance"))
             user["created_at"] = dashboard_timestamp(user.get("created_at"))
+            user["withdrawal_password_updated_at"] = dashboard_timestamp(
+                user.get("withdrawal_password_updated_at")
+            )
             payload["user"] = user
             payload["balances"] = {
                 field: user[field]
@@ -1284,7 +1307,13 @@ def api_withdraw():
     if not user_id:
         return jsonify({"error": "Sign in to request a withdrawal."}), 401
 
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Enter valid withdrawal details."}), 400
+    withdrawal_password = data.get("withdrawal_password")
+    if not isinstance(withdrawal_password, str) or not withdrawal_password or len(withdrawal_password) > 128:
+        return jsonify({"error": "Enter your withdrawal password."}), 400
+
     try:
         amount = Decimal(str(data.get("amount", "0"))).quantize(
             Decimal("0.01"),
@@ -1304,10 +1333,21 @@ def api_withdraw():
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT id FROM users WHERE id = %s;", (user_id,))
+            cur.execute("""
+                SELECT id, withdrawal_password_hash
+                FROM users
+                WHERE id = %s
+                FOR UPDATE;
+            """, (user_id,))
             user = cur.fetchone()
             if not user:
                 return jsonify({"error": "User account not found."}), 404
+            if not user.get("withdrawal_password_hash"):
+                return jsonify({
+                    "error": "Set a withdrawal password in Security settings before requesting a withdrawal."
+                }), 400
+            if not check_password_hash(user["withdrawal_password_hash"], withdrawal_password):
+                return jsonify({"error": "Your withdrawal password is incorrect."}), 403
 
             cur.execute("""
                 SELECT id, amount, daily_rate, tier_name, lock_days, status, approved_at, unlock_at, created_at
@@ -1340,7 +1380,7 @@ def api_withdraw():
             reserved = Decimal(str(cur.fetchone()["reserved"] or "0"))
             available_profit = max(Decimal("0.00"), Decimal(str(accrued_profit)) - reserved)
             cur.execute("""
-                SELECT bonus_balance,
+                SELECT bonus_balance, bonus_unlocked,
                        COALESCE((
                            SELECT SUM(bonus_amount) FROM withdrawals
                            WHERE user_id = %s AND status = 'Pending'
@@ -1354,7 +1394,7 @@ def api_withdraw():
                 Decimal("0.00"),
                 Decimal(str(bonus_data["bonus_balance"] or "0"))
                 - Decimal(str(bonus_data["reserved_bonus"] or "0")),
-            )
+            ) if bonus_data["bonus_unlocked"] else Decimal("0.00")
             if amount > available_profit + available_bonus:
                 return jsonify({
                     "error": "Withdrawal amount exceeds your unlocked profit and bonus balance."
@@ -1416,6 +1456,85 @@ def api_update_profile():
             create_alert(cur, user["id"], "Profile Updated", "Your profile information was saved.")
         conn.commit()
         return jsonify({"message": "Profile updated."})
+    finally:
+        conn.close()
+
+
+@app.route("/api/withdrawal-password", methods=["POST"])
+def api_update_withdrawal_password():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"error": "Sign in to update your withdrawal password."}), 401
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Enter valid password details."}), 400
+
+    current_account_password = data.get("current_account_password")
+    current_withdrawal_password = data.get("current_withdrawal_password")
+    new_password = data.get("new_password")
+    confirm_password = data.get("confirm_password")
+    password_fields = (
+        current_account_password,
+        current_withdrawal_password,
+        new_password,
+        confirm_password,
+    )
+    if any(value is not None and not isinstance(value, str) for value in password_fields):
+        return jsonify({"error": "Password fields must contain text."}), 400
+    current_account_password = current_account_password or ""
+    current_withdrawal_password = current_withdrawal_password or ""
+    if not isinstance(new_password, str) or len(new_password) < 8 or len(new_password) > 128:
+        return jsonify({"error": "Withdrawal password must be between 8 and 128 characters."}), 400
+    if confirm_password != new_password:
+        return jsonify({"error": "Withdrawal passwords do not match."}), 400
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT password_hash, withdrawal_password_hash
+                FROM users
+                WHERE id = %s
+                FOR UPDATE;
+            """, (user_id,))
+            user = cur.fetchone()
+            if not user:
+                return jsonify({"error": "User account not found."}), 404
+
+            valid_account_password = bool(current_account_password) and check_password_hash(
+                user["password_hash"],
+                current_account_password,
+            )
+            current_withdrawal_hash = user.get("withdrawal_password_hash")
+            valid_withdrawal_password = (
+                bool(current_withdrawal_password)
+                and bool(current_withdrawal_hash)
+                and check_password_hash(current_withdrawal_hash, current_withdrawal_password)
+            )
+            if current_withdrawal_hash:
+                if not (valid_account_password or valid_withdrawal_password):
+                    return jsonify({
+                        "error": "Enter your current account password or current withdrawal password."
+                    }), 403
+            elif not valid_account_password:
+                return jsonify({
+                    "error": "Enter your current account password to set a withdrawal password."
+                }), 403
+
+            cur.execute("""
+                UPDATE users
+                SET withdrawal_password_hash = %s,
+                    withdrawal_password_updated_at = CURRENT_TIMESTAMP
+                WHERE id = %s
+                RETURNING withdrawal_password_updated_at;
+            """, (generate_password_hash(new_password), user_id))
+            updated = cur.fetchone()
+        conn.commit()
+        return jsonify({
+            "message": "Withdrawal password updated.",
+            "updated_at": dashboard_timestamp(updated["withdrawal_password_updated_at"]),
+        })
     finally:
         conn.close()
 
@@ -1694,25 +1813,35 @@ def api_review_deposit(deposit_id: int):
                         bonus_unlocked = TRUE
                     WHERE id = %s
                       AND preferred_plan = %s
-                      AND registration_bonus > 0;
+                      AND (registration_bonus > 0 OR bonus_balance > 0);
                 """, (dep["user_id"], dep["tier_name"]))
 
-                cur.execute("SELECT referred_by_user_id FROM users WHERE id = %s;", (dep["user_id"],))
+                cur.execute("""
+                    SELECT referred_by_user_id, referral_bonus_paid
+                    FROM users
+                    WHERE id = %s
+                    FOR UPDATE;
+                """, (dep["user_id"],))
                 referee = cur.fetchone()
-                if referee and referee["referred_by_user_id"]:
-                    referral_reward = (Decimal(str(dep["amount"])) * Decimal("0.03")).quantize(
-                        Decimal("0.01"),
-                        rounding=ROUND_HALF_UP,
-                    )
+                if (
+                    referee
+                    and referee["referred_by_user_id"]
+                    and not referee["referral_bonus_paid"]
+                ):
+                    referral_reward = Decimal("3.00")
                     cur.execute("""
                         UPDATE users SET bonus_balance = bonus_balance + %s
                         WHERE id = %s;
                     """, (referral_reward, referee["referred_by_user_id"]))
+                    cur.execute("""
+                        UPDATE users SET referral_bonus_paid = TRUE
+                        WHERE id = %s AND referral_bonus_paid = FALSE;
+                    """, (dep["user_id"],))
                     create_alert(
                         cur,
                         referee["referred_by_user_id"],
-                        "Referral Deposit Bonus",
-                        f"A referral deposit earned you a ${referral_reward:.2f} bonus.",
+                        "Referral Bonus",
+                        f"Your referred investor's first approved deposit earned you a ${referral_reward:.2f} bonus.",
                     )
                 create_alert(
                     cur,

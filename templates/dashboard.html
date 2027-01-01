@@ -660,13 +660,13 @@
         <div class="stat-card">
           <div class="stat-label">Bonus Balance</div>
           <div class="stat-value text-emerald" id="statBonusBalance">$0.00</div>
-          <div class="stat-sub" id="statBonusStatus">5% signup bonus unlocks after an approved deposit to your selected plan.</div>
+          <div class="stat-sub" id="statBonusStatus">Includes a $5 signup bonus and $3 referral rewards. A qualifying deposit is required; admin approval is needed to withdraw.</div>
         </div>
       </section>
 
       <section class="card referral-card">
         <h2>Referral Link</h2>
-        <p class="desc">Share your unique link. Earn a 3% bonus when a referred investor's deposit is approved.</p>
+        <p class="desc">Share your unique link. Earn a flat $3.00 bonus when a referred investor's first deposit is approved.</p>
         <p>Your referral code: <strong id="referralCodeDisplay">—</strong></p>
         <div class="wallet-row">
           <input id="referralLink" type="text" readonly aria-label="Your referral link" />
@@ -821,6 +821,16 @@
               data-i18n-placeholder="Enter your USDT / BTC / ETH wallet address" required />
           </div>
 
+          <div class="form-group">
+            <label for="withdrawPassword">Withdrawal Password</label>
+            <div class="password-field">
+              <input type="password" id="withdrawPassword" minlength="8" autocomplete="current-password"
+                placeholder="Enter your withdrawal password" required />
+              <button type="button" class="password-toggle" data-password-toggle aria-controls="withdrawPassword"
+                aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+
           <button type="submit" class="btn btn-gold" data-i18n="Submit for Admin Approval" style="padding: 0.78rem 1.3rem;">Submit for Admin Approval</button>
           <div id="withdrawFeedback" class="feedback" role="status" aria-live="polite"></div>
         </form>
@@ -902,6 +912,56 @@
           <div id="profileFeedback" class="feedback" role="status" aria-live="polite"></div>
         </form>
       </div>
+
+      <div class="card" style="max-width: 720px; margin-top: 1.25rem;">
+        <h2>Security / Withdrawal Password</h2>
+        <p class="desc">Set a separate password required for every withdrawal request. Verify with your account password when setting it, or use your account or current withdrawal password when changing it.</p>
+        <p class="stat-sub" id="withdrawalPasswordUpdated">No withdrawal password set.</p>
+
+        <form id="withdrawalPasswordForm" autocomplete="off">
+          <div class="form-group">
+            <label for="currentAccountPassword">Current Account Password</label>
+            <div class="password-field">
+              <input type="password" id="currentAccountPassword" autocomplete="current-password" />
+              <button type="button" class="password-toggle" data-password-toggle aria-controls="currentAccountPassword"
+                aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="currentWithdrawalPassword">Current Withdrawal Password (when changing)</label>
+            <div class="password-field">
+              <input type="password" id="currentWithdrawalPassword" autocomplete="current-password" />
+              <button type="button" class="password-toggle" data-password-toggle aria-controls="currentWithdrawalPassword"
+                aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="newWithdrawalPassword">New Withdrawal Password</label>
+              <div class="password-field">
+                <input type="password" id="newWithdrawalPassword" minlength="8" maxlength="128" autocomplete="new-password" required />
+                <button type="button" class="password-toggle" data-password-toggle aria-controls="newWithdrawalPassword"
+                  aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="confirmWithdrawalPassword">Confirm New Withdrawal Password</label>
+              <div class="password-field">
+                <input type="password" id="confirmWithdrawalPassword" minlength="8" maxlength="128" autocomplete="new-password" required />
+                <button type="button" class="password-toggle" data-password-toggle aria-controls="confirmWithdrawalPassword"
+                  aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="padding: 0.78rem 1.35rem;">Save Withdrawal Password</button>
+          <div id="withdrawalPasswordFeedback" class="feedback" role="status" aria-live="polite"></div>
+        </form>
+        <p class="stat-sub" style="margin-top: 0.8rem;">Forgot your login password? <a href="forgot-password.html">Reset it here</a>.</p>
+      </div>
     </section>
 
     <section id="tab-support" class="tab-panel" data-action-panel="support">
@@ -980,6 +1040,12 @@
     let currentDashboardDeposits = [];
     let currentDashboardWithdrawals = [];
     let supportMessagesRequestInProgress = false;
+
+    document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        button.textContent = button.getAttribute("aria-pressed") === "true" ? "Hide" : "Show";
+      });
+    });
 
     function renderSupportMessages(messages) {
       const thread = document.getElementById("supportMessages");
@@ -1128,9 +1194,15 @@
         document.getElementById("statAvailable").textContent = formatMoney(user.available_balance);
         document.getElementById("statInvested").textContent = formatMoney(user.total_invested);
         document.getElementById("statBonusBalance").textContent = formatMoney(user.bonus_balance || 0);
-        document.getElementById("statBonusStatus").textContent = Number(user.registration_bonus || 0) > 0
-          ? `5% signup bonus ${formatMoney(user.registration_bonus)} is locked until an approved ${user.preferred_plan} deposit.`
-          : "Available 5% signup bonus and 3% referral rewards.";
+        document.getElementById("statBonusStatus").textContent =
+          "Includes a $5 signup bonus and $3 referral rewards. A qualifying deposit is required; admin approval is needed to withdraw.";
+        const withdrawalPasswordUpdatedAt = user.withdrawal_password_updated_at
+          ? new Date(user.withdrawal_password_updated_at)
+          : null;
+        document.getElementById("withdrawalPasswordUpdated").textContent =
+          withdrawalPasswordUpdatedAt && !Number.isNaN(withdrawalPasswordUpdatedAt.getTime())
+            ? `Last updated: ${withdrawalPasswordUpdatedAt.toLocaleString()}`
+            : "No withdrawal password set.";
         const referralLink = document.getElementById("referralLink");
         document.getElementById("referralCodeDisplay").textContent = user.referral_code || "Unavailable";
         referralLink.value = user.referral_code
@@ -1375,6 +1447,10 @@
       document.getElementById("statAvailable").textContent = "$0.00";
       document.getElementById("statInvested").textContent = "$0.00";
       document.getElementById("statProfit").textContent = "$0.00";
+      document.getElementById("statBonusBalance").textContent = "$0.00";
+      document.getElementById("statBonusStatus").textContent =
+        "Includes a $5 signup bonus and $3 referral rewards. A qualifying deposit is required; admin approval is needed to withdraw.";
+      document.getElementById("withdrawalPasswordUpdated").textContent = "No withdrawal password set.";
       window.setTranslatedText(document.getElementById("statTierRate"), "No active plan");
       window.setTranslatedText(document.getElementById("statLockStatus"), "No active lock");
       window.setTranslatedText(document.getElementById("statUnlockTimer"), "No active lock");
@@ -1892,8 +1968,9 @@
       const amount = Number(document.getElementById("withdrawAmount").value);
       const depositId = document.getElementById("withdrawDeposit").value;
       const walletAddress = document.getElementById("withdrawWallet").value.trim();
-      if (!depositId || !Number.isFinite(amount) || amount <= 0 || !walletAddress) {
-        window.showStatusMessage(fb, "Select an unlocked plan and enter a valid amount and wallet.", "error");
+      const withdrawalPassword = document.getElementById("withdrawPassword").value;
+      if (!depositId || !Number.isFinite(amount) || amount <= 0 || !walletAddress || !withdrawalPassword) {
+        window.showStatusMessage(fb, "Select an unlocked plan and enter a valid amount, wallet, and withdrawal password.", "error");
         return;
       }
 
@@ -1907,6 +1984,7 @@
             deposit_id: depositId,
             amount,
             wallet_address: walletAddress,
+            withdrawal_password: withdrawalPassword,
           }),
         });
         const result = await response.json().catch(() => ({}));
@@ -1922,6 +2000,7 @@
         console.error("Withdrawal request failed:", error);
         window.showStatusMessage(fb, "Unable to submit withdrawal request. Please try again.", "error");
       } finally {
+        document.getElementById("withdrawPassword").value = "";
         window.setButtonLoading(submitButton, false);
       }
     });
@@ -1992,6 +2071,35 @@
       } catch (error) {
         console.error("Unable to save profile:", error);
         window.showStatusMessage(feedback, error.message || "Unable to save profile changes.", "error");
+      } finally {
+        window.setButtonLoading(submitButton, false);
+      }
+    });
+
+    document.getElementById("withdrawalPasswordForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const submitButton = this.querySelector('button[type="submit"]');
+      const feedback = document.getElementById("withdrawalPasswordFeedback");
+      window.setButtonLoading(submitButton, true, "Saving...");
+      try {
+        const response = await fetch("/api/withdrawal-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            current_account_password: document.getElementById("currentAccountPassword").value,
+            current_withdrawal_password: document.getElementById("currentWithdrawalPassword").value,
+            new_password: document.getElementById("newWithdrawalPassword").value,
+            confirm_password: document.getElementById("confirmWithdrawalPassword").value,
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Unable to update withdrawal password.");
+        this.reset();
+        window.showStatusMessage(feedback, result.message || "Withdrawal password updated.", "success");
+        await loadDashboardSummary();
+      } catch (error) {
+        window.showStatusMessage(feedback, error.message || "Unable to update withdrawal password.", "error");
       } finally {
         window.setButtonLoading(submitButton, false);
       }
