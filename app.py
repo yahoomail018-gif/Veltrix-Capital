@@ -92,18 +92,25 @@ def normalize_and_validate_phone(country: str, raw_phone: str):
 def dispatch_otp(channel: str, destination: str, code: str, purpose: str):
     """Deliver one-time codes only through a configured, verified contact channel."""
     smtp_host = os.getenv("SMTP_HOST")
-    if channel == "email" and smtp_host:
-        msg = EmailMessage()
-        msg["Subject"] = f"Veltrix Capital {purpose} Code"
-        msg["From"] = os.getenv("SMTP_FROM", "no-reply@veltrixcapital.com")
-        msg["To"] = destination
-        msg.set_content(f"Your Veltrix Capital verification code is {code}. It expires in 10 minutes.")
-        with smtplib.SMTP(smtp_host, int(os.getenv("SMTP_PORT", "587"))) as server:
-            server.starttls()
-            if os.getenv("SMTP_USER"):
-                server.login(os.getenv("SMTP_USER"), os.getenv("SMTP_PASS", ""))
-            server.send_message(msg)
-        return "sent", None
+    smtp_enabled = (os.getenv("ENABLE_SMTP_RESET") or "").strip().lower() == "true"
+    if channel == "email":
+        if not smtp_enabled or not smtp_host:
+            return "unavailable", None
+        try:
+            msg = EmailMessage()
+            msg["Subject"] = f"Veltrix Capital {purpose} Code"
+            msg["From"] = os.getenv("SMTP_FROM", "no-reply@veltrixcapital.com")
+            msg["To"] = destination
+            msg.set_content(f"Your Veltrix Capital verification code is {code}. It expires in 10 minutes.")
+            with smtplib.SMTP(smtp_host, int(os.getenv("SMTP_PORT", "587")), timeout=10) as server:
+                server.starttls()
+                if os.getenv("SMTP_USER"):
+                    server.login(os.getenv("SMTP_USER"), os.getenv("SMTP_PASS", ""))
+                server.send_message(msg)
+            return "sent", None
+        except Exception:
+            app.logger.exception("SMTP password-reset delivery failed.")
+            return "failed", None
 
     if channel == "phone":
         account_sid = os.getenv("TWILIO_ACCOUNT_SID")
@@ -125,10 +132,14 @@ def dispatch_otp(channel: str, destination: str, code: str, purpose: str):
                 },
                 method="POST",
             )
-            with urllib.request.urlopen(sms_request, timeout=10) as response:
-                if not 200 <= response.status < 300:
-                    raise RuntimeError("SMS provider rejected the verification message.")
-            return "sent", None
+            try:
+                with urllib.request.urlopen(sms_request, timeout=10) as response:
+                    if not 200 <= response.status < 300:
+                        raise RuntimeError("SMS provider rejected the verification message.")
+                return "sent", None
+            except Exception:
+                app.logger.exception("SMS password-reset delivery failed.")
+                return "failed", None
 
     return "unavailable", None
 
@@ -823,16 +834,22 @@ def api_forgot_request():
 
         try:
             delivery_status, _ = dispatch_otp(method, identifier, code, "Password Reset")
-            if delivery_status != "sent":
-                raise RuntimeError(f"No {method} delivery provider is configured.")
         except Exception:
-            app.logger.exception("Unable to deliver password reset code.")
-            with conn.cursor() as cur:
-                cur.execute(
-                    "UPDATE users SET reset_code = NULL, reset_expiry = NULL WHERE id = %s;",
-                    (user["id"],),
-                )
-            conn.commit()
+            app.logger.exception("Password-reset delivery unexpectedly failed.")
+            delivery_status = "failed"
+        if delivery_status != "sent":
+            try:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "UPDATE users SET reset_code = NULL, reset_expiry = NULL, reset_attempts = 0 WHERE id = %s;",
+                        (user["id"],),
+                    )
+                conn.commit()
+            except Exception:
+                app.logger.exception("Unable to clear an undelivered password-reset code.")
+                return jsonify({
+                    "error": "Password reset is temporarily unavailable. Please try again."
+                }), 503
             return jsonify({
                 "error": f"Unable to deliver the reset code by {method}. Please try again later."
             }), 503
