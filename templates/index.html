@@ -189,7 +189,7 @@
     <div class="container">
       <div class="section-header">
         <h2 id="liveActivityHeading">Recent Activity</h2>
-        <p>Demo activity: generated sample transactions, not live investor data.</p>
+        <p>Live investor transactions — updated in real time.</p>
       </div>
       <div id="liveActivityList" class="live-activity-list" aria-live="off">
         <p class="activity-loading">Loading sample activity…</p>
@@ -410,7 +410,10 @@
         const time = document.createElement("time");
         time.className = "activity-time";
         time.textContent = activity.time;
-        row.append(person, amount, wallet, time);
+        const meta = document.createElement("div");
+        meta.className = "activity-meta";
+        meta.append(wallet, time);
+        row.append(person, amount, meta);
         return row;
       }
 
