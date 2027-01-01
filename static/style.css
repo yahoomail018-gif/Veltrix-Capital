@@ -359,6 +359,143 @@ canvas {
   color: var(--text-muted);
 }
 
+.live-activity-section {
+  padding: 4rem 0;
+  background: #0F172A;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: #CBD5E1;
+}
+
+.live-activity-section .section-header h2 {
+  color: #FFFFFF;
+}
+
+.live-activity-section .section-header p {
+  color: #CBD5E1;
+}
+
+.live-activity-list {
+  display: grid;
+  gap: 0.75rem;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.live-activity-list.is-updating {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.activity-loading {
+  color: #CBD5E1;
+  text-align: center;
+}
+
+.activity-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(100px, 0.7fr) minmax(130px, 1fr) minmax(100px, 0.45fr);
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: #1E293B;
+  color: #CBD5E1;
+}
+
+.activity-person {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.activity-type {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.activity-type--deposit {
+  background: rgba(16, 185, 129, 0.16);
+  color: #86EFAC;
+}
+
+.activity-type--withdrawal {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93C5FD;
+}
+
+.activity-person-copy {
+  display: grid;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.activity-person-copy strong {
+  overflow: hidden;
+  color: #FFFFFF;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-person-copy small {
+  color: #CBD5E1;
+  font-size: 0.78rem;
+}
+
+.activity-amount {
+  color: #FFFFFF;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.activity-wallet {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.activity-wallet code {
+  color: #CBD5E1;
+  font-size: 0.82rem;
+}
+
+.activity-time {
+  color: #CBD5E1;
+  font-size: 0.8rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .activity-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding: 0.85rem;
+  }
+
+  .activity-amount {
+    text-align: right;
+  }
+
+  .activity-wallet {
+    grid-column: 1;
+  }
+
+  .activity-time {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-activity-list {
+    transition: none;
+  }
+}
+
 /* Calculator */
 .calc-box {
   background: var(--bg-card);

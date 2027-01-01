@@ -185,6 +185,18 @@
     </div>
   </section>
 
+  <section id="live-activity" class="live-activity-section" aria-labelledby="liveActivityHeading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="liveActivityHeading">Recent Activity</h2>
+        <p>Illustrative sample activity only — these entries are not live investor transactions.</p>
+      </div>
+      <div id="liveActivityList" class="live-activity-list" aria-live="off">
+        <p class="activity-loading">Loading sample activity…</p>
+      </div>
+    </div>
+  </section>
+
   <!-- How Your Money Makes Profit (Layman Explanation) -->
   <section id="how-it-works" class="section">
     <div class="container">
@@ -271,6 +283,81 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1-4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8m-8 3h5"/></svg><span>Support</span>
     </a>
   </nav>
+
+  <script>
+    (() => {
+      const activities = [
+        { type: "Deposit", name: "Ava Morgan", location: "London, United Kingdom", amount: 1250, wallet: "TQn9...4xKp", time: "Just now" },
+        { type: "Withdrawal", name: "Mateo Silva", location: "Sao Paulo, Brazil", amount: 840, wallet: "0x7a3...9f2e", time: "2 mins ago" },
+        { type: "Deposit", name: "Priya Nair", location: "Singapore, Singapore", amount: 3200, wallet: "bc1q...8mV2", time: "4 mins ago" },
+        { type: "Withdrawal", name: "Liam Chen", location: "Toronto, Canada", amount: 675, wallet: "TQ8b...2wJc", time: "7 mins ago" },
+        { type: "Deposit", name: "Sofia Rossi", location: "Milan, Italy", amount: 10000, wallet: "0x91c...5a0d", time: "9 mins ago" },
+        { type: "Withdrawal", name: "Noah Weber", location: "Berlin, Germany", amount: 410, wallet: "bc1p...3rH7", time: "12 mins ago" },
+        { type: "Deposit", name: "Yuki Tanaka", location: "Tokyo, Japan", amount: 2000, wallet: "TQ5d...7nQa", time: "15 mins ago" },
+        { type: "Withdrawal", name: "Maya Patel", location: "Dubai, United Arab Emirates", amount: 950, wallet: "0xb42...1e6c", time: "18 mins ago" },
+      ];
+      const visibleCount = 4;
+      const activityList = document.getElementById("liveActivityList");
+      const usd = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+      });
+      let firstActivityIndex = 0;
+
+      function createActivityRow(activity) {
+        const row = document.createElement("article");
+        row.className = "activity-item";
+
+        const person = document.createElement("div");
+        person.className = "activity-person";
+        const badge = document.createElement("span");
+        badge.className = `activity-type activity-type--${activity.type.toLowerCase()}`;
+        badge.textContent = activity.type;
+        const personCopy = document.createElement("span");
+        personCopy.className = "activity-person-copy";
+        const name = document.createElement("strong");
+        name.textContent = activity.name;
+        const location = document.createElement("small");
+        location.textContent = activity.location;
+        personCopy.append(name, location);
+        person.append(badge, personCopy);
+
+        const amount = document.createElement("strong");
+        amount.className = "activity-amount";
+        amount.textContent = usd.format(activity.amount);
+
+        const wallet = document.createElement("div");
+        wallet.className = "activity-wallet";
+        const walletCode = document.createElement("code");
+        walletCode.textContent = activity.wallet;
+        wallet.append(walletCode);
+
+        const time = document.createElement("time");
+        time.className = "activity-time";
+        time.textContent = activity.time;
+        row.append(person, amount, wallet, time);
+        return row;
+      }
+
+      function rotateActivity() {
+        activityList.classList.add("is-updating");
+        window.setTimeout(() => {
+          const rows = document.createDocumentFragment();
+          for (let offset = 0; offset < visibleCount; offset += 1) {
+            const index = (firstActivityIndex + offset) % activities.length;
+            rows.append(createActivityRow(activities[index]));
+          }
+          activityList.replaceChildren(rows);
+          activityList.classList.remove("is-updating");
+          firstActivityIndex = (firstActivityIndex + 1) % activities.length;
+        }, 180);
+      }
+
+      rotateActivity();
+      window.setInterval(rotateActivity, 4500);
+    })();
+  </script>
 
   <!-- The shared script adds immediate loading feedback to in-app CTA navigation links. -->
   <script src="script.js"></script>

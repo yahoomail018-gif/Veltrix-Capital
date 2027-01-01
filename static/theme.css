@@ -137,6 +137,27 @@ body.home-page .footer-bottom {
   border-top-color: rgba(255, 255, 255, 0.14) !important;
 }
 
+#latestAlertBanner .latest-alert-copy p:not(.latest-alert-label) {
+  color: #FFFFFF !important;
+  background: #0F172A;
+  border-radius: 6px;
+  padding: 0.3rem 0.45rem;
+}
+
+#latestAlertBanner .latest-alert-copy time {
+  color: #FFFFFF !important;
+  display: inline-block;
+  background: #0F172A;
+  border-radius: 999px;
+  padding: 0.2rem 0.5rem;
+}
+
+#latestAlertBanner .btn {
+  background: #0F172A !important;
+  border-color: #0F172A !important;
+  color: #FFFFFF !important;
+}
+
 .auth-card,
 .card,
 .stat-card,
