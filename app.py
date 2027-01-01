@@ -152,6 +152,30 @@ def hash_reset_code(code: str) -> str:
     return hmac.new(secret_bytes, code.encode(), hashlib.sha256).hexdigest()
 
 
+def allow_local_reset_code_preview() -> bool:
+    if (os.getenv("DEV_SHOW_RESET_OTP", "true") or "").strip().lower() != "true":
+        return False
+
+    deployment_markers = (
+        "RENDER",
+        "RENDER_SERVICE_ID",
+        "DYNO",
+        "RAILWAY_ENVIRONMENT",
+        "VERCEL",
+        "K_SERVICE",
+        "AWS_LAMBDA_FUNCTION_NAME",
+    )
+    if any(os.getenv(marker) for marker in deployment_markers):
+        return False
+    environment_names = ("FLASK_ENV", "ENVIRONMENT")
+    if any((os.getenv(name) or "").strip().lower() in {"prod", "production"} for name in environment_names):
+        return False
+
+    remote_addr = request.remote_addr
+    host = urllib.parse.urlsplit(f"//{request.host}").hostname
+    return remote_addr in {"127.0.0.1", "::1"} and host in {"127.0.0.1", "localhost", "::1"}
+
+
 def ensure_password_reset_schema(cur):
     def load_columns():
         cur.execute("""
@@ -838,6 +862,12 @@ def api_forgot_request():
             app.logger.exception("Password-reset delivery unexpectedly failed.")
             delivery_status = "failed"
         if delivery_status != "sent":
+            if allow_local_reset_code_preview():
+                return jsonify({
+                    "message": "Local demo reset code generated. It expires in 10 minutes.",
+                    "delivery_status": "local-preview",
+                    "reset_code": code,
+                })
             try:
                 with conn.cursor() as cur:
                     cur.execute(

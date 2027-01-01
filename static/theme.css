@@ -200,6 +200,37 @@ select option {
   color: #64748b !important;
 }
 
+.reset-code-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  padding: 1rem;
+  border: 1px solid #86efac;
+  border-radius: 10px;
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.reset-code-content {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.reset-code-display code {
+  color: #064e3b;
+  font: 700 1.25rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.16em;
+}
+
+.reset-code-display button {
+  flex: 0 0 auto;
+  border-color: #059669 !important;
+  background: #059669 !important;
+  color: #ffffff !important;
+}
+
 .forgot-password-link {
   display: inline-block;
   margin-top: 0.45rem;
