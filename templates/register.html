@@ -9,6 +9,7 @@
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
   <link rel="stylesheet" href="/static/theme.css" />
+  <link rel="stylesheet" href="/static/language-picker.css" />
   <style>
     :root {
       --bg-main: #0b1120;
@@ -350,20 +351,24 @@
       <span class="brand-mark">V</span>
       <span>Veltrix <strong>Capital</strong></span>
     </div>
-    <a class="back-home-link" href="index.html">← Back to Home</a>
+    <select id="registerLanguage" class="language-select" data-language-selector aria-label="Select language"
+      data-i18n-aria-label="Select language">
+      <option value="en">English</option>
+    </select>
+    <a class="back-home-link" href="index.html">← <span data-i18n="Back to Home">Back to Home</span></a>
   </header>
 
   <main class="auth-wrapper">
     <div class="auth-card">
-      <h1>Create Investor Account</h1>
-      <p class="sub">Start investing globally from $100 across Standard, Pro, or VIP plans.</p>
+      <h1 data-i18n="Create Investor Account">Create Investor Account</h1>
+      <p class="sub" data-i18n="Start investing globally from $100 across Standard, Pro, or VIP plans.">Start investing globally from $100 across Standard, Pro, or VIP plans.</p>
 
       <!-- Keep all auth status messages at the top of the card, above the fields. -->
       <div id="statusBox" class="status-msg" role="alert" aria-live="polite"></div>
 
       <form id="registerForm" novalidate>
         <div class="form-group">
-          <label for="fullName">Full Name</label>
+          <label for="fullName" data-i18n="Full Name">Full Name</label>
           <div class="field-with-icon">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
             <input type="text" id="fullName" placeholder="e.g. Daniel Carter" required />
@@ -371,7 +376,7 @@
         </div>
 
         <div class="form-group">
-          <label for="email">Email Address</label>
+          <label for="email" data-i18n="Email Address">Email Address</label>
           <div class="field-with-icon">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
             <input type="email" id="email" placeholder="you@example.com" required />
@@ -379,7 +384,7 @@
         </div>
 
         <div class="form-group">
-          <label for="country">Country</label>
+          <label for="country" data-i18n="Country">Country</label>
           <select id="country" required>
             <option value="" selected disabled data-i18n="Choose your country">Choose your country</option>
             <!-- Group known countries by region; names are alphabetized within each group. -->
@@ -525,13 +530,13 @@
         </div>
 
         <div class="form-group" id="other-country-container" hidden>
-          <label for="other-country-group">Enter your country</label>
+          <label for="other-country-group" data-i18n="Enter your country">Enter your country</label>
           <input type="text" id="other-country-group" maxlength="80" autocomplete="country-name"
             placeholder="Enter your country" data-i18n-placeholder="Enter your country" />
         </div>
 
         <div class="form-group">
-          <label for="phone">Phone Number</label>
+          <label for="phone" data-i18n="Phone Number">Phone Number</label>
           <div class="field-with-icon">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10v18H7z"/><path d="M10 6h4m-3 12h2"/></svg>
             <input type="tel" id="phone" placeholder="+1 555 234 5678" autocomplete="tel" data-no-translate="true" required />
@@ -540,7 +545,7 @@
         </div>
 
         <div class="form-group">
-          <label for="preferredPlan">Preferred Tier</label>
+          <label for="preferredPlan" data-i18n="Preferred Tier">Preferred Tier</label>
           <select id="preferredPlan">
             <option value="Standard">Standard — $100–$1,999 (minimum $100)</option>
             <option value="Pro">Pro — $2,000–$9,999 (minimum $2,000)</option>
@@ -549,15 +554,16 @@
         </div>
 
         <div class="form-group">
-          <label for="referralCode">Referral Code (optional)</label>
+          <label for="referralCode" data-i18n="Referral Code (optional)">Referral Code (optional)</label>
           <div class="field-with-icon">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 7v13"/><path d="M12 7H8.5a2.5 2.5 0 1 1 2.5-2.5V7Zm0 0h3.5a2.5 2.5 0 1 0-2.5-2.5V7Z"/></svg>
-            <input type="text" id="referralCode" maxlength="24" autocomplete="off" placeholder="Enter referral code" />
+            <input type="text" id="referralCode" maxlength="24" autocomplete="off" placeholder="Enter referral code"
+              data-i18n-placeholder="Enter referral code" />
           </div>
         </div>
 
         <div class="form-group">
-          <label for="password">Password</label>
+          <label for="password" data-i18n="Password">Password</label>
           <div class="password-field field-with-icon">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
             <input type="password" id="password" minlength="8" placeholder="Minimum 8 characters"
@@ -568,7 +574,7 @@
         </div>
 
         <div class="form-group">
-          <label for="confirmPassword">Confirm Password</label>
+          <label for="confirmPassword" data-i18n="Confirm Password">Confirm Password</label>
           <div class="password-field field-with-icon">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
             <input type="password" id="confirmPassword" minlength="8" placeholder="Re-enter password"
@@ -579,15 +585,15 @@
         </div>
 
         <div class="form-group">
-          <label for="withdrawalPassword">Withdrawal Password</label>
+          <label for="withdrawalPassword" data-i18n="Withdrawal Password">Withdrawal Password</label>
           <div class="password-field field-with-icon">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
             <input type="password" id="withdrawalPassword" minlength="8" maxlength="128"
-              placeholder="Choose a withdrawal password" required />
+              placeholder="Choose a withdrawal password" data-i18n-placeholder="Choose a withdrawal password" required />
             <button type="button" class="password-toggle" data-password-toggle aria-controls="withdrawalPassword"
               aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
-          <small class="field-hint">Used to authorize withdrawals. You can change this later in your dashboard.</small>
+          <small class="field-hint" data-i18n="Used to authorize withdrawals. You can change this later in your dashboard.">Used to authorize withdrawals. You can change this later in your dashboard.</small>
         </div>
 
         <details class="terms-panel" id="terms">
@@ -598,15 +604,16 @@
         </details>
         <label class="checkbox-row" for="ageVerified">
           <input type="checkbox" id="ageVerified" required />
-          <span>I am 18 or older</span>
+          <span data-i18n="I am 18 or older">I am 18 or older</span>
         </label>
 
-        <button type="submit" id="registerSubmitButton" class="btn-submit">Create Account</button>
+        <button type="submit" id="registerSubmitButton" class="btn-submit" data-i18n="Create Account">Create Account</button>
       </form>
 
     </div>
   </main>
 
+  <script src="/script.js"></script>
   <script>
     (() => {
     const COUNTRY_PHONE_RULES = {
@@ -709,19 +716,27 @@
       const rawPhone = phoneInput.value.trim();
       if (!rawPhone) {
         phoneHint.className = "field-hint";
-        phoneHint.textContent = rule
-          ? `Expected format for ${country}: ${rule.example}`
-          : "Select a country to validate the matching dialing code.";
+        if (rule) {
+          window.setTranslatedText(phoneHint, "Expected format for {country}: {example}", {
+            country,
+            example: rule.example,
+          });
+        } else {
+          window.setTranslatedText(phoneHint, "Select a country to validate the matching dialing code.");
+        }
         return;
       }
 
       const check = validateCountryPhone(country, rawPhone);
       if (check.valid) {
         phoneHint.className = "field-hint ok";
-        phoneHint.textContent = `Matched ${country}: ${check.normalized}`;
+        window.setTranslatedText(phoneHint, "Matched {country}: {normalized}", {
+          country,
+          normalized: check.normalized,
+        });
       } else {
         phoneHint.className = "field-hint error";
-        phoneHint.textContent = check.message;
+        window.setTranslatedText(phoneHint, check.message);
       }
     }
 
@@ -825,7 +840,5 @@
     updatePhoneHint();
     })();
   </script>
-  <!-- Shared script provides password toggles plus reusable loading and status helpers. -->
-  <script src="/script.js"></script>
 </body>
 </html>

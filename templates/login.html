@@ -9,6 +9,7 @@
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
   <link rel="stylesheet" href="/static/theme.css" />
+  <link rel="stylesheet" href="/static/language-picker.css" />
   <style>
     :root {
       --bg-main: #0b1120;
@@ -332,13 +333,17 @@
       <span class="brand-mark">V</span>
       <span>Veltrix <strong>Capital</strong></span>
     </div>
-    <a class="back-home-link" href="index.html">← Back to Home</a>
+    <select id="loginLanguage" class="language-select" data-language-selector aria-label="Select language"
+      data-i18n-aria-label="Select language">
+      <option value="en">English</option>
+    </select>
+    <a class="back-home-link" href="index.html">← <span data-i18n="Back to Home">Back to Home</span></a>
   </header>
 
   <main class="auth-wrapper">
     <div class="auth-card">
-      <h1>Welcome Back</h1>
-      <p class="sub">Sign in to manage your Standard, Pro, or VIP investments.</p>
+      <h1 data-i18n="Welcome Back">Welcome Back</h1>
+      <p class="sub" data-i18n="Sign in to manage your Standard, Pro, or VIP investments.">Sign in to manage your Standard, Pro, or VIP investments.</p>
 
       <!-- Keep all auth status messages at the top of the card, above the fields. -->
       <div id="statusBox" class="status-msg" role="alert" aria-live="polite"></div>
@@ -346,7 +351,7 @@
       <form id="loginForm">
         <div class="form-group">
           <div class="label-row">
-            <label for="identifier">Email Address or Phone Number</label>
+            <label for="identifier" data-i18n="Email Address or Phone Number">Email Address or Phone Number</label>
           </div>
           <div class="field-with-icon">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10v18H7z"/><path d="M10 6h4m-3 12h2"/></svg>
@@ -357,7 +362,7 @@
 
         <div class="form-group">
           <div class="label-row">
-            <label for="password">Password</label>
+            <label for="password" data-i18n="Password">Password</label>
           </div>
           <div class="password-field field-with-icon">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
@@ -369,7 +374,7 @@
           <a class="forgot-password-link" href="forgot-password.html" data-i18n="Forgot Password?">Forgot password?</a>
         </div>
 
-        <button type="submit" id="loginSubmitButton" class="btn-submit">Sign In to Dashboard</button>
+        <button type="submit" id="loginSubmitButton" class="btn-submit" data-i18n="Sign In to Dashboard">Sign In to Dashboard</button>
       </form>
 
     </div>

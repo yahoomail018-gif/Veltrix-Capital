@@ -14,7 +14,24 @@
   align-items: center;
   justify-content: flex-start;
   gap: 0.5rem;
+  min-height: 36px;
+  padding: 0.38rem 0.72rem;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.86);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
   text-align: left;
+  cursor: pointer;
+}
+
+.language-picker-trigger:focus-visible {
+  border-color: #10b981;
+  outline: 2px solid rgba(16, 185, 129, 0.28);
+  outline-offset: 2px;
 }
 
 .language-picker-name {

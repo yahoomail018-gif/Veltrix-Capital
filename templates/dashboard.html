@@ -8,6 +8,7 @@
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="/static/language-picker.css" />
   <link rel="stylesheet" href="/static/theme.css" />
   <style>
     :root {
@@ -110,6 +111,16 @@
       flex-wrap: wrap;
       min-width: 0;
       max-width: 100%;
+    }
+
+    .dashboard-language-control {
+      flex: 0 1 150px;
+      width: 150px;
+    }
+
+    .dashboard-language-control .language-picker {
+      flex-basis: 100%;
+      width: 100%;
     }
 
     .dashboard-menu-toggle {
@@ -481,6 +492,7 @@
       .brand { gap: 0.42rem; font-size: 0.9rem; flex-shrink: 0; }
       .brand-mark { width: 30px; height: 30px; }
       .top-actions { display: none; }
+      .dashboard-language-control { flex-basis: 132px; width: 132px; }
       .dashboard-menu-toggle { display: grid; flex: 0 0 auto; place-items: center; margin-left: auto; }
 
       .dashboard-mobile-nav {
@@ -549,6 +561,13 @@
     <div class="brand">
       <span class="brand-mark">V</span>
       <span>Veltrix <strong>Capital</strong></span>
+    </div>
+
+    <div class="dashboard-language-control">
+      <select id="dashboardLanguage" class="language-select" data-language-selector aria-label="Select language"
+        data-i18n-aria-label="Select language">
+        <option value="en">English</option>
+      </select>
     </div>
 
     <div class="top-actions">
@@ -625,19 +644,19 @@
           <div class="stat-sub" id="statUnlockRule">No active lock</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Bonus Balance</div>
+          <div class="stat-label" data-i18n="Bonus Balance">Bonus Balance</div>
           <div class="stat-value text-emerald" id="statBonusBalance">$0.00</div>
-          <div class="stat-sub stat-sub--compact" id="statBonusStatus">$5 welcome · $3 referral. Unlocks after first deposit (or referral's deposit).</div>
+          <div class="stat-sub stat-sub--compact" id="statBonusStatus" data-i18n="$5 welcome · $3 referral. Unlocks after first deposit (or referral's deposit).">$5 welcome · $3 referral. Unlocks after first deposit (or referral's deposit).</div>
         </div>
       </section>
 
       <section class="card referral-card">
-        <h2>Referral Link</h2>
-        <p class="desc">Share your unique link. Earn a flat $3.00 bonus when a referred investor registers.</p>
-        <p>Your referral code: <strong id="referralCodeDisplay">—</strong></p>
+        <h2 data-i18n="Referral Link">Referral Link</h2>
+        <p class="desc" data-i18n="Share your unique link. Earn a flat $3.00 bonus when a referred investor registers.">Share your unique link. Earn a flat $3.00 bonus when a referred investor registers.</p>
+        <p><span data-i18n="Your referral code:">Your referral code:</span> <strong id="referralCodeDisplay">—</strong></p>
         <div class="wallet-row">
-          <input id="referralLink" type="text" readonly aria-label="Your referral link" />
-          <button type="button" class="btn btn-primary" id="copyReferralLink">Copy Link</button>
+          <input id="referralLink" type="text" readonly aria-label="Your referral link" data-i18n-aria-label="Your referral link" />
+          <button type="button" class="btn btn-primary" id="copyReferralLink" data-i18n="Copy Link">Copy Link</button>
         </div>
         <p id="referralCopyStatus" class="chat-status" role="status" aria-live="polite"></p>
       </section>
@@ -657,7 +676,7 @@
           <p class="desc"><span data-i18n="Minimum deposit:">Minimum deposit:</span> <strong>$100</strong>. <span data-i18n="Send payment to the wallet address shown, then upload your transaction receipt.">Send payment to the wallet address shown, then upload your transaction receipt.</span></p>
 
           <div class="form-group">
-            <label for="depositNetwork">Select Payment Network</label>
+            <label for="depositNetwork" data-i18n="Select Payment Network">Select Payment Network</label>
             <select id="depositNetwork" onchange="updateDepositAddress()">
               <option value="USDT (TRC20)">USDT (TRC20)</option>
               <option value="Bitcoin (BTC)">Bitcoin (BTC)</option>
@@ -666,7 +685,7 @@
           </div>
 
           <div class="wallet-box">
-            <span>Platform Receiving Wallet Address</span>
+            <span data-i18n="Platform Receiving Wallet Address">Platform Receiving Wallet Address</span>
             <div class="wallet-row">
               <code id="platformWalletAddress" class="wallet-addr" data-no-translate="true">Loading wallet address...</code>
               <button type="button" class="btn btn-gold" onclick="copyWalletAddress(this)">Copy Address</button>
@@ -676,14 +695,14 @@
           <div class="crypto-amount-box" aria-live="polite">
             <div class="crypto-amount-row">
               <div>
-                <span class="crypto-amount-label">Exact Crypto Amount to Send</span>
-                <strong id="cryptoAmountDisplay" class="crypto-amount-value" data-no-translate="true">Calculating...</strong>
+                <span class="crypto-amount-label" data-i18n="Exact Crypto Amount to Send">Exact Crypto Amount to Send</span>
+                <strong id="cryptoAmountDisplay" class="crypto-amount-value" data-i18n="Calculating...">Calculating...</strong>
               </div>
               <button type="button" id="copyCryptoAmountButton" class="btn btn-gold" onclick="copyCryptoAmount(this)" disabled>
                 Copy Amount
               </button>
             </div>
-            <small id="cryptoRateNote" class="crypto-rate-note">Loading current USD rates...</small>
+            <small id="cryptoRateNote" class="crypto-rate-note" data-i18n="Loading current USD rates...">Loading current USD rates...</small>
           </div>
 
           <form id="depositForm">
@@ -1001,7 +1020,7 @@
       if (!messages.length) {
         const empty = document.createElement("p");
         empty.className = "chat-empty";
-        empty.textContent = "No messages yet. Send a message to start a conversation.";
+        window.setTranslatedText(empty, "No messages yet. Send a message to start a conversation.");
         thread.append(empty);
         return;
       }
@@ -1050,7 +1069,9 @@
         window.refreshTranslations();
       } catch (error) {
         console.error("Unable to refresh support chat:", error);
-        if (!options.silent) status.textContent = error.message || "Unable to load support messages.";
+        if (!options.silent) {
+          window.setTranslatedText(status, error.message || "Unable to load support messages.");
+        }
       } finally {
         supportMessagesRequestInProgress = false;
       }
@@ -1142,20 +1163,29 @@
         document.getElementById("statAvailable").textContent = formatMoney(user.available_balance);
         document.getElementById("statInvested").textContent = formatMoney(user.total_invested);
         document.getElementById("statBonusBalance").textContent = formatMoney(user.bonus_balance || 0);
-        document.getElementById("statBonusStatus").textContent =
-          "$5 welcome · $3 referral. Unlocks after first deposit (or referral's deposit).";
+        window.setTranslatedText(
+          document.getElementById("statBonusStatus"),
+          "$5 welcome · $3 referral. Unlocks after first deposit (or referral's deposit).",
+        );
         const withdrawalPasswordUpdatedAt = user.withdrawal_password_updated_at
           ? new Date(user.withdrawal_password_updated_at)
           : null;
-        document.getElementById("withdrawalPasswordUpdated").textContent =
-          withdrawalPasswordUpdatedAt && !Number.isNaN(withdrawalPasswordUpdatedAt.getTime())
-            ? `Last updated: ${withdrawalPasswordUpdatedAt.toLocaleString()}`
-            : "No withdrawal password set.";
+        const passwordUpdatedStatus = document.getElementById("withdrawalPasswordUpdated");
+        if (withdrawalPasswordUpdatedAt && !Number.isNaN(withdrawalPasswordUpdatedAt.getTime())) {
+          window.setTranslatedText(passwordUpdatedStatus, "Last updated: {time}", {
+            time: withdrawalPasswordUpdatedAt.toLocaleString(),
+          });
+        } else {
+          window.setTranslatedText(passwordUpdatedStatus, "No withdrawal password set.");
+        }
         const referralLink = document.getElementById("referralLink");
-        document.getElementById("referralCodeDisplay").textContent = user.referral_code || "Unavailable";
-        referralLink.value = user.referral_code
-          ? `${window.location.origin}/register?ref=${encodeURIComponent(user.referral_code)}`
-          : "Referral link is being prepared.";
+        if (user.referral_code) {
+          document.getElementById("referralCodeDisplay").textContent = user.referral_code;
+          referralLink.value = `${window.location.origin}/register?ref=${encodeURIComponent(user.referral_code)}`;
+        } else {
+          window.setTranslatedText(document.getElementById("referralCodeDisplay"), "Unavailable");
+          referralLink.value = window.t("Referral link is being prepared.", "Referral link is being prepared.");
+        }
         if (typeof window.refreshDashboardLiveProfit === "function") {
           window.refreshDashboardLiveProfit(
             user.accumulated_profit,
@@ -1330,7 +1360,11 @@
         const option = document.createElement("option");
         option.value = String(deposit.id);
         option.dataset.available = available.toFixed(2);
-        option.textContent = `${deposit.tier_name || "Plan"} #${deposit.id} — ${formatDashboardMoney(available)} available`;
+        window.setTranslatedText(option, "{plan} #{id} — {amount} available", {
+          plan: deposit.tier_name || "Plan",
+          id: deposit.id,
+          amount: formatDashboardMoney(available),
+        });
         select.append(option);
       });
 
@@ -1347,8 +1381,8 @@
       const available = Number(selected && selected.dataset.available);
       amount.max = Number.isFinite(available) && available > 0 ? available.toFixed(2) : "";
       amount.placeholder = Number.isFinite(available) && available > 0
-        ? `Up to ${formatDashboardMoney(available)}`
-        : "Enter unlocked plan profit";
+        ? window.t("Up to {amount}", "Up to {amount}", { amount: formatDashboardMoney(available) })
+        : window.t("Enter unlocked plan profit", "Enter unlocked plan profit");
       document.querySelector('#withdrawForm button[type="submit"]').disabled =
         !Number.isFinite(available) || available < 0.01;
     }
@@ -1360,7 +1394,7 @@
         const row = document.createElement("tr");
         const cell = document.createElement("td");
         cell.colSpan = 4;
-        cell.textContent = "No withdrawal requests yet";
+        window.setTranslatedText(cell, "No withdrawal requests yet");
         row.append(cell);
         tbody.append(row);
         return;
@@ -1396,9 +1430,14 @@
       document.getElementById("statInvested").textContent = "$0.00";
       document.getElementById("statProfit").textContent = "$0.00";
       document.getElementById("statBonusBalance").textContent = "$0.00";
-      document.getElementById("statBonusStatus").textContent =
-        "$5 welcome · $3 referral. Unlocks after first deposit (or referral's deposit).";
-      document.getElementById("withdrawalPasswordUpdated").textContent = "No withdrawal password set.";
+      window.setTranslatedText(
+        document.getElementById("statBonusStatus"),
+        "$5 welcome · $3 referral. Unlocks after first deposit (or referral's deposit).",
+      );
+      window.setTranslatedText(
+        document.getElementById("withdrawalPasswordUpdated"),
+        "No withdrawal password set.",
+      );
       window.setTranslatedText(document.getElementById("statTierRate"), "No active plan");
       window.setTranslatedText(document.getElementById("statLockStatus"), "No active lock");
       window.setTranslatedText(document.getElementById("statUnlockTimer"), "No active lock");
@@ -1654,7 +1693,15 @@
 
     function updateDepositAddress() {
       const net = document.getElementById("depositNetwork").value;
-      document.getElementById("platformWalletAddress").textContent = walletAddresses[net] || "Address unavailable";
+      const walletAddressElement = document.getElementById("platformWalletAddress");
+      if (walletAddresses[net]) {
+        walletAddressElement.dataset.noTranslate = "true";
+        delete walletAddressElement.dataset.i18n;
+        walletAddressElement.textContent = walletAddresses[net];
+      } else {
+        delete walletAddressElement.dataset.noTranslate;
+        window.setTranslatedText(walletAddressElement, "Address unavailable");
+      }
       updateCryptoAmount();
     }
 
@@ -1668,11 +1715,11 @@
       const rateNote = document.getElementById("cryptoRateNote");
 
       if (!format || !Number.isFinite(rate) || rate <= 0) {
-        amountDisplay.textContent = "Rate unavailable";
+        window.setTranslatedText(amountDisplay, "Rate unavailable");
         delete amountDisplay.dataset.cryptoAmount;
         delete amountDisplay.dataset.cryptoSymbol;
         copyButton.disabled = true;
-        rateNote.textContent = "A valid USD rate is not available for this network.";
+        window.setTranslatedText(rateNote, "A valid USD rate is not available for this network.");
         return;
       }
 
@@ -1680,11 +1727,14 @@
         minimumFractionDigits: 2,
         maximumFractionDigits: 6,
       });
-      rateNote.textContent =
-        `Rate: 1 ${format.symbol} = $${formattedRate} USD. Send this exact amount to the wallet address above.`;
+      window.setTranslatedText(
+        rateNote,
+        "Rate: 1 {symbol} = ${rate} USD. Send this exact amount to the wallet address above.",
+        { symbol: format.symbol, rate: formattedRate },
+      );
 
       if (!Number.isFinite(amountUsd) || amountUsd <= 0) {
-        amountDisplay.textContent = "Enter a deposit amount";
+        window.setTranslatedText(amountDisplay, "Enter a deposit amount");
         delete amountDisplay.dataset.cryptoAmount;
         delete amountDisplay.dataset.cryptoSymbol;
         copyButton.disabled = true;
@@ -1692,6 +1742,7 @@
       }
 
       const cryptoAmount = (amountUsd / rate).toFixed(format.decimals);
+      delete amountDisplay.dataset.i18n;
       amountDisplay.textContent = `${cryptoAmount} ${format.symbol}`;
       amountDisplay.dataset.cryptoAmount = cryptoAmount;
       amountDisplay.dataset.cryptoSymbol = format.symbol;
@@ -1974,10 +2025,10 @@
           const feedback = document.getElementById("referralCopyStatus");
           try {
             await navigator.clipboard.writeText(link);
-            feedback.textContent = "Referral link copied.";
+            window.setTranslatedText(feedback, "Referral link copied.");
           } catch (error) {
             console.error("Unable to copy referral link:", error);
-            feedback.textContent = "Copy is unavailable. Select and copy the link.";
+            window.setTranslatedText(feedback, "Copy is unavailable. Select and copy the link.");
           }
         });
         const result = await response.json().catch(() => ({}));
@@ -1986,8 +2037,10 @@
         await loadSupportMessages();
       } catch (error) {
         console.error("Unable to send support message:", error);
-        document.getElementById("supportConnectionStatus").textContent =
-          error.message || "Unable to send support message.";
+        window.setTranslatedText(
+          document.getElementById("supportConnectionStatus"),
+          error.message || "Unable to send support message.",
+        );
       } finally {
         window.setButtonLoading(submitButton, false);
       }
