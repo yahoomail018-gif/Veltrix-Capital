@@ -7,6 +7,7 @@
   <!-- Use the supplied JPEG for browser tabs and Apple home-screen icons. -->
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
+  <link rel="stylesheet" href="/static/theme.css" />
   <style>
     :root {
       --bg-main: #0b1120;
@@ -697,6 +698,47 @@
       color: var(--text-muted);
       font-size: 0.76rem;
     }
+    .admin-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin: 0 0 1.25rem;
+    }
+    .admin-settings { grid-template-columns: minmax(0, 1fr); }
+    .admin-tabs button {
+      min-height: 42px;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .admin-tabs button[aria-pressed="true"] {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--emerald);
+    }
+    .admin-activity-list {
+      display: grid;
+      gap: 0.65rem;
+      max-height: 320px;
+      overflow-y: auto;
+      list-style: none;
+    }
+    .admin-activity-list li {
+      padding: 0.7rem 0.8rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+    }
+    .admin-activity-list time {
+      display: block;
+      margin-top: 0.2rem;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
 
     @media (max-width: 640px) {
       .support-chat-layout {
@@ -825,7 +867,7 @@
 
   <!-- The fixed Menu action provides a compact navigation drawer at every viewport size. -->
   <nav id="adminQuickMenu" class="admin-quick-menu" aria-label="Admin menu" hidden>
-    <button type="button" data-admin-show-view="overview">Admin Overview</button>
+    <button type="button" data-admin-show-view="deposits">Admin Overview</button>
     <button type="button" data-admin-show-view="support">Support Chats</button>
     <a href="/login.html?action=deposit">Investor Deposit</a>
     <a href="/login.html?action=withdraw">Investor Withdrawal</a>
@@ -834,6 +876,13 @@
 
   <main class="container">
     <div id="adminOverviewView">
+    <nav class="admin-tabs" aria-label="Admin sections">
+      <button type="button" data-admin-tab="deposits" aria-pressed="true">Pending Deposits &amp; Receipts</button>
+      <button type="button" data-admin-tab="withdrawals" aria-pressed="false">Pending Withdrawals</button>
+      <button type="button" data-admin-tab="wallets" aria-pressed="false">Platform Wallet Address</button>
+      <button type="button" data-admin-tab="balance" aria-pressed="false">Investor Balance &amp; Alerts</button>
+      <button type="button" data-admin-tab="support" aria-pressed="false">Support Chat</button>
+    </nav>
     <!-- KPI values are set from the authenticated admin overview API response. -->
     <section class="stats-grid">
       <div class="stat-card">
@@ -854,8 +903,16 @@
       </div>
     </section>
 
-    <!-- Deposit Receipts Review Table -->
     <section class="card">
+      <h2>Investor Activity Alerts</h2>
+      <p class="desc">Recent registrations, deposit and receipt submissions, withdrawal requests, and support messages.</p>
+      <ol id="adminActivityFeed" class="admin-activity-list" aria-live="polite">
+        <li class="chat-empty">Activity will appear here.</li>
+      </ol>
+    </section>
+
+    <!-- Deposit Receipts Review Table -->
+    <section class="card" data-admin-section="deposits">
       <h2>Pending Deposit & Transaction Receipts</h2>
       <p class="desc">Inspect uploaded payment receipts before approving. Approval starts the same 30-full-day withdrawal lock for every tier.</p>
 
@@ -880,7 +937,7 @@
     </section>
 
     <!-- Withdrawal requests remain pending here until an admin explicitly approves or rejects them. -->
-    <section class="card">
+    <section class="card" data-admin-section="withdrawals">
       <h2>Pending Withdrawal Requests</h2>
       <p class="desc">Review each unlocked-plan request and its destination wallet before deciding.</p>
       <div class="table-wrap table-responsive">
@@ -903,9 +960,9 @@
     </section>
 
     <!-- Two Column: Edit User Balance + Send Alert | Platform Wallet Addresses -->
-    <div class="two-col">
+    <div class="two-col admin-settings">
       <!-- Edit User Balance & Send Alert -->
-      <section class="card">
+      <section class="card" data-admin-section="balance">
         <h2>Edit Investor Balance & Send Alert</h2>
         <p class="desc">Adjust any user's Available Balance or Accumulated Profit and automatically deliver an alert to their dashboard.</p>
 
@@ -957,7 +1014,7 @@
       </section>
 
       <!-- Configure Your Deposit Wallet Addresses -->
-      <section class="card">
+      <section class="card" data-admin-section="wallets">
         <h2>Platform Deposit Wallet Addresses</h2>
         <p class="desc">Update your receiving crypto wallet addresses displayed to investors on the Deposit tab.</p>
 
@@ -986,7 +1043,7 @@
     </div>
 
     <!-- Investor Directory & Live Balance Table -->
-    <section class="card">
+    <section class="card" data-admin-section="balance">
       <h2>Registered Investors & Balances</h2>
       <p class="desc">Overview of user plans, current balances, and withdrawal unlock schedules.</p>
 
@@ -1017,7 +1074,7 @@
           <h2>Support Chat</h2>
           <p class="desc">Select a conversation to view its messages and reply to the investor.</p>
         </div>
-        <button type="button" class="btn btn-outline" data-admin-show-view="overview">Back to Overview</button>
+        <button type="button" class="btn btn-outline" data-admin-show-view="deposits">Back to Deposits</button>
       </div>
       <div class="support-chat-layout">
         <aside>

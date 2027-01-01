@@ -179,11 +179,30 @@ def init_db():
                     active_tier VARCHAR(20) NOT NULL DEFAULT 'None',
                     daily_rate NUMERIC(6, 4) NOT NULL DEFAULT 0.0000,
                     lock_days INTEGER NOT NULL DEFAULT 0,
+                    preferred_plan VARCHAR(20) NOT NULL DEFAULT 'Standard',
+                    registration_bonus NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+                    bonus_balance NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+                    bonus_unlocked BOOLEAN NOT NULL DEFAULT FALSE,
+                    referral_code VARCHAR(24),
+                    referred_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
                     reset_code VARCHAR(10),
                     reset_expiry TIMESTAMP,
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                 );
             """)
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS preferred_plan VARCHAR(20) NOT NULL DEFAULT 'Standard';")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS registration_bonus NUMERIC(12, 2) NOT NULL DEFAULT 0.00;")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS bonus_balance NUMERIC(12, 2) NOT NULL DEFAULT 0.00;")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS bonus_unlocked BOOLEAN NOT NULL DEFAULT FALSE;")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code VARCHAR(24);")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;")
+            cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_referral_code ON users (referral_code) WHERE referral_code IS NOT NULL;")
+            cur.execute("SELECT id FROM users WHERE referral_code IS NULL;")
+            for existing_user in cur.fetchall():
+                cur.execute(
+                    "UPDATE users SET referral_code = %s WHERE id = %s;",
+                    (generate_referral_code(cur), existing_user["id"]),
+                )
 
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS deposits (
@@ -246,6 +265,9 @@ def init_db():
             """)
             cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS deposit_id INTEGER REFERENCES deposits(id) ON DELETE SET NULL;")
             cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP;")
+            cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS bonus_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00;")
+            cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS profit_amount NUMERIC(12, 2);")
+            cur.execute("UPDATE withdrawals SET profit_amount = amount WHERE profit_amount IS NULL;")
 
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS notifications (
@@ -267,6 +289,18 @@ def init_db():
                     is_read BOOLEAN NOT NULL DEFAULT FALSE,
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                 );
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS admin_activity (
+                    id SERIAL PRIMARY KEY,
+                    event_type VARCHAR(40) NOT NULL,
+                    message TEXT NOT NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+            """)
+            cur.execute("""
+                CREATE INDEX IF NOT EXISTS idx_admin_activity_created
+                ON admin_activity (created_at DESC, id DESC);
             """)
             cur.execute("""
                 ALTER TABLE support_messages
@@ -309,6 +343,36 @@ def create_alert(cur, user_id, title, message):
         INSERT INTO notifications (user_id, title, message)
         VALUES (%s, %s, %s);
     """, (user_id, title, message))
+
+
+def record_admin_activity(cur, event_type, message):
+    cur.execute("""
+        INSERT INTO admin_activity (event_type, message)
+        VALUES (%s, %s);
+    """, (event_type, message))
+
+
+def generate_referral_code(cur):
+    while True:
+        code = secrets.token_urlsafe(8).replace("-", "").replace("_", "").upper()
+        cur.execute("SELECT 1 FROM users WHERE referral_code = %s;", (code,))
+        if not cur.fetchone():
+            return code
+
+
+def resolve_referrer_id(cur, referral_code):
+    if not referral_code:
+        return None
+    if not isinstance(referral_code, str):
+        raise ValueError("Enter a valid referral code.")
+    code = referral_code.strip().upper()
+    if not re.fullmatch(r"[A-Z0-9]{6,24}", code):
+        raise ValueError("Enter a valid referral code.")
+    cur.execute("SELECT id FROM users WHERE referral_code = %s;", (code,))
+    referrer = cur.fetchone()
+    if not referrer:
+        raise ValueError("Referral code was not found.")
+    return referrer["id"]
 
 
 def calculate_accrued_profit(deposits, now=None):
@@ -397,11 +461,20 @@ def empty_dashboard_payload():
 
 
 def classify_tier(amount: Decimal):
-    if amount >= Decimal("2000.00"):
+    if amount >= Decimal("10000.00"):
         return ("VIP", Decimal("0.1000"), 30)
-    if amount >= Decimal("500.00"):
+    if amount >= Decimal("2000.00"):
         return ("Pro", Decimal("0.0800"), 30)
     return ("Standard", Decimal("0.0625"), 30)
+
+
+def registration_bonus_for_plan(plan):
+    plan_minimums = {
+        "Standard": Decimal("100.00"),
+        "Pro": Decimal("2000.00"),
+        "VIP": Decimal("10000.00"),
+    }
+    return (plan_minimums[plan] * Decimal("0.05")).quantize(Decimal("0.01"))
 
 
 def get_current_user(cur):
@@ -485,6 +558,8 @@ def forgot_password():
 
 @app.route("/dashboard.html")
 def dashboard():
+    if not session.get("user_id"):
+        return redirect("/login.html")
     return render_template("dashboard.html")
 
 
@@ -515,17 +590,34 @@ def serve_js():
 
 @app.route("/api/register/request-otp", methods=["POST"])
 def api_register_request_otp():
-    data = request.get_json(silent=True) or {}
-    full_name = (data.get("full_name") or "").strip()
-    email = (data.get("email") or "").strip().lower()
-    raw_phone = (data.get("phone") or "").strip()
-    password = data.get("password") or ""
-    country_rule_key = (data.get("country_rule_key") or data.get("country") or "").strip()
-    other_country = (data.get("other_country") or "").strip()
-    country = other_country if country_rule_key == "Other" else (data.get("country") or country_rule_key).strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Enter valid registration details."}), 400
+    full_name = data.get("full_name")
+    email = data.get("email")
+    raw_phone = data.get("phone")
+    password = data.get("password")
+    full_name = full_name.strip() if isinstance(full_name, str) else ""
+    email = email.strip().lower() if isinstance(email, str) else ""
+    raw_phone = raw_phone.strip() if isinstance(raw_phone, str) else ""
+    password = password if isinstance(password, str) else ""
+    raw_rule_key = data.get("country_rule_key") or data.get("country") or ""
+    country_rule_key = raw_rule_key.strip() if isinstance(raw_rule_key, str) else ""
+    raw_other_country = data.get("other_country")
+    other_country = raw_other_country.strip() if isinstance(raw_other_country, str) else ""
+    raw_country = data.get("country")
+    country = other_country if country_rule_key == "Other" else (
+        raw_country.strip() if isinstance(raw_country, str) else country_rule_key
+    )
+    preferred_plan = data.get("preferred_plan", "Standard")
+    referral_code = data.get("referral_code", "")
 
-    if not full_name or not email or not raw_phone or len(password) < 8:
+    if not full_name or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or not raw_phone or len(password) < 8:
         return jsonify({"error": "Full name, email, phone number, and at least 8-character password are required."}), 400
+    if not isinstance(preferred_plan, str) or preferred_plan not in {"Standard", "Pro", "VIP"}:
+        return jsonify({"error": "Choose a valid investment plan."}), 400
+    if data.get("age_verified") is not True:
+        return jsonify({"error": "Confirm that you are 18 or older to register."}), 400
     if not country or len(country) > 80:
         return jsonify({"error": "Enter a valid country (80 characters or fewer)."}), 400
 
@@ -543,6 +635,10 @@ def api_register_request_otp():
             cur.execute("SELECT id FROM users WHERE phone = %s;", (normalized_phone,))
             if cur.fetchone():
                 return jsonify({"error": "Phone number is already registered."}), 409
+            try:
+                referrer_id = resolve_referrer_id(cur, referral_code)
+            except ValueError as error:
+                return jsonify({"error": str(error)}), 400
     finally:
         conn.close()
 
@@ -559,6 +655,9 @@ def api_register_request_otp():
             "email": email,
             "phone": normalized_phone,
             "country": country,
+            "preferred_plan": preferred_plan,
+            "registration_bonus": registration_bonus_for_plan(preferred_plan),
+            "referred_by_user_id": referrer_id,
             "password_hash": generate_password_hash(password),
             "code": code,
             "expires_at": now + OTP_TTL_SECONDS,
@@ -582,7 +681,9 @@ def api_register_request_otp():
 
 @app.route("/api/register/verify-otp", methods=["POST"])
 def api_register_verify_otp():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Enter your email and verification code."}), 400
     email = (data.get("email") or "").strip().lower()
     code = (data.get("code") or "").strip()
 
@@ -610,19 +711,29 @@ def api_register_verify_otp():
             if cur.fetchone():
                 return jsonify({"error": "Phone number is already registered."}), 409
 
+            referral_code = generate_referral_code(cur)
             cur.execute("""
-                INSERT INTO users (full_name, email, phone, password_hash, country)
-                VALUES (%s, %s, %s, %s, %s)
-                RETURNING id, full_name, email, phone, country;
+                INSERT INTO users (
+                    full_name, email, phone, password_hash, country, preferred_plan,
+                    registration_bonus, referral_code, referred_by_user_id
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id, full_name, email, phone, country, preferred_plan,
+                          registration_bonus, bonus_balance, bonus_unlocked, referral_code;
             """, (
                 pending["full_name"],
                 pending["email"],
                 pending["phone"],
                 pending["password_hash"],
                 pending["country"],
+                pending["preferred_plan"],
+                pending["registration_bonus"],
+                referral_code,
+                pending["referred_by_user_id"],
             ))
             user = cur.fetchone()
             create_alert(cur, user["id"], "Welcome to Veltrix Capital", "Account verified and created. Minimum deposit is $100.")
+            record_admin_activity(cur, "registration", f"New investor registration: {user['full_name']} ({user['email']}).")
         conn.commit()
         with PENDING_REG_LOCK:
             PENDING_REGISTRATIONS.pop(email, None)
@@ -634,24 +745,39 @@ def api_register_verify_otp():
 
 @app.route("/api/register", methods=["POST"])
 def api_register():
-    data = request.get_json(force=True)
-    full_name = (data.get("full_name") or "").strip()
-    email = (data.get("email") or "").strip().lower()
-    raw_phone = (data.get("phone") or "").strip()
-    password = data.get("password") or ""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Enter valid registration details."}), 400
+    full_name = data.get("full_name")
+    email = data.get("email")
+    raw_phone = data.get("phone")
+    password = data.get("password")
+    full_name = full_name.strip() if isinstance(full_name, str) else ""
+    email = email.strip().lower() if isinstance(email, str) else ""
+    raw_phone = raw_phone.strip() if isinstance(raw_phone, str) else ""
+    password = password if isinstance(password, str) else ""
     raw_country = data.get("country", "Global")
     if not isinstance(raw_country, str):
         return jsonify({"error": "Enter a valid country."}), 400
     country = raw_country.strip()
+    preferred_plan = data.get("preferred_plan", "Standard")
+    referral_code = data.get("referral_code", "")
 
-    if not full_name or not email or not raw_phone or len(password) < 6:
-        return jsonify({"error": "Name, email, phone number, and at least 6-character password are required."}), 400
+    if not full_name or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or not raw_phone or len(password) < 8:
+        return jsonify({"error": "Name, valid email, phone number, and at least 8-character password are required."}), 400
+    if not isinstance(preferred_plan, str) or preferred_plan not in {"Standard", "Pro", "VIP"}:
+        return jsonify({"error": "Choose a valid investment plan."}), 400
+    if data.get("age_verified") is not True:
+        return jsonify({"error": "Confirm that you are 18 or older to register."}), 400
     if not country:
         return jsonify({"error": "Country is required."}), 400
     if len(country) > 80:
         return jsonify({"error": "Country must be 80 characters or fewer."}), 400
 
-    country_rule_key = (data.get("country_rule_key") or country).strip()
+    raw_rule_key = data.get("country_rule_key") or country
+    if not isinstance(raw_rule_key, str):
+        return jsonify({"error": "Enter a valid country."}), 400
+    country_rule_key = raw_rule_key.strip()
     phone, phone_err = normalize_and_validate_phone(country_rule_key, raw_phone)
     if phone_err:
         return jsonify({"error": phone_err}), 400
@@ -667,14 +793,27 @@ def api_register():
             if cur.fetchone():
                 return jsonify({"error": "Phone number is already registered."}), 409
 
+            try:
+                referrer_id = resolve_referrer_id(cur, referral_code)
+            except ValueError as error:
+                return jsonify({"error": str(error)}), 400
             pw_hash = generate_password_hash(password)
+            referral_code_for_user = generate_referral_code(cur)
             cur.execute("""
-                INSERT INTO users (full_name, email, phone, password_hash, country)
-                VALUES (%s, %s, %s, %s, %s)
-                RETURNING id, full_name, email, phone, country;
-            """, (full_name, email, phone, pw_hash, country))
+                INSERT INTO users (
+                    full_name, email, phone, password_hash, country, preferred_plan,
+                    registration_bonus, referral_code, referred_by_user_id
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id, full_name, email, phone, country, preferred_plan,
+                          registration_bonus, bonus_balance, bonus_unlocked, referral_code;
+            """, (
+                full_name, email, phone, pw_hash, country, preferred_plan,
+                registration_bonus_for_plan(preferred_plan), referral_code_for_user, referrer_id,
+            ))
             user = cur.fetchone()
             create_alert(cur, user["id"], "Welcome to Veltrix Capital", "Account created. Minimum deposit is $100.")
+            record_admin_activity(cur, "registration", f"New investor registration: {user['full_name']} ({user['email']}).")
         conn.commit()
         session["user_id"] = user["id"]
         return jsonify({"message": "Account created.", "user": user}), 201
@@ -720,16 +859,22 @@ def api_forgot_request():
         return jsonify({"error": "Choose email or phone and enter your registered contact."}), 400
 
     if method == "phone":
-        country = (data.get("country") or "").strip()
+        raw_country = data.get("country")
+        country = raw_country.strip() if isinstance(raw_country, str) else ""
         normalized_phone, phone_err = normalize_and_validate_phone(country, identifier)
         if phone_err:
             return jsonify({"error": phone_err}), 400
         identifier = normalized_phone
+    elif not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", identifier):
+        return jsonify({"error": "Enter a valid email address."}), 400
 
-    code = f"{secrets.randbelow(900000) + 100000}"
-    expiry = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=20)
-
-    conn = get_db()
+    try:
+        code = f"{secrets.randbelow(900000) + 100000}"
+        expiry = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=20)
+        conn = get_db()
+    except Exception:
+        app.logger.exception("Unable to prepare a password reset request.")
+        return jsonify({"error": "Password reset is temporarily unavailable. Please try again."}), 503
     try:
         with conn.cursor() as cur:
             if method == "email":
@@ -747,7 +892,17 @@ def api_forgot_request():
             """, (code, expiry, user["id"]))
         conn.commit()
 
-        delivery_status, preview = dispatch_otp(method, identifier, code, "Password Reset")
+        try:
+            delivery_status, preview = dispatch_otp(method, identifier, code, "Password Reset")
+        except Exception:
+            app.logger.exception("Unable to deliver password reset code.")
+            with conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE users SET reset_code = NULL, reset_expiry = NULL WHERE id = %s;",
+                    (user["id"],),
+                )
+            conn.commit()
+            return jsonify({"error": "Unable to deliver the reset code. Please try again later."}), 503
         if method == "phone":
             payload = {
                 "message": (
@@ -768,12 +923,18 @@ def api_forgot_request():
                 "channel": "email",
                 "delivery_status": delivery_status,
             }
-        payload["reset_code"] = code
         if preview:
+            payload["reset_code"] = preview
             payload["preview_code"] = preview
         return jsonify(payload)
+    except Exception:
+        app.logger.exception("Password reset request failed.")
+        return jsonify({"error": "Password reset is temporarily unavailable. Please try again."}), 503
     finally:
-        conn.close()
+        try:
+            conn.close()
+        except Exception:
+            app.logger.exception("Unable to close password-reset database connection.")
 
 
 @app.route("/api/forgot-password/reset", methods=["POST"])
@@ -795,8 +956,8 @@ def api_forgot_reset():
         return jsonify({"error": "Choose email or phone and enter the registered contact."}), 400
     if not code.isdigit() or len(code) != 6:
         return jsonify({"error": "Enter the 6-digit reset code."}), 400
-    if not isinstance(new_password, str) or len(new_password) < 6:
-        return jsonify({"error": "New password must be at least 6 characters."}), 400
+    if not isinstance(new_password, str) or len(new_password) < 8:
+        return jsonify({"error": "New password must be at least 8 characters."}), 400
 
     conn = get_db()
     try:
@@ -893,7 +1054,7 @@ def api_dashboard():
                 notification["created_at"] = dashboard_timestamp(notification.get("created_at"))
 
             cur.execute("""
-                SELECT id, deposit_id, amount, wallet_address, status, created_at
+                SELECT id, deposit_id, amount, wallet_address, status, bonus_amount, profit_amount, created_at
                 FROM withdrawals
                 WHERE user_id = %s
                 ORDER BY created_at DESC;
@@ -901,14 +1062,20 @@ def api_dashboard():
             withdrawals = cur.fetchall()
             for withdrawal in withdrawals:
                 withdrawal["amount"] = dashboard_number(withdrawal.get("amount"))
+                withdrawal["bonus_amount"] = dashboard_number(withdrawal.get("bonus_amount"))
+                withdrawal["profit_amount"] = dashboard_number(withdrawal.get("profit_amount"))
                 withdrawal["created_at"] = dashboard_timestamp(withdrawal.get("created_at"))
 
             user.pop("password_hash", None)
+            for private_field in ("reset_code", "reset_expiry", "referred_by_user_id"):
+                user.pop(private_field, None)
             balance_fields = ("available_balance", "total_invested", "accumulated_profit")
             for field in balance_fields:
                 user[field] = dashboard_number(user.get(field))
             user["daily_rate"] = dashboard_number(user.get("daily_rate"))
             user["lock_days"] = int(dashboard_number(user.get("lock_days")))
+            user["registration_bonus"] = dashboard_number(user.get("registration_bonus"))
+            user["bonus_balance"] = dashboard_number(user.get("bonus_balance"))
             user["created_at"] = dashboard_timestamp(user.get("created_at"))
             payload["user"] = user
             payload["balances"] = {
@@ -963,6 +1130,7 @@ def api_support_messages():
                     RETURNING id, sender_role, message, is_read, created_at;
                 """, (user_id, message.strip()))
                 saved_message = cur.fetchone()
+                record_admin_activity(cur, "support", f"New support message from investor #{user_id}.")
                 conn.commit()
                 saved_message["created_at"] = dashboard_timestamp(saved_message.get("created_at"))
                 return jsonify({"message": saved_message}), 201
@@ -1107,6 +1275,8 @@ def api_create_deposit():
                 "Deposit Receipt Submitted",
                 f"${amount} ({crypto_amount:.{crypto_precision}f} {crypto_symbol}, {tier_name}) receipt submitted and awaiting admin review.",
             )
+            record_admin_activity(cur, "deposit", f"Deposit submitted by {user['full_name']}: ${amount} ({tier_name}).")
+            record_admin_activity(cur, "receipt", f"Transaction receipt uploaded by {user['full_name']} for deposit #{dep['id']}.")
         conn.commit()
         return jsonify({"message": "Deposit and receipt submitted.", "deposit": dep}), 201
     finally:
@@ -1168,22 +1338,40 @@ def api_withdraw():
                 datetime.now(timezone.utc),
             )
             cur.execute("""
-                SELECT COALESCE(SUM(amount), 0) AS reserved
+                SELECT COALESCE(SUM(COALESCE(profit_amount, amount)), 0) AS reserved
                 FROM withdrawals
                 WHERE deposit_id = %s AND status IN ('Pending', 'Approved');
             """, (deposit_id,))
             reserved = Decimal(str(cur.fetchone()["reserved"] or "0"))
-            available_profit = Decimal(str(accrued_profit)) - reserved
-            if amount > available_profit:
+            available_profit = max(Decimal("0.00"), Decimal(str(accrued_profit)) - reserved)
+            cur.execute("""
+                SELECT bonus_balance,
+                       COALESCE((
+                           SELECT SUM(bonus_amount) FROM withdrawals
+                           WHERE user_id = %s AND status = 'Pending'
+                       ), 0) AS reserved_bonus
+                FROM users
+                WHERE id = %s
+                FOR UPDATE;
+            """, (user["id"], user["id"]))
+            bonus_data = cur.fetchone()
+            available_bonus = max(
+                Decimal("0.00"),
+                Decimal(str(bonus_data["bonus_balance"] or "0"))
+                - Decimal(str(bonus_data["reserved_bonus"] or "0")),
+            )
+            if amount > available_profit + available_bonus:
                 return jsonify({
-                    "error": "Withdrawal amount exceeds the unlocked, unrequested profit for this plan."
+                    "error": "Withdrawal amount exceeds your unlocked profit and bonus balance."
                 }), 400
+            bonus_amount = min(available_bonus, max(Decimal("0.00"), amount - available_profit))
+            profit_amount = amount - bonus_amount
 
             cur.execute("""
-                INSERT INTO withdrawals (user_id, deposit_id, amount, wallet_address)
-                VALUES (%s, %s, %s, %s)
+                INSERT INTO withdrawals (user_id, deposit_id, amount, wallet_address, bonus_amount, profit_amount)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 RETURNING id, status;
-            """, (user["id"], deposit_id, amount, wallet_address))
+            """, (user["id"], deposit_id, amount, wallet_address, bonus_amount, profit_amount))
             withdrawal = cur.fetchone()
 
             create_alert(
@@ -1192,6 +1380,7 @@ def api_withdraw():
                 "Profit Withdrawal Requested",
                 f"Your ${amount} withdrawal request for the {deposit['tier_name']} plan is pending admin approval.",
             )
+            record_admin_activity(cur, "withdrawal", f"Withdrawal requested by investor #{user['id']}: ${amount}.")
         conn.commit()
         return jsonify({
             "message": "Withdrawal request submitted for admin approval.",
@@ -1336,6 +1525,28 @@ def api_admin_support_conversations():
         conn.close()
 
 
+@app.route("/api/admin/activity", methods=["GET"])
+def api_admin_activity():
+    if not verify_admin(request):
+        return jsonify({"error": "Unauthorized."}), 401
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT id, event_type, message, created_at
+                FROM admin_activity
+                ORDER BY created_at DESC, id DESC
+                LIMIT 100;
+            """)
+            activities = cur.fetchall()
+            for activity in activities:
+                activity["created_at"] = dashboard_timestamp(activity.get("created_at"))
+        return jsonify({"activities": activities})
+    finally:
+        conn.close()
+
+
 @app.route("/api/admin/support/messages/<int:user_id>", methods=["GET", "POST"])
 @app.route("/api/admin/support-chats/<int:user_id>/messages", methods=["GET", "POST"])
 def api_admin_support_messages(user_id: int):
@@ -1391,6 +1602,28 @@ def api_admin_support_messages(user_id: int):
         conn.close()
 
 
+@app.route("/api/admin/support/messages/<int:user_id>/<int:message_id>", methods=["DELETE"])
+def api_admin_delete_support_message(user_id: int, message_id: int):
+    if not verify_admin(request):
+        return jsonify({"error": "Unauthorized."}), 401
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                DELETE FROM support_messages
+                WHERE id = %s AND user_id = %s
+                RETURNING id;
+            """, (message_id, user_id))
+            deleted_message = cur.fetchone()
+            if not deleted_message:
+                return jsonify({"error": "Support message not found."}), 404
+        conn.commit()
+        return jsonify({"message": "Support message deleted.", "message_id": message_id})
+    finally:
+        conn.close()
+
+
 @app.route("/api/admin/users/<int:user_id>", methods=["DELETE"])
 def api_delete_user(user_id: int):
     if not verify_admin(request):
@@ -1425,10 +1658,12 @@ def api_review_deposit(deposit_id: int):
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT * FROM deposits WHERE id = %s;", (deposit_id,))
+            cur.execute("SELECT * FROM deposits WHERE id = %s FOR UPDATE;", (deposit_id,))
             dep = cur.fetchone()
             if not dep:
                 return jsonify({"error": "Deposit record not found."}), 404
+            if dep["status"] != "Pending":
+                return jsonify({"error": "This deposit receipt has already been reviewed."}), 409
 
             now = datetime.utcnow()
             lock_days = 30
@@ -1457,6 +1692,33 @@ def api_review_deposit(deposit_id: int):
                     lock_days,
                     dep["user_id"],
                 ))
+                cur.execute("""
+                    UPDATE users
+                    SET bonus_balance = bonus_balance + registration_bonus,
+                        registration_bonus = 0,
+                        bonus_unlocked = TRUE
+                    WHERE id = %s
+                      AND preferred_plan = %s
+                      AND registration_bonus > 0;
+                """, (dep["user_id"], dep["tier_name"]))
+
+                cur.execute("SELECT referred_by_user_id FROM users WHERE id = %s;", (dep["user_id"],))
+                referee = cur.fetchone()
+                if referee and referee["referred_by_user_id"]:
+                    referral_reward = (Decimal(str(dep["amount"])) * Decimal("0.03")).quantize(
+                        Decimal("0.01"),
+                        rounding=ROUND_HALF_UP,
+                    )
+                    cur.execute("""
+                        UPDATE users SET bonus_balance = bonus_balance + %s
+                        WHERE id = %s;
+                    """, (referral_reward, referee["referred_by_user_id"]))
+                    create_alert(
+                        cur,
+                        referee["referred_by_user_id"],
+                        "Referral Deposit Bonus",
+                        f"A referral deposit earned you a ${referral_reward:.2f} bonus.",
+                    )
                 create_alert(
                     cur,
                     dep["user_id"],
@@ -1490,7 +1752,7 @@ def api_review_withdrawal(withdrawal_id: int):
     try:
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT id, user_id, amount, status
+                SELECT id, user_id, amount, status, bonus_amount
                 FROM withdrawals
                 WHERE id = %s
                 FOR UPDATE;
@@ -1506,6 +1768,18 @@ def api_review_withdrawal(withdrawal_id: int):
                 SET status = %s, reviewed_at = %s
                 WHERE id = %s;
             """, (decision, datetime.utcnow(), withdrawal_id))
+            if decision == "Approved" and withdrawal["bonus_amount"]:
+                cur.execute("""
+                    UPDATE users
+                    SET bonus_balance = bonus_balance - %s
+                    WHERE id = %s AND bonus_balance >= %s;
+                """, (
+                    withdrawal["bonus_amount"],
+                    withdrawal["user_id"],
+                    withdrawal["bonus_amount"],
+                ))
+                if cur.rowcount != 1:
+                    return jsonify({"error": "The reserved bonus balance is no longer available."}), 409
             create_alert(
                 cur,
                 withdrawal["user_id"],

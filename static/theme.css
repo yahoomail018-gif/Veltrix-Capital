@@ -1,0 +1,239 @@
+:root {
+  --bg-main: #f8fafc !important;
+  --bg-card: #ffffff !important;
+  --bg-elevated: #ffffff !important;
+  --border-subtle: #e2e8f0 !important;
+  --text-primary: #0f172a !important;
+  --text-muted: #475569 !important;
+  --emerald: #059669 !important;
+  --emerald-dark: #047857 !important;
+  --gold: #a16207 !important;
+  --cyan: #0369a1 !important;
+  --red: #b91c1c !important;
+}
+
+html,
+body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+body {
+  color-scheme: light;
+}
+
+.navbar,
+.topbar,
+.fixed-action-bar,
+.dashboard-mobile-nav,
+.admin-quick-menu {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+.auth-card,
+.card,
+.stat-card,
+.active-plan-card,
+.gate-card,
+.modal-box,
+.result-card,
+.calc-box,
+.hero-card,
+.info-card,
+.plan-card,
+.wallet-box,
+.alert-banner,
+.support-thread-button {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.045);
+}
+
+.gate-overlay {
+  background: rgba(248, 250, 252, 0.96) !important;
+}
+
+.form-group input,
+.form-group select,
+.chat-compose textarea,
+.language-select,
+.language-picker-options,
+.terms-panel,
+.admin-quick-menu {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.brand,
+.navbar a,
+.topbar a,
+.fixed-action-bar a,
+.fixed-action-bar button,
+.dashboard-mobile-nav a,
+.dashboard-mobile-nav button,
+.admin-quick-menu a,
+.admin-quick-menu button,
+.btn-outline {
+  color: #0f172a !important;
+}
+
+.brand-mark {
+  background: #059669 !important;
+  color: #ffffff !important;
+}
+
+.btn-primary,
+.btn-submit,
+.fixed-action-bar a:first-child {
+  color: #ffffff !important;
+}
+
+.status-msg.success,
+.feedback.ok {
+  color: #047857 !important;
+}
+
+.status-msg.error,
+.feedback.err,
+.status-rejected {
+  color: #b91c1c !important;
+}
+
+.status-pending {
+  color: #92400e !important;
+}
+
+.password-toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: #475569 !important;
+}
+
+.password-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.field-icon {
+  color: #64748b !important;
+}
+
+.forgot-password-link {
+  display: inline-block;
+  margin-top: 0.45rem;
+  color: #047857 !important;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reset-code-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.page-language-control {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.page-transition {
+  position: fixed;
+  z-index: 3000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+}
+
+.page-transition-content {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  width: min(320px, 85vw);
+  color: #0f172a;
+}
+
+.page-transition-content img {
+  width: 74px;
+  height: 74px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.page-transition-brand {
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+
+.page-transition-track {
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dcfce7;
+}
+
+.page-transition-track > span {
+  display: block;
+  width: 35%;
+  height: 100%;
+  border-radius: inherit;
+  background: #059669;
+  animation: page-transition-progress 1.15s ease-in-out infinite;
+}
+
+@keyframes page-transition-progress {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(310%); }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

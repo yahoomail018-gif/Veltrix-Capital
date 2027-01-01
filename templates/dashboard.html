@@ -8,6 +8,7 @@
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="/static/theme.css" />
   <style>
     :root {
       --bg-main: #0b1120;
@@ -201,7 +202,7 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
       gap: 1rem;
       margin-bottom: 1.75rem;
     }
@@ -656,6 +657,22 @@
           <div class="stat-value text-cyan" id="statUnlockTimer">No active lock</div>
           <div class="stat-sub" id="statUnlockRule">No active lock</div>
         </div>
+        <div class="stat-card">
+          <div class="stat-label">Bonus Balance</div>
+          <div class="stat-value text-emerald" id="statBonusBalance">$0.00</div>
+          <div class="stat-sub" id="statBonusStatus">5% signup bonus unlocks after an approved deposit to your selected plan.</div>
+        </div>
+      </section>
+
+      <section class="card referral-card">
+        <h2>Referral Link</h2>
+        <p class="desc">Share your unique link. Earn a 3% bonus when a referred investor's deposit is approved.</p>
+        <p>Your referral code: <strong id="referralCodeDisplay">—</strong></p>
+        <div class="wallet-row">
+          <input id="referralLink" type="text" readonly aria-label="Your referral link" />
+          <button type="button" class="btn btn-primary" id="copyReferralLink">Copy Link</button>
+        </div>
+        <p id="referralCopyStatus" class="chat-status" role="status" aria-live="polite"></p>
       </section>
 
       <section class="active-plans-section" aria-labelledby="activePlansHeading">
@@ -733,17 +750,17 @@
           <p class="desc"><span data-i18n="30-Day Lock">30-Day Lock</span> · <span data-i18n="Withdrawal unlocks after:">Withdrawal unlocks after:</span> <strong data-i18n="30 full days from approval">30 full days from approval</strong>.</p>
 
           <div class="wallet-box" style="border-style: solid; border-color: #1f2937;">
-            <strong class="text-cyan"><span data-i18n="Standard">Standard</span> ($100 – $499)</strong>
+            <strong class="text-cyan"><span data-i18n="Standard">Standard</span> ($100 – $1,999)</strong>
             <p class="notif-msg"><span data-i18n="Daily profit">Daily profit</span> 6.250% • <span data-i18n="Withdrawal unlocks after">Withdrawal unlocks after</span> <strong data-i18n="30 full days">30 full days</strong>.</p>
           </div>
 
           <div class="wallet-box" style="border-style: solid; border-color: #1f2937;">
-            <strong class="text-emerald">Pro ($500 – $1,999)</strong>
+            <strong class="text-emerald">Pro ($2,000 – $9,999)</strong>
             <p class="notif-msg"><span data-i18n="Daily profit">Daily profit</span> 8.000% • <span data-i18n="Withdrawal unlocks after">Withdrawal unlocks after</span> <strong data-i18n="30 full days">30 full days</strong>.</p>
           </div>
 
           <div class="wallet-box" style="border-style: solid; border-color: #1f2937;">
-            <strong class="text-gold">VIP ($2,000+)</strong>
+            <strong class="text-gold">VIP ($10,000+)</strong>
             <p class="notif-msg"><span data-i18n="Daily profit">Daily profit</span> 10.000% • <span data-i18n="Withdrawal unlocks after">Withdrawal unlocks after</span> <strong data-i18n="30 full days">30 full days</strong>.</p>
           </div>
 
@@ -921,7 +938,7 @@
         data-i18n-aria-label="Dashboard footer navigation">
         <a href="/dashboard.html">Dashboard</a>
         <a href="/index.html#plans">Plans</a>
-        <a href="mailto:support@veltrixcapital.com">Support</a>
+        <button type="button" onclick="switchTab('support')">Support</button>
       </nav>
       <p class="dashboard-security-copy institutional-security-statement">
         Protected with 256-bit SSL encryption, segregated digital asset management, and 24/7 portfolio reporting.
@@ -1004,9 +1021,8 @@
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
           if (response.status === 401) {
-            status.textContent = "Sign in to use live support chat.";
-            document.getElementById("supportMessageInput").disabled = true;
-            document.querySelector('#supportMessageForm button[type="submit"]').disabled = true;
+            window.location.href = "/login.html?action=support";
+            return;
             return;
           }
           throw new Error(result.error || "Unable to load support messages.");
@@ -1111,6 +1127,15 @@
 
         document.getElementById("statAvailable").textContent = formatMoney(user.available_balance);
         document.getElementById("statInvested").textContent = formatMoney(user.total_invested);
+        document.getElementById("statBonusBalance").textContent = formatMoney(user.bonus_balance || 0);
+        document.getElementById("statBonusStatus").textContent = Number(user.registration_bonus || 0) > 0
+          ? `5% signup bonus ${formatMoney(user.registration_bonus)} is locked until an approved ${user.preferred_plan} deposit.`
+          : "Available 5% signup bonus and 3% referral rewards.";
+        const referralLink = document.getElementById("referralLink");
+        document.getElementById("referralCodeDisplay").textContent = user.referral_code || "Unavailable";
+        referralLink.value = user.referral_code
+          ? `${window.location.origin}/register.html?ref=${encodeURIComponent(user.referral_code)}`
+          : "Referral link is being prepared.";
         if (typeof window.refreshDashboardLiveProfit === "function") {
           window.refreshDashboardLiveProfit(
             user.accumulated_profit,
@@ -1721,10 +1746,10 @@
         const label = document.createElement("span");
         window.setTranslatedText(label, "Minimum deposit:");
         matchEl.append(label, " $100");
-      } else if (amt < 500) {
+      } else if (amt < 2000) {
         matchEl.style.color = "#38bdf8";
         renderTierMatch(matchEl, amt, "Standard", 6.25);
-      } else if (amt < 2000) {
+      } else if (amt < 10000) {
         matchEl.style.color = "#10b981";
         renderTierMatch(matchEl, amt, "Pro", 8);
       } else {
@@ -1915,6 +1940,18 @@
           headers: { "Content-Type": "application/json" },
           credentials: "same-origin",
           body: JSON.stringify({ message }),
+        });
+
+        document.getElementById("copyReferralLink").addEventListener("click", async function () {
+          const link = document.getElementById("referralLink").value;
+          const feedback = document.getElementById("referralCopyStatus");
+          try {
+            await navigator.clipboard.writeText(link);
+            feedback.textContent = "Referral link copied.";
+          } catch (error) {
+            console.error("Unable to copy referral link:", error);
+            feedback.textContent = "Copy is unavailable. Select and copy the link.";
+          }
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "Unable to send support message.");

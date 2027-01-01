@@ -8,6 +8,7 @@
   <!-- Use the supplied JPEG for browser tabs and Apple home-screen icons. -->
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
+  <link rel="stylesheet" href="/static/theme.css" />
   <style>
     :root {
       --bg-main: #0b1120;
@@ -152,6 +153,20 @@
       border-color: var(--emerald);
     }
 
+    .field-with-icon { position: relative; }
+    .field-icon {
+      position: absolute;
+      top: 50%;
+      left: 0.85rem;
+      width: 18px;
+      height: 18px;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .field-with-icon > input { padding-left: 2.7rem; }
+    .password-field.field-with-icon > input { padding-right: 4.5rem; }
+
     .field-hint {
       margin-top: 0.35rem;
       font-size: 0.82rem;
@@ -289,6 +304,16 @@
       text-decoration: none;
       font-weight: 600;
     }
+    .terms-panel {
+      margin: 0.85rem 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      background: var(--bg-elevated);
+    }
+    .terms-panel summary { padding: 0.75rem; cursor: pointer; font-weight: 650; }
+    .terms-copy { padding: 0 0.75rem 0.75rem; color: var(--text-muted); font-size: 0.82rem; }
+    .checkbox-row { display: flex; align-items: flex-start; gap: 0.6rem; margin: 0.85rem 0; }
+    .checkbox-row input { width: 18px; height: 18px; margin-top: 0.1rem; accent-color: var(--emerald); }
 
     /* Mobile-first fixed actions stay available without covering the auth form. */
     .fixed-action-bar {
@@ -366,21 +391,24 @@
       <form id="registerForm" novalidate>
         <div class="form-group">
           <label for="fullName">Full Name</label>
-          <input type="text" id="fullName" placeholder="e.g. Daniel Carter" required />
+          <div class="field-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <input type="text" id="fullName" placeholder="e.g. Daniel Carter" required />
+          </div>
         </div>
 
         <div class="form-group">
           <label for="email">Email Address</label>
-          <input type="email" id="email" placeholder="you@example.com" required />
+          <div class="field-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            <input type="email" id="email" placeholder="you@example.com" required />
+          </div>
         </div>
 
         <div class="form-group">
           <label for="country">Country</label>
           <select id="country" required>
             <option value="" selected disabled data-i18n="Choose your country">Choose your country</option>
-            <optgroup label="Africa">
-              <option value="Nigeria">Nigeria</option>
-            </optgroup>
             <!-- Group known countries by region; names are alphabetized within each group. -->
             <optgroup label="Americas">
               <option value="Antigua and Barbuda">Antigua and Barbuda</option>
@@ -531,40 +559,77 @@
 
         <div class="form-group">
           <label for="phone">Phone Number</label>
-          <input type="tel" id="phone" placeholder="+234 801 234 5678" autocomplete="tel" data-no-translate="true" required />
+          <div class="field-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10v18H7z"/><path d="M10 6h4m-3 12h2"/></svg>
+            <input type="tel" id="phone" placeholder="+1 555 234 5678" autocomplete="tel" data-no-translate="true" required />
+          </div>
           <div id="phoneHint" class="field-hint">Select a country to validate the matching dialing code.</div>
         </div>
 
         <div class="form-group">
           <label for="preferredPlan">Preferred Tier</label>
           <select id="preferredPlan">
-            <option value="Standard">Standard — $100–$499 (6.250% / day • 2 wks lock)</option>
-            <option value="Pro">Pro — $500–$1,999 (8.000% / day • 1 wk lock)</option>
-            <option value="VIP">VIP — $2,000+ (10.000% / day • 2 days lock)</option>
+            <option value="Standard">Standard — $100–$1,999 (minimum $100)</option>
+            <option value="Pro">Pro — $2,000–$9,999 (minimum $2,000)</option>
+            <option value="VIP">VIP — $10,000+ (minimum $10,000)</option>
           </select>
         </div>
 
         <div class="form-group">
+          <label for="referralCode">Referral Code (optional)</label>
+          <div class="field-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 7v13"/><path d="M12 7H8.5a2.5 2.5 0 1 1 2.5-2.5V7Zm0 0h3.5a2.5 2.5 0 1 0-2.5-2.5V7Z"/></svg>
+            <input type="text" id="referralCode" maxlength="24" autocomplete="off" placeholder="Enter referral code" />
+          </div>
+        </div>
+
+        <div class="form-group">
           <label for="password">Password</label>
-          <div class="password-field">
+          <div class="password-field field-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
             <input type="password" id="password" minlength="8" placeholder="Minimum 8 characters"
               data-i18n-placeholder="Minimum 8 characters" required />
             <button type="button" class="password-toggle" data-password-toggle aria-controls="password"
-              aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+              aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
         </div>
 
         <div class="form-group">
           <label for="confirmPassword">Confirm Password</label>
-          <div class="password-field">
+          <div class="password-field field-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
             <input type="password" id="confirmPassword" minlength="8" placeholder="Re-enter password"
               data-i18n-placeholder="Re-enter password" required />
             <button type="button" class="password-toggle" data-password-toggle aria-controls="confirmPassword"
-              aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+              aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
         </div>
 
-        
+        <details class="terms-panel">
+          <summary>Terms and Policy</summary>
+          <div class="terms-copy">
+            By registering, you confirm that the information provided is accurate, you are at least 18 years old,
+            and you understand that deposits are subject to review and a 30-day lock after approval. Investment
+            outcomes are not guaranteed; review all risks and applicable local requirements before depositing.
+            Personal information is used to operate and secure your account.
+          </div>
+        </details>
+        <label class="checkbox-row" for="ageVerified">
+          <input type="checkbox" id="ageVerified" required />
+          <span>I am 18 or older</span>
+        </label>
+
+        <div id="otpPanel" class="otp-panel" hidden>
+          <p id="otpDestinationHint" class="field-hint"></p>
+          <div class="form-group">
+            <label for="otpCode">6-Digit Verification Code</label>
+            <input type="text" id="otpCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" />
+          </div>
+          <div class="otp-actions">
+            <button type="button" class="btn-secondary" id="resendOtpButton">Resend Code</button>
+            <button type="button" class="btn-secondary" id="editDetailsButton">Edit Details</button>
+          </div>
+        </div>
 
         <button type="submit" id="registerSubmitButton" class="btn-submit">Create Account</button>
       </form>
@@ -579,12 +644,12 @@
   <nav class="fixed-action-bar" aria-label="Quick actions" data-i18n-aria-label="Quick actions">
     <a href="/register.html?action=deposit">Deposit</a>
     <a href="/login.html?action=withdraw">Withdrawal</a>
-    <a href="mailto:support@veltrixcapital.com">Support</a>
+    <a href="/login.html?action=support">Support</a>
   </nav>
 
   <script>
+    (() => {
     const COUNTRY_PHONE_RULES = {
-      "Nigeria": { dial: "234", lengths: [10], pattern: /^(70|80|81|90|91)\d{8}$/, example: "+234 801 234 5678" },
       "United States": { dial: "1", lengths: [10], pattern: /^[2-9]\d{9}$/, example: "+1 555 234 5678" },
       "Canada": { dial: "1", lengths: [10], pattern: /^[2-9]\d{9}$/, example: "+1 416 555 0199" },
       "United Kingdom": { dial: "44", lengths: [10], pattern: /^7\d{9}$/, example: "+44 7700 900123" },
@@ -658,6 +723,8 @@
         : chosenPlan.charAt(0).toUpperCase() + chosenPlan.slice(1).toLowerCase();
       select.value = formatted;
     }
+    const referralFromUrl = params.get("ref");
+    if (referralFromUrl) document.getElementById("referralCode").value = referralFromUrl;
 
     const countrySelect = document.getElementById("country");
     const otherCountryWrap = document.getElementById("other-country-container");
@@ -671,6 +738,7 @@
     const editDetailsButton = document.getElementById("editDetailsButton");
     const submitButton = document.getElementById("registerSubmitButton");
     const statusBox = document.getElementById("statusBox");
+    const ageVerified = document.getElementById("ageVerified");
 
     let otpRequested = false;
     let resendTimer = null;
@@ -724,7 +792,7 @@
     }
 
     function setDetailsLocked(locked) {
-      ["fullName", "email", "country", "other-country-group", "phone", "preferredPlan", "password", "confirmPassword"]
+      ["fullName", "email", "country", "other-country-group", "phone", "preferredPlan", "referralCode", "ageVerified", "password", "confirmPassword"]
         .forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.disabled = locked;
@@ -746,6 +814,10 @@
 
       if (!fullName || !email || !selectedCountry || !rawPhone) {
         window.showStatusMessage(statusBox, "Please fill in your name, email, country, and phone number.", "error");
+        return;
+      }
+      if (!ageVerified.checked) {
+        window.showStatusMessage(statusBox, "Confirm that you are 18 or older to register.", "error");
         return;
       }
       if (selectedCountry === "Other" && !otherCountry) {
@@ -778,9 +850,12 @@
         other_country: otherCountry,
         password: pass,
         preferred_plan: preferredPlan,
+        referral_code: document.getElementById("referralCode").value.trim(),
+        age_verified: ageVerified.checked,
       };
 
       window.setButtonLoading(submitButton, true, "Sending code...");
+      window.showPageTransition();
       try {
         const response = await fetch("/api/register/request-otp", {
           method: "POST",
@@ -821,6 +896,7 @@
         console.error("OTP request failed:", error);
         window.showStatusMessage(statusBox, "Unable to connect. Please try again.", "error");
       } finally {
+        window.hidePageTransition();
         window.setButtonLoading(submitButton, false);
         if (otpRequested) {
           submitButton.textContent = "Verify Code & Create Account";
@@ -830,7 +906,7 @@
 
     countrySelect.addEventListener("change", updatePhoneHint);
     phoneInput.addEventListener("input", updatePhoneHint);
-    otherCountryInput.addEventListener("input", updatePhoneHint);
+    if (otherCountryInput) otherCountryInput.addEventListener("input", updatePhoneHint);
 
     resendOtpButton.addEventListener("click", async () => {
       setDetailsLocked(false);
@@ -848,65 +924,44 @@
       window.clearStatusMessage(statusBox);
     });
 
-    document.getElementById("registerForm").addEventListener("submit", async function (e) {
-      e.preventDefault();
-      window.clearStatusMessage(statusBox);
-
-      const fullName = document.getElementById("fullName").value.trim();
-      const email = document.getElementById("email").value.trim().toLowerCase();
-      const countryInput = document.getElementById("country");
-      const country = countryInput ? countryInput.value.trim() : "Global";
-      const phoneRaw = document.getElementById("phone").value.trim();
-      const password = document.getElementById("password").value;
-      const confirmPassword = document.getElementById("confirmPassword").value;
-
-      if (!fullName || !email || !phoneRaw || password.length < 6) {
-        window.showStatusMessage(statusBox, "Complete all required fields (password at least 6 characters).", "error");
+    document.getElementById("registerForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!otpRequested) {
+        await requestRegistrationOtp();
         return;
       }
-      if (password !== confirmPassword) {
-        window.showStatusMessage(statusBox, "Passwords do not match.", "error");
+      const code = otpCodeInput.value.trim();
+      if (!/^\d{6}$/.test(code)) {
+        window.showStatusMessage(statusBox, "Enter the 6-digit verification code.", "error");
         return;
       }
 
-      const phoneCheck = validatePhoneForCountry(country, phoneRaw);
-      if (!phoneCheck.valid) {
-        window.showStatusMessage(statusBox, phoneCheck.message, "error");
-        return;
-      }
-
-      window.setButtonLoading(submitButton, true, "Creating account...");
+      window.showPageTransition();
+      window.setButtonLoading(submitButton, true, "Verifying code...");
       try {
-        const response = await fetch("/api/register", {
+        const response = await fetch("/api/register/verify-otp", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            full_name: fullName,
-            email,
-            country,
-            country_rule_key: phoneCheck.ruleKey || country,
-            phone: phoneCheck.normalized,
-            password,
-          }),
+          credentials: "same-origin",
+          body: JSON.stringify({ email: pendingPayload.email, code }),
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-          window.showStatusMessage(statusBox, result.error || "Unable to create account.", "error");
-          window.setButtonLoading(submitButton, false);
-          submitButton.textContent = "Create Account";
+          window.showStatusMessage(statusBox, result.error || "Unable to verify your code.", "error");
+          window.hidePageTransition();
           return;
         }
-        const params = new URLSearchParams(window.location.search);
-        const plan = params.get("plan");
-        const target = plan ? `?plan=${encodeURIComponent(plan)}` : "";
-        window.location.href = result.redirect || `/dashboard.html${target}`;
+        window.location.href = result.redirect || "/dashboard.html";
       } catch (error) {
-        console.error("Registration failed:", error);
+        console.error("Registration verification failed:", error);
         window.showStatusMessage(statusBox, "Unable to connect. Please try again.", "error");
+        window.hidePageTransition();
+      } finally {
         window.setButtonLoading(submitButton, false);
-        submitButton.textContent = "Create Account";
       }
     });
+    updatePhoneHint();
+    })();
   </script>
   <!-- Shared script provides password toggles plus reusable loading and status helpers. -->
   <script src="/script.js"></script>

@@ -8,6 +8,7 @@
   <!-- Use the supplied JPEG for browser tabs and Apple home-screen icons. -->
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
+  <link rel="stylesheet" href="/static/theme.css" />
   <style>
     :root {
       --bg-main: #0b1120;
@@ -268,6 +269,18 @@
       text-decoration: none;
       font-weight: 600;
     }
+    .field-with-icon { position: relative; }
+    .field-icon {
+      position: absolute;
+      top: 50%;
+      left: 0.85rem;
+      width: 18px;
+      height: 18px;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .field-with-icon > input { padding-left: 2.7rem; }
+    .password-field.field-with-icon > input { padding-right: 4.5rem; }
 
     /* Mobile-first fixed actions stay available without covering the auth form. */
     .fixed-action-bar {
@@ -347,21 +360,25 @@
           <div class="label-row">
             <label for="identifier">Email Address or Phone Number</label>
           </div>
-          <input type="text" id="identifier" placeholder="Enter email address or phone number"
-            data-i18n-placeholder="Enter email address or phone number" autocomplete="username" required />
+          <div class="field-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10v18H7z"/><path d="M10 6h4m-3 12h2"/></svg>
+            <input type="text" id="identifier" placeholder="Enter email address or phone number"
+              data-i18n-placeholder="Enter email address or phone number" autocomplete="username" required />
+          </div>
         </div>
 
         <div class="form-group">
           <div class="label-row">
             <label for="password">Password</label>
-            <a href="forgot-password.html">Forgot Password?</a>
           </div>
-          <div class="password-field">
+          <div class="password-field field-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
             <input type="password" id="password" placeholder="Enter your password"
               data-i18n-placeholder="Enter your password" required />
             <button type="button" class="password-toggle" data-password-toggle aria-controls="password"
-              aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+              aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
+          <a class="forgot-password-link" href="forgot-password.html" data-i18n="Forgot Password?">Forgot password?</a>
         </div>
 
         <button type="submit" id="loginSubmitButton" class="btn-submit">Sign In to Dashboard</button>
@@ -378,7 +395,7 @@
   <nav class="fixed-action-bar" aria-label="Quick actions" data-i18n-aria-label="Quick actions">
     <a href="/login.html?action=deposit">Deposit</a>
     <a href="/login.html?action=withdraw">Withdrawal</a>
-    <a href="mailto:support@veltrixcapital.com">Support</a>
+    <a href="/login.html?action=support">Support</a>
   </nav>
 
   <script>
@@ -388,6 +405,7 @@
       const statusBox = document.getElementById("statusBox");
       const submitButton = document.getElementById("loginSubmitButton");
       window.clearStatusMessage(statusBox);
+      window.showPageTransition();
       window.setButtonLoading(submitButton, true, "Signing in...");
       let loginSucceeded = false;
 
@@ -406,6 +424,7 @@
           window.showStatusMessage(statusBox, response.status === 401
             ? "Incorrect email or password"
             : result.error || "Unable to sign in. Please try again.", "error");
+          window.hidePageTransition();
           return;
         }
 
@@ -420,6 +439,7 @@
       } catch (error) {
         console.error("Login request failed:", error);
         window.showStatusMessage(statusBox, "Unable to connect. Please try again.", "error");
+        window.hidePageTransition();
       } finally {
         if (!loginSucceeded) {
           window.setButtonLoading(submitButton, false);

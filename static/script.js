@@ -1,3 +1,7 @@
+(() => {
+if (window.veltrixSharedScriptLoaded) return;
+window.veltrixSharedScriptLoaded = true;
+
 // Language preferences stay in this browser; no preference is sent to the server.
 const translations = {
   es: {
@@ -1902,7 +1906,7 @@ function applyLanguage(language, persist = false) {
     }
   }
   document.documentElement.lang = selectedLanguage;
-  const selectors = isHomePage ? document.querySelectorAll("[data-language-selector]") : [];
+  const selectors = document.querySelectorAll("[data-language-selector]");
   selectors.forEach((selector) => {
     selector.value = selectedLanguage;
     updateLanguagePicker(selector, selectedLanguage);
@@ -2081,10 +2085,22 @@ document.addEventListener("pointerdown", (event) => {
   });
 });
 
-// The home page is the only page that renders the language picker; preferences remain browser-local.
-const languageSelectors = isHomePage
-  ? document.querySelectorAll("[data-language-selector]")
-  : [];
+if (!isHomePage && !document.querySelector("[data-language-selector]")) {
+  const header = document.querySelector(".topbar");
+  if (header) {
+    const control = document.createElement("div");
+    control.className = "page-language-control";
+    const selector = document.createElement("select");
+    selector.className = "language-select";
+    selector.dataset.languageSelector = "true";
+    selector.setAttribute("aria-label", "Select language");
+    control.appendChild(selector);
+    const actions = header.querySelector(".top-actions");
+    (actions || header).appendChild(control);
+  }
+}
+
+const languageSelectors = document.querySelectorAll("[data-language-selector]");
 languageSelectors.forEach((selector) => {
   selector.replaceChildren();
   Object.entries(languageNames).forEach(([code, name]) => {
@@ -2355,7 +2371,7 @@ document.querySelectorAll("[data-password-toggle]").forEach((button) => {
 
     const showPassword = input.type === "password";
     input.type = showPassword ? "text" : "password";
-    button.textContent = showPassword ? "Hide" : "Show";
+    button.classList.toggle("is-visible", showPassword);
     button.setAttribute("aria-label", `${showPassword ? "Hide" : "Show"} password`);
     button.setAttribute("aria-pressed", String(showPassword));
   });
@@ -2373,6 +2389,22 @@ document.querySelectorAll(".chat-compose textarea").forEach((input) => {
 // Shared action feedback keeps loading states and timed banners consistent on every page.
 const feedbackTimers = new WeakMap();
 const ctaFallbackTimers = new WeakMap();
+
+const transitionOverlay = document.createElement("div");
+transitionOverlay.className = "page-transition";
+transitionOverlay.hidden = true;
+transitionOverlay.setAttribute("role", "status");
+transitionOverlay.setAttribute("aria-live", "polite");
+transitionOverlay.innerHTML = `
+  <div class="page-transition-content">
+    <img src="/static/image/v%20logo.jpg" alt="Veltrix Capital" />
+    <span class="page-transition-brand">Veltrix Capital</span>
+    <span class="page-transition-track" aria-hidden="true"><span></span></span>
+    <span class="sr-only">Loading</span>
+  </div>`;
+document.body.appendChild(transitionOverlay);
+window.showPageTransition = () => { transitionOverlay.hidden = false; };
+window.hidePageTransition = () => { transitionOverlay.hidden = true; };
 
 if (!document.getElementById("sharedActionFeedbackStyles")) {
   const style = document.createElement("style");
@@ -2500,13 +2532,19 @@ window.setAuthButtonLoading = (button, message) => window.setButtonLoading(butto
 window.restoreAuthButton = (button) => window.setButtonLoading(button, false);
 
 // Show immediate feedback on in-app CTA links while the browser starts their navigation.
-document.querySelectorAll("a.btn[href]").forEach((link) => {
+document.querySelectorAll("a[href]").forEach((link) => {
   link.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey
       || event.shiftKey || event.altKey || link.target || link.hasAttribute("download")) return;
     const destination = new URL(link.href, window.location.href);
     if (destination.origin !== window.location.origin || destination.hash) return;
     if (link.getAttribute("aria-busy") === "true") return;
+    const isAuthPageTransition = /\/(?:login|register)\.html$/.test(destination.pathname);
+    if (isAuthPageTransition) {
+      window.showPageTransition();
+      if (!link.matches(".btn")) return;
+    }
+    if (!link.matches(".btn")) return;
     if (link.dataset.loadingOriginalHtml === undefined) {
       link.dataset.originalHtml = link.innerHTML;
     }
@@ -3035,7 +3073,26 @@ if (adminGate) {
       time.textContent = `${message.sender_role === "admin" ? "Support" : "Investor"} · ${
         sentAt && !Number.isNaN(sentAt.getTime()) ? sentAt.toLocaleString() : ""
       }`;
-      bubble.append(content, time);
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "btn btn-danger btn-sm";
+      deleteButton.textContent = "Delete message";
+      deleteButton.setAttribute("aria-label", "Delete this support message");
+      deleteButton.addEventListener("click", async () => {
+        if (!selectedSupportUserId || !window.confirm("Delete this support message?")) return;
+        try {
+          await adminRequest(
+            `/api/admin/support/messages/${encodeURIComponent(selectedSupportUserId)}/${encodeURIComponent(message.id)}`,
+            { method: "DELETE" },
+          );
+          await loadAdminSupportMessages(selectedSupportUserId);
+          await loadAdminSupportConversations({ silent: true });
+        } catch (error) {
+          document.getElementById("adminSupportStatus").textContent =
+            error.message || "Unable to delete support message.";
+        }
+      });
+      bubble.append(content, time, deleteButton);
       list.append(bubble);
     });
     list.scrollTop = list.scrollHeight;
@@ -3094,13 +3151,26 @@ if (adminGate) {
 
   function showAdminView(viewName) {
     const isSupport = viewName === "support";
+    const activeSection = isSupport ? "support" : (
+      ["deposits", "withdrawals", "wallets", "balance"].includes(viewName) ? viewName : "deposits"
+    );
     document.getElementById("adminOverviewView").hidden = isSupport;
     document.getElementById("adminSupportView").hidden = !isSupport;
+    document.querySelectorAll("[data-admin-section]").forEach((section) => {
+      section.hidden = section.dataset.adminSection !== activeSection;
+    });
+    document.querySelectorAll("[data-admin-tab]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.adminTab === activeSection));
+    });
     if (isSupport) {
       loadAdminSupportConversations();
       if (selectedSupportUserId) loadAdminSupportMessages(selectedSupportUserId);
     }
   }
+
+  document.querySelectorAll("[data-admin-tab]").forEach((button) => {
+    button.addEventListener("click", () => showAdminView(button.dataset.adminTab));
+  });
 
   // The admin menu and fixed Support action switch between the overview and chat inbox.
   document.querySelectorAll("[data-admin-show-view]").forEach((button) => {
@@ -3132,6 +3202,42 @@ if (adminGate) {
     document.getElementById("cfgUsdt").value = data.wallets["USDT (TRC20)"] || "";
     document.getElementById("cfgBtc").value = data.wallets["Bitcoin (BTC)"] || "";
     document.getElementById("cfgEth").value = data.wallets["Ethereum (ERC20)"] || "";
+    showAdminView("deposits");
+  }
+
+  function renderAdminActivity(activities) {
+    const feed = document.getElementById("adminActivityFeed");
+    feed.replaceChildren();
+    if (!activities.length) {
+      const empty = document.createElement("li");
+      empty.className = "chat-empty";
+      empty.textContent = "No investor activity recorded yet.";
+      feed.append(empty);
+      return;
+    }
+    activities.forEach((activity) => {
+      const item = document.createElement("li");
+      item.textContent = activity.message || activity.event_type || "Investor activity";
+      const time = document.createElement("time");
+      const createdAt = activity.created_at ? new Date(activity.created_at) : null;
+      time.textContent = createdAt && !Number.isNaN(createdAt.getTime())
+        ? createdAt.toLocaleString()
+        : "";
+      item.append(time);
+      feed.append(item);
+    });
+  }
+
+  async function loadAdminActivity(options) {
+    try {
+      const result = await adminRequest("/api/admin/activity", { method: "GET", cache: "no-store" });
+      if (!Array.isArray(result.activities)) throw new Error("The activity feed response is incomplete.");
+      renderAdminActivity(result.activities);
+    } catch (error) {
+      if (!options || !options.silent) {
+        showAdminFeedback(document.getElementById("gateFeedback"), error.message, true);
+      }
+    }
   }
 
   async function loadAdminOverview() {
@@ -3140,6 +3246,7 @@ if (adminGate) {
     adminGate.style.display = "none";
     lockAdminButton.hidden = false;
     await loadAdminSupportConversations({ silent: true });
+    await loadAdminActivity({ silent: true });
   }
 
   document.getElementById("gateForm").addEventListener("submit", async (event) => {
@@ -3266,6 +3373,7 @@ if (adminGate) {
   });
 
   window.setInterval(() => {
+    if (!lockAdminButton.hidden) loadAdminActivity({ silent: true });
     const supportView = document.getElementById("adminSupportView");
     if (!supportView.hidden && !lockAdminButton.hidden) {
       loadAdminSupportConversations({ silent: true });
@@ -3289,3 +3397,4 @@ if (adminGate) {
     });
   }
 }
+})();
