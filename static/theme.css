@@ -76,6 +76,19 @@ body {
   color: #0f172a !important;
 }
 
+body.home-page #plans.section-alt {
+  background: #0F172A !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+body.home-page #plans .section-header h2 {
+  color: #FFFFFF !important;
+}
+
+body.home-page #plans .section-header p {
+  color: #E2E8F0 !important;
+}
+
 .footer,
 .dashboard-footer {
   background: #ffffff !important;
@@ -96,6 +109,32 @@ body {
 .footer-column a:hover,
 .dashboard-footer a:hover {
   color: #047857 !important;
+}
+
+body.home-page .footer {
+  background: #0F172A !important;
+  color: #CBD5E1 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+body.home-page .footer-brand strong,
+body.home-page .footer-column h3 {
+  color: #FFFFFF !important;
+}
+
+body.home-page .footer-brand p,
+body.home-page .footer-column a,
+body.home-page .footer-bottom,
+body.home-page .footer-bottom p {
+  color: #CBD5E1 !important;
+}
+
+body.home-page .footer-column a:hover {
+  color: #FFFFFF !important;
+}
+
+body.home-page .footer-bottom {
+  border-top-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 .auth-card,

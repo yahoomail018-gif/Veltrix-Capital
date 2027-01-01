@@ -339,7 +339,7 @@ canvas {
 }
 
 .section-alt {
-  background: #080d19;
+  background: #0F172A;
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -548,7 +548,7 @@ canvas {
 .footer {
   border-top: 1px solid var(--border-subtle);
   padding: 3.25rem 0 1.5rem;
-  background: #080d19;
+  background: #0F172A;
   color: var(--text-muted);
   font-size: 0.9rem;
 }
