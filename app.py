@@ -346,17 +346,6 @@ def init_db():
                 );
             """)
 
-            cur.execute("""
-                UPDATE users
-                SET referral_bonus_paid = FALSE
-                WHERE referred_by_user_id IS NOT NULL
-                  AND referral_bonus_paid = TRUE
-                  AND NOT EXISTS (
-                      SELECT 1
-                      FROM deposits
-                      WHERE deposits.user_id = users.id AND deposits.status = 'Approved'
-                  );
-            """)
             cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS crypto_amount NUMERIC(30, 12);")
             cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS crypto_symbol VARCHAR(12);")
             cur.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS approved_at TIMESTAMP;")
@@ -669,6 +658,7 @@ def index():
 
 
 @app.route("/register.html")
+@app.route("/register")
 def register():
     return render_template("register.html")
 
@@ -788,11 +778,24 @@ def api_register():
                           registration_bonus, bonus_balance, bonus_unlocked, referral_code;
             """, (
                 full_name, email, phone, pw_hash, country, preferred_plan,
-                Decimal("0.00"), signup_bonus, referral_code_for_user, referrer_id, referrer_id is None,
+                Decimal("0.00"), signup_bonus, referral_code_for_user, referrer_id, True,
                 withdrawal_pw_hash,
             ))
             user = cur.fetchone()
             create_alert(cur, user["id"], "Welcome to Veltrix Capital", "Account created. Minimum deposit is $100.")
+            if referrer_id is not None:
+                referral_reward = Decimal("3.00")
+                cur.execute("""
+                    UPDATE users
+                    SET bonus_balance = bonus_balance + %s
+                    WHERE id = %s;
+                """, (referral_reward, referrer_id))
+                create_alert(
+                    cur,
+                    referrer_id,
+                    "Referral Registration Bonus",
+                    f"A new investor registered with your referral code. You earned a ${referral_reward:.2f} bonus.",
+                )
             record_admin_activity(cur, "registration", f"New investor registration: {user['full_name']} ({user['email']}).")
         conn.commit()
         session["user_id"] = user["id"]

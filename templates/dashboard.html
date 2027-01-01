@@ -666,7 +666,7 @@
 
       <section class="card referral-card">
         <h2>Referral Link</h2>
-        <p class="desc">Share your unique link. Earn a flat $3.00 bonus when a referred investor's first deposit is approved.</p>
+        <p class="desc">Share your unique link. Earn a flat $3.00 bonus when a new investor registers with it.</p>
         <p>Your referral code: <strong id="referralCodeDisplay">—</strong></p>
         <div class="wallet-row">
           <input id="referralLink" type="text" readonly aria-label="Your referral link" />
@@ -1206,7 +1206,7 @@
         const referralLink = document.getElementById("referralLink");
         document.getElementById("referralCodeDisplay").textContent = user.referral_code || "Unavailable";
         referralLink.value = user.referral_code
-          ? `${window.location.origin}/register.html?ref=${encodeURIComponent(user.referral_code)}`
+          ? `${window.location.origin}/register?ref=${encodeURIComponent(user.referral_code)}`
           : "Referral link is being prepared.";
         if (typeof window.refreshDashboardLiveProfit === "function") {
           window.refreshDashboardLiveProfit(
