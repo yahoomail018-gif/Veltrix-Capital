@@ -1834,7 +1834,6 @@ function getStoredLanguage() {
 
 let activeLanguage = getStoredLanguage();
 const isAdminPage = /\/admin(?:\.html)?$/.test(window.location.pathname);
-const isHomePage = window.location.pathname === "/" || /\/index\.html$/.test(window.location.pathname);
 
 function localizeTextNode(node, language) {
   const parent = node.parentElement;
@@ -2084,21 +2083,6 @@ document.addEventListener("pointerdown", (event) => {
     if (picker) setLanguagePickerExpanded(picker, false);
   });
 });
-
-if (!isHomePage && !document.querySelector("[data-language-selector]")) {
-  const header = document.querySelector(".topbar");
-  if (header) {
-    const control = document.createElement("div");
-    control.className = "page-language-control";
-    const selector = document.createElement("select");
-    selector.className = "language-select";
-    selector.dataset.languageSelector = "true";
-    selector.setAttribute("aria-label", "Select language");
-    control.appendChild(selector);
-    const actions = header.querySelector(".top-actions");
-    (actions || header).appendChild(control);
-  }
-}
 
 const languageSelectors = document.querySelectorAll("[data-language-selector]");
 languageSelectors.forEach((selector) => {

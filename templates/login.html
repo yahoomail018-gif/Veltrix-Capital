@@ -337,14 +337,14 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-page">
   <header class="topbar">
     <!-- The brand wordmark is decorative and does not navigate away from this form. -->
     <div class="brand">
       <span class="brand-mark">V</span>
       <span>Veltrix <strong>Capital</strong></span>
     </div>
-    <a href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem;">← Back to Home</a>
+    <a class="back-home-link" href="index.html">← Back to Home</a>
   </header>
 
   <main class="auth-wrapper">
@@ -390,13 +390,6 @@
       </div>
     </div>
   </main>
-
-  <!-- Fixed quick actions route unauthenticated users toward account access and support. -->
-  <nav class="fixed-action-bar" aria-label="Quick actions" data-i18n-aria-label="Quick actions">
-    <a href="/login.html?action=deposit">Deposit</a>
-    <a href="/login.html?action=withdraw">Withdrawal</a>
-    <a href="/login.html?action=support">Support</a>
-  </nav>
 
   <script>
     // Send the email-or-phone identifier to Flask and use shared loading/timed feedback helpers.

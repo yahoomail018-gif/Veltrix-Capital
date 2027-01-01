@@ -209,21 +209,6 @@
       outline-offset: 2px;
     }
 
-    .otp-panel {
-      margin-top: 1.1rem;
-      padding: 1rem;
-      border-radius: 10px;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      background: rgba(16, 185, 129, 0.06);
-    }
-
-    .otp-actions {
-      display: flex;
-      gap: 0.6rem;
-      margin-top: 0.75rem;
-      flex-wrap: wrap;
-    }
-
     .btn-secondary {
       flex: 1;
       min-width: 140px;
@@ -370,14 +355,14 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-page">
   <header class="topbar">
     <!-- The brand wordmark is decorative and does not navigate away from this form. -->
     <div class="brand">
       <span class="brand-mark">V</span>
       <span>Veltrix <strong>Capital</strong></span>
     </div>
-    <a href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem;">← Back to Home</a>
+    <a class="back-home-link" href="index.html">← Back to Home</a>
   </header>
 
   <main class="auth-wrapper">
@@ -619,18 +604,6 @@
           <span>I am 18 or older</span>
         </label>
 
-        <div id="otpPanel" class="otp-panel" hidden>
-          <p id="otpDestinationHint" class="field-hint"></p>
-          <div class="form-group">
-            <label for="otpCode">6-Digit Verification Code</label>
-            <input type="text" id="otpCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" />
-          </div>
-          <div class="otp-actions">
-            <button type="button" class="btn-secondary" id="resendOtpButton">Resend Code</button>
-            <button type="button" class="btn-secondary" id="editDetailsButton">Edit Details</button>
-          </div>
-        </div>
-
         <button type="submit" id="registerSubmitButton" class="btn-submit">Create Account</button>
       </form>
 
@@ -639,13 +612,6 @@
       </div>
     </div>
   </main>
-
-  <!-- Fixed quick actions route unauthenticated users toward account access and support. -->
-  <nav class="fixed-action-bar" aria-label="Quick actions" data-i18n-aria-label="Quick actions">
-    <a href="/register.html?action=deposit">Deposit</a>
-    <a href="/login.html?action=withdraw">Withdrawal</a>
-    <a href="/login.html?action=support">Support</a>
-  </nav>
 
   <script>
     (() => {
@@ -731,18 +697,10 @@
     const otherCountryInput = document.getElementById("other-country-group");
     const phoneInput = document.getElementById("phone");
     const phoneHint = document.getElementById("phoneHint");
-    const otpPanel = document.getElementById("otpPanel");
-    const otpCodeInput = document.getElementById("otpCode");
-    const otpDestinationHint = document.getElementById("otpDestinationHint");
-    const resendOtpButton = document.getElementById("resendOtpButton");
-    const editDetailsButton = document.getElementById("editDetailsButton");
     const submitButton = document.getElementById("registerSubmitButton");
     const statusBox = document.getElementById("statusBox");
     const ageVerified = document.getElementById("ageVerified");
-
-    let otpRequested = false;
-    let resendTimer = null;
-    let pendingPayload = null;
+    const registerForm = document.getElementById("registerForm");
 
     function updatePhoneHint() {
       const country = countrySelect.value;
@@ -773,37 +731,12 @@
       }
     }
 
-    function startResendCooldown(seconds = 60) {
-      clearInterval(resendTimer);
-      let remaining = seconds;
-      resendOtpButton.disabled = true;
-      resendOtpButton.textContent = `Resend Code (${remaining}s)`;
-
-      resendTimer = setInterval(() => {
-        remaining -= 1;
-        if (remaining <= 0) {
-          clearInterval(resendTimer);
-          resendOtpButton.disabled = false;
-          resendOtpButton.textContent = "Resend Code";
-        } else {
-          resendOtpButton.textContent = `Resend Code (${remaining}s)`;
-        }
-      }, 1000);
-    }
-
-    function setDetailsLocked(locked) {
-      ["fullName", "email", "country", "other-country-group", "phone", "preferredPlan", "referralCode", "ageVerified", "password", "confirmPassword"]
-        .forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.disabled = locked;
-        });
-    }
-
-    async function requestRegistrationOtp() {
+    async function registerAccount() {
       window.clearStatusMessage(statusBox);
 
       const fullName = document.getElementById("fullName").value.trim();
-      const email = document.getElementById("email").value.trim().toLowerCase();
+      const emailInput = document.getElementById("email");
+      const email = emailInput.value.trim().toLowerCase();
       const selectedCountry = countrySelect.value;
       const otherCountry = otherCountryInput.value.trim();
       const country = selectedCountry === "Other" ? otherCountry : selectedCountry;
@@ -814,6 +747,10 @@
 
       if (!fullName || !email || !selectedCountry || !rawPhone) {
         window.showStatusMessage(statusBox, "Please fill in your name, email, country, and phone number.", "error");
+        return;
+      }
+      if (!emailInput.checkValidity()) {
+        window.showStatusMessage(statusBox, "Enter a valid email address.", "error");
         return;
       }
       if (!ageVerified.checked) {
@@ -854,10 +791,10 @@
         age_verified: ageVerified.checked,
       };
 
-      window.setButtonLoading(submitButton, true, "Sending code...");
+      window.setButtonLoading(submitButton, true, "Creating account...");
       window.showPageTransition();
       try {
-        const response = await fetch("/api/register/request-otp", {
+        const response = await fetch("/api/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "same-origin",
@@ -865,100 +802,25 @@
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-          window.showStatusMessage(
-            statusBox,
-            result.error || "Unable to send verification code. Check your details.",
-            "error"
-          );
+          window.showStatusMessage(statusBox, result.error || "Unable to create your account.", "error");
           return;
         }
-
-        pendingPayload = {
-          fullName,
-          email,
-          phone: phoneCheck.normalized,
-          country,
-          preferredPlan,
-        };
-        otpRequested = true;
-        otpPanel.hidden = false;
-        setDetailsLocked(true);
-        otpDestinationHint.textContent = `Code sent to ${phoneCheck.normalized} (and ${email} if configured).`;
-        submitButton.textContent = "Verify Code & Create Account";
-        otpCodeInput.focus();
-        startResendCooldown(60);
-
-        const hintText = result.dev_otp_hint
-          ? `${result.message} (Dev code: ${result.dev_otp_hint})`
-          : (result.message || "Verification code sent. Enter the 6-digit code below.");
-        window.showStatusMessage(statusBox, hintText, "success");
+        window.location.href = result.redirect || "/dashboard.html";
       } catch (error) {
-        console.error("OTP request failed:", error);
+        console.error("Registration request failed:", error);
         window.showStatusMessage(statusBox, "Unable to connect. Please try again.", "error");
       } finally {
-        window.hidePageTransition();
         window.setButtonLoading(submitButton, false);
-        if (otpRequested) {
-          submitButton.textContent = "Verify Code & Create Account";
-        }
+        window.hidePageTransition();
       }
     }
 
     countrySelect.addEventListener("change", updatePhoneHint);
     phoneInput.addEventListener("input", updatePhoneHint);
     if (otherCountryInput) otherCountryInput.addEventListener("input", updatePhoneHint);
-
-    resendOtpButton.addEventListener("click", async () => {
-      setDetailsLocked(false);
-      await requestRegistrationOtp();
-      if (otpRequested) setDetailsLocked(true);
-    });
-
-    editDetailsButton.addEventListener("click", () => {
-      otpRequested = false;
-      otpPanel.hidden = true;
-      otpCodeInput.value = "";
-      clearInterval(resendTimer);
-      setDetailsLocked(false);
-      submitButton.textContent = "Create Account";
-      window.clearStatusMessage(statusBox);
-    });
-
-    document.getElementById("registerForm").addEventListener("submit", async (event) => {
+    registerForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (!otpRequested) {
-        await requestRegistrationOtp();
-        return;
-      }
-      const code = otpCodeInput.value.trim();
-      if (!/^\d{6}$/.test(code)) {
-        window.showStatusMessage(statusBox, "Enter the 6-digit verification code.", "error");
-        return;
-      }
-
-      window.showPageTransition();
-      window.setButtonLoading(submitButton, true, "Verifying code...");
-      try {
-        const response = await fetch("/api/register/verify-otp", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify({ email: pendingPayload.email, code }),
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          window.showStatusMessage(statusBox, result.error || "Unable to verify your code.", "error");
-          window.hidePageTransition();
-          return;
-        }
-        window.location.href = result.redirect || "/dashboard.html";
-      } catch (error) {
-        console.error("Registration verification failed:", error);
-        window.showStatusMessage(statusBox, "Unable to connect. Please try again.", "error");
-        window.hidePageTransition();
-      } finally {
-        window.setButtonLoading(submitButton, false);
-      }
+      await registerAccount();
     });
     updatePhoneHint();
     })();

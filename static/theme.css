@@ -20,6 +20,7 @@ body {
 
 body {
   color-scheme: light;
+  padding-bottom: calc(6.75rem + env(safe-area-inset-bottom)) !important;
 }
 
 .navbar,
@@ -30,6 +31,71 @@ body {
   background: rgba(255, 255, 255, 0.97) !important;
   border-color: #e2e8f0 !important;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+.fixed-action-bar {
+  z-index: 1200 !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0.35rem !important;
+  padding: 0.45rem max(3%, env(safe-area-inset-right)) calc(0.45rem + env(safe-area-inset-bottom)) max(3%, env(safe-area-inset-left)) !important;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  isolation: isolate;
+}
+
+.fixed-action-bar a,
+.fixed-action-bar button {
+  min-width: 0;
+  overflow: hidden;
+  color: #0f172a !important;
+  white-space: nowrap;
+}
+
+.fixed-action-bar a:first-child {
+  background: #059669 !important;
+  color: #ffffff !important;
+}
+
+.auth-page {
+  padding-bottom: 1.5rem !important;
+}
+
+.topbar > .back-home-link {
+  margin-left: auto;
+  color: #047857 !important;
+}
+
+.section-alt {
+  background: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+}
+
+.section-alt .section-header h2,
+.section-alt .section-header p {
+  color: #0f172a !important;
+}
+
+.footer,
+.dashboard-footer {
+  background: #ffffff !important;
+  color: #475569 !important;
+  border-color: #e2e8f0 !important;
+}
+
+.footer-brand strong,
+.footer-column h3,
+.footer-column a,
+.footer-column a:hover,
+.footer-bottom,
+.dashboard-footer,
+.dashboard-footer a {
+  color: #0f172a !important;
+}
+
+.footer-column a:hover,
+.dashboard-footer a:hover {
+  color: #047857 !important;
 }
 
 .auth-card,
@@ -141,19 +207,6 @@ select option {
   font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
-}
-
-.reset-code-display {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-  padding: 0.75rem;
-  border: 1px solid #bbf7d0;
-  border-radius: 8px;
-  background: #f0fdf4;
-  color: #14532d;
 }
 
 [hidden] {

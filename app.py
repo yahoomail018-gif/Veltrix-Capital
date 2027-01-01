@@ -1,4 +1,7 @@
-﻿import json
+﻿import base64
+import hashlib
+import hmac
+import json
 import math
 import os
 import re
@@ -6,6 +9,7 @@ import secrets
 import smtplib
 import threading
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
@@ -47,12 +51,6 @@ COUNTRY_PHONE_RULES = {
     "Ukraine": {"dial": "380", "lengths": (9,), "pattern": r"^\d{9}$"},
 }
 
-PENDING_REGISTRATIONS = {}
-PENDING_REG_LOCK = threading.Lock()
-OTP_TTL_SECONDS = 600
-OTP_RESEND_COOLDOWN = 60
-
-
 def normalize_and_validate_phone(country: str, raw_phone: str):
     """Validate that raw_phone matches the selected country's calling code and format."""
     cleaned = re.sub(r"[^\d+]", "", (raw_phone or "").strip())
@@ -92,7 +90,7 @@ def normalize_and_validate_phone(country: str, raw_phone: str):
 
 
 def dispatch_otp(channel: str, destination: str, code: str, purpose: str):
-    """Send OTP via SMTP when configured; otherwise log safely and return a non-prod demo hint."""
+    """Deliver one-time codes only through a configured, verified contact channel."""
     smtp_host = os.getenv("SMTP_HOST")
     if channel == "email" and smtp_host:
         msg = EmailMessage()
@@ -107,10 +105,40 @@ def dispatch_otp(channel: str, destination: str, code: str, purpose: str):
             server.send_message(msg)
         return "sent", None
 
-    app.logger.warning("OTP [%s via %s -> %s]: %s", purpose, channel, destination, code)
-    is_prod = (os.getenv("FLASK_ENV") or "").lower() == "production" or bool(os.getenv("RENDER"))
-    preview = None if is_prod else code
-    return "demo", preview
+    if channel == "phone":
+        account_sid = os.getenv("TWILIO_ACCOUNT_SID")
+        auth_token = os.getenv("TWILIO_AUTH_TOKEN")
+        from_number = os.getenv("TWILIO_FROM_NUMBER")
+        if account_sid and auth_token and from_number:
+            credentials = base64.b64encode(f"{account_sid}:{auth_token}".encode()).decode()
+            payload = urllib.parse.urlencode({
+                "To": destination,
+                "From": from_number,
+                "Body": f"Your Veltrix Capital {purpose.lower()} code is {code}. It expires in 10 minutes.",
+            }).encode()
+            sms_request = urllib.request.Request(
+                f"https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Messages.json",
+                data=payload,
+                headers={
+                    "Authorization": f"Basic {credentials}",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(sms_request, timeout=10) as response:
+                if not 200 <= response.status < 300:
+                    raise RuntimeError("SMS provider rejected the verification message.")
+            return "sent", None
+
+    return "unavailable", None
+
+
+def hash_reset_code(code: str) -> str:
+    secret = os.getenv("RESET_CODE_PEPPER") or app.secret_key
+    secret_bytes = secret if isinstance(secret, bytes) else str(secret).encode()
+    if not secret_bytes or secret_bytes == b"veltrix-secret-key-change-me":
+        raise RuntimeError("Configure RESET_CODE_PEPPER or a non-default SECRET_KEY before issuing reset codes.")
+    return hmac.new(secret_bytes, code.encode(), hashlib.sha256).hexdigest()
 
 
 def get_crypto_rates():
@@ -185,8 +213,9 @@ def init_db():
                     bonus_unlocked BOOLEAN NOT NULL DEFAULT FALSE,
                     referral_code VARCHAR(24),
                     referred_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-                    reset_code VARCHAR(10),
+                    reset_code VARCHAR(255),
                     reset_expiry TIMESTAMP,
+                    reset_attempts INTEGER NOT NULL DEFAULT 0,
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                 );
             """)
@@ -196,6 +225,15 @@ def init_db():
             cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS bonus_unlocked BOOLEAN NOT NULL DEFAULT FALSE;")
             cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code VARCHAR(24);")
             cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_code VARCHAR(255);")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_expiry TIMESTAMP;")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_attempts INTEGER NOT NULL DEFAULT 0;")
+            cur.execute("ALTER TABLE users ALTER COLUMN reset_code TYPE VARCHAR(255);")
+            cur.execute("""
+                UPDATE users
+                SET reset_code = NULL, reset_expiry = NULL
+                WHERE reset_code IS NOT NULL AND reset_code !~ '^[a-f0-9]{64}$';
+            """)
             cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_referral_code ON users (referral_code) WHERE referral_code IS NOT NULL;")
             cur.execute("SELECT id FROM users WHERE referral_code IS NULL;")
             for existing_user in cur.fetchall():
@@ -588,161 +626,6 @@ def serve_js():
 # AUTHENTICATION & PASSWORD RESET API ROUTES
 # ==========================================
 
-@app.route("/api/register/request-otp", methods=["POST"])
-def api_register_request_otp():
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return jsonify({"error": "Enter valid registration details."}), 400
-    full_name = data.get("full_name")
-    email = data.get("email")
-    raw_phone = data.get("phone")
-    password = data.get("password")
-    full_name = full_name.strip() if isinstance(full_name, str) else ""
-    email = email.strip().lower() if isinstance(email, str) else ""
-    raw_phone = raw_phone.strip() if isinstance(raw_phone, str) else ""
-    password = password if isinstance(password, str) else ""
-    raw_rule_key = data.get("country_rule_key") or data.get("country") or ""
-    country_rule_key = raw_rule_key.strip() if isinstance(raw_rule_key, str) else ""
-    raw_other_country = data.get("other_country")
-    other_country = raw_other_country.strip() if isinstance(raw_other_country, str) else ""
-    raw_country = data.get("country")
-    country = other_country if country_rule_key == "Other" else (
-        raw_country.strip() if isinstance(raw_country, str) else country_rule_key
-    )
-    preferred_plan = data.get("preferred_plan", "Standard")
-    referral_code = data.get("referral_code", "")
-
-    if not full_name or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or not raw_phone or len(password) < 8:
-        return jsonify({"error": "Full name, email, phone number, and at least 8-character password are required."}), 400
-    if not isinstance(preferred_plan, str) or preferred_plan not in {"Standard", "Pro", "VIP"}:
-        return jsonify({"error": "Choose a valid investment plan."}), 400
-    if data.get("age_verified") is not True:
-        return jsonify({"error": "Confirm that you are 18 or older to register."}), 400
-    if not country or len(country) > 80:
-        return jsonify({"error": "Enter a valid country (80 characters or fewer)."}), 400
-
-    normalized_phone, phone_err = normalize_and_validate_phone(country_rule_key or country, raw_phone)
-    if phone_err:
-        return jsonify({"error": phone_err}), 400
-
-    conn = get_db()
-    try:
-        with conn.cursor() as cur:
-            cur.execute("SELECT id FROM users WHERE LOWER(email) = LOWER(%s);", (email,))
-            if cur.fetchone():
-                return jsonify({"error": "Email is already registered."}), 409
-
-            cur.execute("SELECT id FROM users WHERE phone = %s;", (normalized_phone,))
-            if cur.fetchone():
-                return jsonify({"error": "Phone number is already registered."}), 409
-            try:
-                referrer_id = resolve_referrer_id(cur, referral_code)
-            except ValueError as error:
-                return jsonify({"error": str(error)}), 400
-    finally:
-        conn.close()
-
-    now = time.time()
-    with PENDING_REG_LOCK:
-        existing = PENDING_REGISTRATIONS.get(email)
-        if existing and now - existing["sent_at"] < OTP_RESEND_COOLDOWN:
-            wait = int(OTP_RESEND_COOLDOWN - (now - existing["sent_at"]))
-            return jsonify({"error": f"Please wait {wait}s before requesting another code."}), 429
-
-        code = f"{secrets.randbelow(1_000_000):06d}"
-        PENDING_REGISTRATIONS[email] = {
-            "full_name": full_name,
-            "email": email,
-            "phone": normalized_phone,
-            "country": country,
-            "preferred_plan": preferred_plan,
-            "registration_bonus": registration_bonus_for_plan(preferred_plan),
-            "referred_by_user_id": referrer_id,
-            "password_hash": generate_password_hash(password),
-            "code": code,
-            "expires_at": now + OTP_TTL_SECONDS,
-            "sent_at": now,
-        }
-
-    delivery_status, preview = dispatch_otp("phone", normalized_phone, code, "Registration")
-    payload = {
-        "message": (
-            f"Verification code sent to {normalized_phone}."
-            if delivery_status == "sent"
-            else f"SMS provider not configured; use the demo code for {normalized_phone}."
-        ),
-        "phone": normalized_phone,
-        "delivery_status": delivery_status,
-    }
-    if preview:
-        payload["dev_otp_hint"] = preview
-    return jsonify(payload)
-
-
-@app.route("/api/register/verify-otp", methods=["POST"])
-def api_register_verify_otp():
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return jsonify({"error": "Enter your email and verification code."}), 400
-    email = (data.get("email") or "").strip().lower()
-    code = (data.get("code") or "").strip()
-
-    if not email or not re.fullmatch(r"\d{6}", code):
-        return jsonify({"error": "Enter your email and the 6-digit verification code."}), 400
-
-    with PENDING_REG_LOCK:
-        pending = PENDING_REGISTRATIONS.get(email)
-        if not pending:
-            return jsonify({"error": "No pending registration found. Request a code first."}), 400
-        if time.time() > pending["expires_at"]:
-            PENDING_REGISTRATIONS.pop(email, None)
-            return jsonify({"error": "Verification code expired. Request a new code."}), 400
-        if not secrets.compare_digest(pending["code"], code):
-            return jsonify({"error": "Invalid verification code."}), 400
-
-    conn = get_db()
-    try:
-        with conn.cursor() as cur:
-            cur.execute("SELECT id FROM users WHERE LOWER(email) = LOWER(%s);", (email,))
-            if cur.fetchone():
-                return jsonify({"error": "Email is already registered."}), 409
-
-            cur.execute("SELECT id FROM users WHERE phone = %s;", (pending["phone"],))
-            if cur.fetchone():
-                return jsonify({"error": "Phone number is already registered."}), 409
-
-            referral_code = generate_referral_code(cur)
-            cur.execute("""
-                INSERT INTO users (
-                    full_name, email, phone, password_hash, country, preferred_plan,
-                    registration_bonus, referral_code, referred_by_user_id
-                )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                RETURNING id, full_name, email, phone, country, preferred_plan,
-                          registration_bonus, bonus_balance, bonus_unlocked, referral_code;
-            """, (
-                pending["full_name"],
-                pending["email"],
-                pending["phone"],
-                pending["password_hash"],
-                pending["country"],
-                pending["preferred_plan"],
-                pending["registration_bonus"],
-                referral_code,
-                pending["referred_by_user_id"],
-            ))
-            user = cur.fetchone()
-            create_alert(cur, user["id"], "Welcome to Veltrix Capital", "Account verified and created. Minimum deposit is $100.")
-            record_admin_activity(cur, "registration", f"New investor registration: {user['full_name']} ({user['email']}).")
-        conn.commit()
-        with PENDING_REG_LOCK:
-            PENDING_REGISTRATIONS.pop(email, None)
-        session["user_id"] = user["id"]
-        return jsonify({"message": "Account verified and created.", "user": user, "redirect": "/dashboard.html"}), 201
-    finally:
-        conn.close()
-
-
 @app.route("/api/register", methods=["POST"])
 def api_register():
     data = request.get_json(silent=True)
@@ -869,8 +752,9 @@ def api_forgot_request():
         return jsonify({"error": "Enter a valid email address."}), 400
 
     try:
-        code = f"{secrets.randbelow(900000) + 100000}"
-        expiry = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=20)
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        code_hash = hash_reset_code(code)
+        expiry = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=10)
         conn = get_db()
     except Exception:
         app.logger.exception("Unable to prepare a password reset request.")
@@ -883,17 +767,21 @@ def api_forgot_request():
                 cur.execute("SELECT id FROM users WHERE phone = %s;", (identifier,))
             user = cur.fetchone()
             if not user:
-                return jsonify({"error": f"No account found with that {method}."}), 404
+                return jsonify({
+                    "message": "If an account matches, a reset code will be sent to that contact."
+                })
 
             cur.execute("""
                 UPDATE users
-                SET reset_code = %s, reset_expiry = %s
+                SET reset_code = %s, reset_expiry = %s, reset_attempts = 0
                 WHERE id = %s;
-            """, (code, expiry, user["id"]))
+            """, (code_hash, expiry, user["id"]))
         conn.commit()
 
         try:
-            delivery_status, preview = dispatch_otp(method, identifier, code, "Password Reset")
+            delivery_status, _ = dispatch_otp(method, identifier, code, "Password Reset")
+            if delivery_status != "sent":
+                raise RuntimeError(f"No {method} delivery provider is configured.")
         except Exception:
             app.logger.exception("Unable to deliver password reset code.")
             with conn.cursor() as cur:
@@ -902,31 +790,13 @@ def api_forgot_request():
                     (user["id"],),
                 )
             conn.commit()
-            return jsonify({"error": "Unable to deliver the reset code. Please try again later."}), 503
-        if method == "phone":
-            payload = {
-                "message": (
-                    f"Reset code sent to {identifier}."
-                    if delivery_status == "sent"
-                    else "SMS delivery is not configured; use the demo code below."
-                ),
-                "channel": "phone",
-                "delivery_status": delivery_status,
-            }
-        else:
-            payload = {
-                "message": (
-                    f"Reset code sent to {identifier.lower()}."
-                    if delivery_status == "sent"
-                    else "Email delivery is not configured; use the demo code below."
-                ),
-                "channel": "email",
-                "delivery_status": delivery_status,
-            }
-        if preview:
-            payload["reset_code"] = preview
-            payload["preview_code"] = preview
-        return jsonify(payload)
+            return jsonify({
+                "error": f"Unable to deliver the reset code by {method}. Please try again later."
+            }), 503
+        return jsonify({
+            "message": "If an account matches, a reset code will be sent to that contact.",
+            "delivery_status": "sent",
+        })
     except Exception:
         app.logger.exception("Password reset request failed.")
         return jsonify({"error": "Password reset is temporarily unavailable. Please try again."}), 503
@@ -958,30 +828,56 @@ def api_forgot_reset():
         return jsonify({"error": "Enter the 6-digit reset code."}), 400
     if not isinstance(new_password, str) or len(new_password) < 8:
         return jsonify({"error": "New password must be at least 8 characters."}), 400
+    try:
+        expected_code_hash = hash_reset_code(code)
+    except RuntimeError:
+        app.logger.exception("Password-reset code hashing is not configured.")
+        return jsonify({"error": "Password reset is temporarily unavailable. Please try again."}), 503
 
     conn = get_db()
     try:
         with conn.cursor() as cur:
             if method == "email":
                 cur.execute(
-                    "SELECT id, reset_code, reset_expiry FROM users WHERE LOWER(email) = LOWER(%s);",
+                    "SELECT id, reset_code, reset_expiry, reset_attempts FROM users WHERE LOWER(email) = LOWER(%s) FOR UPDATE;",
                     (identifier.lower(),),
                 )
             else:
                 cur.execute(
-                    "SELECT id, reset_code, reset_expiry FROM users WHERE phone = %s;",
+                    "SELECT id, reset_code, reset_expiry, reset_attempts FROM users WHERE phone = %s FOR UPDATE;",
                     (identifier,),
                 )
             user = cur.fetchone()
-            if not user or not user["reset_code"] or not secrets.compare_digest(user["reset_code"], code):
+            if not user or not user["reset_code"]:
                 return jsonify({"error": "Invalid reset code."}), 400
             now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
             if not user["reset_expiry"] or now_utc >= user["reset_expiry"]:
+                cur.execute(
+                    "UPDATE users SET reset_code = NULL, reset_expiry = NULL, reset_attempts = 0 WHERE id = %s;",
+                    (user["id"],),
+                )
+                conn.commit()
                 return jsonify({"error": "Reset code has expired."}), 400
+            if user["reset_attempts"] >= 5:
+                return jsonify({"error": "Too many invalid attempts. Request a new reset code."}), 429
+            if not secrets.compare_digest(user["reset_code"], expected_code_hash):
+                attempts = user["reset_attempts"] + 1
+                if attempts >= 5:
+                    cur.execute(
+                        "UPDATE users SET reset_code = NULL, reset_expiry = NULL, reset_attempts = 0 WHERE id = %s;",
+                        (user["id"],),
+                    )
+                else:
+                    cur.execute(
+                        "UPDATE users SET reset_attempts = %s WHERE id = %s;",
+                        (attempts, user["id"]),
+                    )
+                conn.commit()
+                return jsonify({"error": "Invalid reset code."}), 400
 
             cur.execute("""
                 UPDATE users
-                SET password_hash = %s, reset_code = NULL, reset_expiry = NULL
+                SET password_hash = %s, reset_code = NULL, reset_expiry = NULL, reset_attempts = 0
                 WHERE id = %s;
             """, (generate_password_hash(new_password), user["id"]))
             create_alert(cur, user["id"], "Password Changed", "Your account password was updated.")
