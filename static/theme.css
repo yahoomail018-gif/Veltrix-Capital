@@ -199,6 +199,38 @@ select option {
   color: #0f172a;
 }
 
+.home-page .language-picker-options {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+}
+
+.home-page .language-picker-options .language-picker-option,
+.home-page .language-picker-options button.language-picker-option {
+  background: transparent !important;
+  color: #0F172A !important;
+  font-weight: 600 !important;
+}
+
+.home-page .language-picker-options .language-picker-option:hover,
+.home-page .language-picker-options .language-picker-option:focus-visible,
+.home-page .language-picker-options .language-picker-option[aria-selected="true"] {
+  background: #ECFDF5 !important;
+  color: #047857 !important;
+  font-weight: 700 !important;
+}
+
+.home-page #homeLanguage option {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+}
+
+.home-page #homeLanguage option:hover,
+.home-page #homeLanguage option:checked {
+  background: #ECFDF5 !important;
+  color: #047857 !important;
+  font-weight: 700 !important;
+}
+
 .brand,
 .navbar a,
 .topbar a,
