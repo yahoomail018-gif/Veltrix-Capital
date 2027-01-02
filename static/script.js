@@ -3982,7 +3982,7 @@ if (adminGate) {
     if (deposits.length === 0) {
       const emptyRow = document.createElement("tr");
       const emptyCell = appendTextCell(emptyRow, "No pending deposit receipts");
-      emptyCell.colSpan = 7;
+      emptyCell.colSpan = 8;
       tableBody.appendChild(emptyRow);
       return;
     }
@@ -3997,6 +3997,7 @@ if (adminGate) {
       investorEmail.textContent = deposit.email || "";
       investorCell.append(investorName, document.createElement("br"), investorEmail);
       row.appendChild(investorCell);
+      appendTextCell(row, deposit.source_type || "plan");
       const amountCell = appendTextCell(row, formatAdminMoney(deposit.amount));
       const cryptoAmount = formatAdminCryptoAmount(deposit.crypto_amount, deposit.crypto_symbol);
       if (cryptoAmount) {
@@ -4077,7 +4078,7 @@ if (adminGate) {
     if (withdrawals.length === 0) {
       const row = document.createElement("tr");
       const cell = appendTextCell(row, "No pending withdrawal requests");
-      cell.colSpan = 7;
+      cell.colSpan = 8;
       tableBody.appendChild(row);
       return;
     }
@@ -4093,7 +4094,11 @@ if (adminGate) {
       investorCell.append(name, document.createElement("br"), email);
       row.appendChild(investorCell);
       appendTextCell(row, formatAdminMoney(withdrawal.amount));
-      appendTextCell(row, withdrawal.tier_name || "Legacy plan");
+      appendTextCell(row, withdrawal.source_type || "plan");
+      appendTextCell(
+        row,
+        withdrawal.source_type === "plan" ? withdrawal.tier_name || "Legacy plan" : "—",
+      );
       appendTextCell(row, withdrawal.wallet_address || "");
       const requestedAt = withdrawal.created_at ? new Date(withdrawal.created_at) : null;
       appendTextCell(

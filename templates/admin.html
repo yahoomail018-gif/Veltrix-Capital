@@ -914,7 +914,7 @@
     <!-- Deposit Receipts Review Table -->
     <section class="card" data-admin-section="deposits">
       <h2>Pending Deposit & Transaction Receipts</h2>
-      <p class="desc">Inspect uploaded payment receipts before approving. Approval starts the same 30-full-day withdrawal lock for every tier.</p>
+      <p class="desc">Inspect uploaded payment receipts before approving. Approval starts the 30-full-day lock and unlocks eligible welcome/referral bonuses.</p>
 
       <div class="table-wrap table-responsive">
         <table class="admin-data-table">
@@ -922,6 +922,7 @@
           <thead>
             <tr>
               <th>Investor</th>
+              <th>Source Type</th>
               <th>USD / Crypto Amount</th>
               <th>Matched Tier</th>
               <th>Network & Hash</th>
@@ -939,13 +940,14 @@
     <!-- Withdrawal requests remain pending here until an admin explicitly approves or rejects them. -->
     <section class="card" data-admin-section="withdrawals">
       <h2>Pending Withdrawal Requests</h2>
-      <p class="desc">Review each unlocked-plan request and its destination wallet before deciding.</p>
+      <p class="desc">Review each plan or bonus request and its destination wallet. Approving a bonus marks it paid; rejected requests can be resubmitted.</p>
       <div class="table-wrap table-responsive">
         <table class="admin-data-table">
           <thead>
             <tr>
               <th>Investor</th>
               <th>Amount</th>
+              <th>Source Type</th>
               <th>Plan</th>
               <th>Destination Wallet</th>
               <th>Requested</th>

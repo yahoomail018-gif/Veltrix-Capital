@@ -990,6 +990,7 @@
 
     let currentDashboardDeposits = [];
     let currentDashboardWithdrawals = [];
+    let currentDashboardSources = [];
     let supportMessagesRequestInProgress = false;
 
     document.querySelectorAll("[data-password-toggle]").forEach((button) => {
@@ -1180,10 +1181,11 @@
         walletAddresses = dashboardData.wallets;
         currentDashboardDeposits = dashboardData.deposits;
         currentDashboardWithdrawals = dashboardData.withdrawals;
+        currentDashboardSources = dashboardData.withdrawable_sources || [];
         updateDepositAddress();
         renderDepositHistory(dashboardData.deposits);
         renderWithdrawalHistory(dashboardData.withdrawals, dashboardData.deposits);
-        renderWithdrawalOptions(dashboardData.deposits, dashboardData.withdrawals);
+        renderWithdrawalOptions(currentDashboardSources);
         renderNotifications(dashboardData.notifications);
         renderActivePlans(dashboardData.deposits);
         window.refreshTranslations();
@@ -1374,10 +1376,10 @@
           { days, hours, minutes },
         );
       });
-      renderWithdrawalOptions(currentDashboardDeposits, currentDashboardWithdrawals, nowMs);
+      renderWithdrawalOptions(currentDashboardSources);
     };
 
-    function renderWithdrawalOptions(deposits, withdrawals, nowMs = Date.now()) {
+    function renderWithdrawalOptions(sources) {
       const select = document.getElementById("withdrawDeposit");
       if (!select) return;
       const previousSelection = select.value;
@@ -1387,24 +1389,35 @@
       window.setTranslatedText(placeholder, "No unlocked plans with available profit");
       select.append(placeholder);
 
-      deposits.forEach((deposit) => {
-        const unlockAt = Date.parse(deposit.unlock_at || "");
-        if (deposit.status !== "Approved" || !Number.isFinite(unlockAt) || unlockAt > nowMs) return;
-        const reserved = withdrawals
-          .filter((withdrawal) => Number(withdrawal.deposit_id) === Number(deposit.id)
-            && ["Pending", "Approved"].includes(withdrawal.status))
-          .reduce((sum, withdrawal) => sum + Number(withdrawal.amount || 0), 0);
-        const available = Math.max(0, Number(deposit.accrued_profit || 0) - reserved);
+      sources.forEach((source) => {
+        const available = Number(source.amount);
         if (!Number.isFinite(available) || available < 0.01) return;
 
         const option = document.createElement("option");
-        option.value = String(deposit.id);
+        option.dataset.sourceType = source.source_type;
         option.dataset.available = available.toFixed(2);
-        window.setTranslatedText(option, "{plan} #{id} — {amount} available", {
-          plan: deposit.tier_name || "Plan",
-          id: deposit.id,
-          amount: formatDashboardMoney(available),
-        });
+        if (source.source_type === "plan") {
+          option.value = `plan:${source.deposit_id}`;
+          option.dataset.depositId = String(source.deposit_id);
+          window.setTranslatedText(option, "{plan} #{id} — {amount} available", {
+            plan: source.tier_name || "Plan",
+            id: source.deposit_id,
+            amount: formatDashboardMoney(available),
+          });
+        } else if (source.source_type === "welcome_bonus") {
+          option.value = "welcome_bonus";
+          window.setTranslatedText(option, "Welcome Bonus — {amount}", {
+            amount: formatDashboardMoney(available),
+          });
+        } else if (source.source_type === "referral_bonus") {
+          option.value = `referral_bonus:${source.referral_user_id}`;
+          option.dataset.referralUserId = String(source.referral_user_id);
+          window.setTranslatedText(option, "Referral Bonus — {amount}", {
+            amount: formatDashboardMoney(available),
+          });
+        } else {
+          return;
+        }
         select.append(option);
       });
 
@@ -1419,7 +1432,12 @@
       const amount = document.getElementById("withdrawAmount");
       const selected = select.options[select.selectedIndex];
       const available = Number(selected && selected.dataset.available);
+      const isBonus = selected && selected.dataset.sourceType !== "plan" && selected.value !== "";
       amount.max = Number.isFinite(available) && available > 0 ? available.toFixed(2) : "";
+      amount.min = isBonus && Number.isFinite(available) ? available.toFixed(2) : "0.01";
+      amount.readOnly = Boolean(isBonus);
+      if (isBonus && Number.isFinite(available)) amount.value = available.toFixed(2);
+      else if (Number.isFinite(available) && Number(amount.value) > available) amount.value = available.toFixed(2);
       amount.placeholder = Number.isFinite(available) && available > 0
         ? window.t("Up to {amount}", "Up to {amount}", { amount: formatDashboardMoney(available) })
         : window.t("Enter unlocked plan profit", "Enter unlocked plan profit");
@@ -1446,7 +1464,11 @@
         const plan = deposits.find((deposit) => Number(deposit.id) === Number(withdrawal.deposit_id));
         [
           date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() : "—",
-          plan ? `${plan.tier_name} #${plan.id}` : "Plan",
+          withdrawal.source_type === "welcome_bonus"
+            ? window.t("Welcome Bonus", "Welcome Bonus")
+            : withdrawal.source_type === "referral_bonus"
+              ? window.t("Referral Bonus", "Referral Bonus")
+              : plan ? `${plan.tier_name} #${plan.id}` : "Plan",
           formatDashboardMoney(Number(withdrawal.amount || 0)),
         ].forEach((value) => {
           const cell = document.createElement("td");
@@ -2000,11 +2022,12 @@
       const fb = document.getElementById("withdrawFeedback");
       const submitButton = this.querySelector('button[type="submit"]');
       const amount = Number(document.getElementById("withdrawAmount").value);
-      const depositId = document.getElementById("withdrawDeposit").value;
+      const selectedOption = document.getElementById("withdrawDeposit").selectedOptions[0];
+      const sourceType = selectedOption && selectedOption.dataset.sourceType;
       const walletAddress = document.getElementById("withdrawWallet").value.trim();
       const withdrawalPassword = document.getElementById("withdrawPassword").value;
-      if (!depositId || !Number.isFinite(amount) || amount <= 0 || !walletAddress || !withdrawalPassword) {
-        window.showStatusMessage(fb, "Select an unlocked plan and enter a valid amount, wallet, and withdrawal password.", "error");
+      if (!sourceType || !Number.isFinite(amount) || amount <= 0 || !walletAddress || !withdrawalPassword) {
+        window.showStatusMessage(fb, "Select an unlocked source and enter a valid amount, wallet, and withdrawal password.", "error");
         return;
       }
       if (withdrawalPassword.length !== 4) {
@@ -2019,7 +2042,9 @@
           headers: { "Content-Type": "application/json" },
           credentials: "same-origin",
           body: JSON.stringify({
-            deposit_id: depositId,
+            source_type: sourceType,
+            deposit_id: selectedOption.dataset.depositId || null,
+            referral_user_id: selectedOption.dataset.referralUserId || null,
             amount,
             wallet_address: walletAddress,
             withdrawal_password: withdrawalPassword,

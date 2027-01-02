@@ -388,6 +388,8 @@ def init_db():
             cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP;")
             cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS bonus_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00;")
             cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS profit_amount NUMERIC(12, 2);")
+            cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS source_type VARCHAR(20) NOT NULL DEFAULT 'plan';")
+            cur.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS referral_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;")
             cur.execute("UPDATE withdrawals SET profit_amount = amount WHERE profit_amount IS NULL;")
 
             cur.execute("""
@@ -569,6 +571,7 @@ def empty_dashboard_payload():
         "wallets": {},
         "deposits": [],
         "withdrawals": [],
+        "withdrawable_sources": [],
         "notifications": [],
         "profit": {
             "live_accrued_profit": 0.0,
@@ -1054,6 +1057,14 @@ def api_dashboard():
             now_utc = datetime.now(timezone.utc)
             live_accrued_profit, approval_times = calculate_accrued_profit(deposits, now_utc)
             for deposit in deposits:
+                unlock_at = deposit.get("unlock_at")
+                if isinstance(unlock_at, datetime) and unlock_at.tzinfo is None:
+                    unlock_at = unlock_at.replace(tzinfo=timezone.utc)
+                deposit["_withdrawal_unlocked"] = (
+                    deposit.get("status") == "Approved"
+                    and isinstance(unlock_at, datetime)
+                    and unlock_at <= now_utc
+                )
                 deposit["amount"] = dashboard_number(deposit.get("amount"))
                 deposit["daily_rate"] = dashboard_number(deposit.get("daily_rate"))
                 deposit["accrued_profit"] = dashboard_number(deposit.get("accrued_profit"))
@@ -1072,7 +1083,8 @@ def api_dashboard():
                 notification["created_at"] = dashboard_timestamp(notification.get("created_at"))
 
             cur.execute("""
-                SELECT id, deposit_id, amount, wallet_address, status, bonus_amount, profit_amount, created_at
+                SELECT id, deposit_id, amount, wallet_address, status, bonus_amount, profit_amount,
+                       source_type, referral_user_id, created_at
                 FROM withdrawals
                 WHERE user_id = %s
                 ORDER BY created_at DESC;
@@ -1083,6 +1095,79 @@ def api_dashboard():
                 withdrawal["bonus_amount"] = dashboard_number(withdrawal.get("bonus_amount"))
                 withdrawal["profit_amount"] = dashboard_number(withdrawal.get("profit_amount"))
                 withdrawal["created_at"] = dashboard_timestamp(withdrawal.get("created_at"))
+
+            cur.execute("""
+                SELECT referred.id
+                FROM users AS referred
+                WHERE referred.referred_by_user_id = %s
+                  AND EXISTS (
+                      SELECT 1 FROM deposits
+                      WHERE deposits.user_id = referred.id AND deposits.status = 'Approved'
+                  )
+                ORDER BY referred.id;
+            """, (user["id"],))
+            approved_referrals = [row["id"] for row in cur.fetchall()]
+            active_bonus_claims = {
+                (row["source_type"], row["referral_user_id"])
+                for row in withdrawals
+                if row["status"] in ("Pending", "Approved")
+                and row["source_type"] in ("welcome_bonus", "referral_bonus")
+            }
+            pending_bonus_amount = sum(
+                (Decimal(str(row.get("bonus_amount") or "0")) for row in withdrawals
+                 if row["status"] == "Pending"),
+                Decimal("0.00"),
+            )
+            available_bonus = max(
+                Decimal("0.00"),
+                Decimal(str(user.get("bonus_balance") or "0")) - pending_bonus_amount,
+            )
+            withdrawable_sources = []
+
+            for deposit in deposits:
+                withdrawal_unlocked = deposit.pop("_withdrawal_unlocked", False)
+                if not withdrawal_unlocked:
+                    continue
+                cur.execute("""
+                    SELECT COALESCE(SUM(COALESCE(profit_amount, amount)), 0) AS reserved
+                    FROM withdrawals
+                    WHERE deposit_id = %s AND status IN ('Pending', 'Approved');
+                """, (deposit["id"],))
+                reserved = Decimal(str(cur.fetchone()["reserved"] or "0"))
+                available_profit = max(
+                    Decimal("0.00"),
+                    Decimal(str(deposit.get("accrued_profit") or "0")) - reserved,
+                )
+                if available_profit >= Decimal("0.01"):
+                    withdrawable_sources.append({
+                        "source_type": "plan",
+                        "deposit_id": deposit["id"],
+                        "tier_name": deposit["tier_name"],
+                        "amount": dashboard_number(available_profit),
+                    })
+
+            has_approved_deposit = any(deposit.get("status") == "Approved" for deposit in deposits)
+            if (
+                has_approved_deposit
+                and user.get("bonus_unlocked")
+                and ("welcome_bonus", None) not in active_bonus_claims
+                and available_bonus >= Decimal("5.00")
+            ):
+                withdrawable_sources.append({
+                    "source_type": "welcome_bonus",
+                    "amount": 5.0,
+                })
+                available_bonus -= Decimal("5.00")
+            for referral_user_id in approved_referrals:
+                if (
+                    ("referral_bonus", referral_user_id) not in active_bonus_claims
+                    and available_bonus >= Decimal("3.00")
+                ):
+                    withdrawable_sources.append({
+                        "source_type": "referral_bonus",
+                        "referral_user_id": referral_user_id,
+                        "amount": 3.0,
+                    })
 
             user.pop("password_hash", None)
             for private_field in (
@@ -1111,6 +1196,7 @@ def api_dashboard():
             }
             payload["deposits"] = deposits
             payload["withdrawals"] = withdrawals
+            payload["withdrawable_sources"] = withdrawable_sources
             payload["notifications"] = notifications
             payload["profit"] = {
                 "live_accrued_profit": live_accrued_profit,
@@ -1324,7 +1410,8 @@ def api_withdraw():
         return jsonify({"error": "Withdrawal password must be exactly 4 characters/digits."}), 400
 
     try:
-        amount = Decimal(str(data.get("amount", "0"))).quantize(
+        raw_amount = Decimal(str(data.get("amount", "0")))
+        amount = raw_amount.quantize(
             Decimal("0.01"),
             rounding=ROUND_HALF_UP,
         )
@@ -1332,18 +1419,34 @@ def api_withdraw():
         return jsonify({"error": "Invalid withdrawal amount."}), 400
 
     wallet_address = (data.get("wallet_address") or "").strip()
-    try:
-        deposit_id = int(data.get("deposit_id"))
-    except (TypeError, ValueError):
-        return jsonify({"error": "Select an eligible plan for this withdrawal."}), 400
-    if not amount.is_finite() or amount <= Decimal("0.00") or not wallet_address:
+    source_type = data.get("source_type", "plan")
+    if source_type not in ("plan", "welcome_bonus", "referral_bonus"):
+        return jsonify({"error": "Select a valid withdrawal source."}), 400
+    deposit_id = None
+    referral_user_id = None
+    if source_type == "plan":
+        try:
+            deposit_id = int(data.get("deposit_id"))
+        except (TypeError, ValueError):
+            return jsonify({"error": "Select an eligible plan for this withdrawal."}), 400
+    elif source_type == "referral_bonus":
+        try:
+            referral_user_id = int(data.get("referral_user_id"))
+        except (TypeError, ValueError):
+            return jsonify({"error": "Select an eligible referral bonus."}), 400
+    if (
+        not amount.is_finite()
+        or raw_amount != amount
+        or amount <= Decimal("0.00")
+        or not wallet_address
+    ):
         return jsonify({"error": "Enter a valid amount and destination wallet address."}), 400
 
     conn = get_db()
     try:
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT id, withdrawal_password_hash
+                SELECT id, withdrawal_password_hash, bonus_balance, bonus_unlocked
                 FROM users
                 WHERE id = %s
                 FOR UPDATE;
@@ -1358,71 +1461,124 @@ def api_withdraw():
             if not check_password_hash(user["withdrawal_password_hash"], withdrawal_password):
                 return jsonify({"error": "Your withdrawal password is incorrect."}), 403
 
-            cur.execute("""
-                SELECT id, amount, daily_rate, tier_name, lock_days, status, approved_at, unlock_at, created_at
-                FROM deposits
-                WHERE id = %s AND user_id = %s AND status = 'Approved'
-                FOR UPDATE;
-            """, (deposit_id, user["id"]))
-            deposit = cur.fetchone()
-            if not deposit:
-                return jsonify({"error": "Approved plan not found."}), 404
+            bonus_amount = Decimal("0.00")
+            profit_amount = Decimal("0.00")
+            deposit = None
+            if source_type == "plan":
+                cur.execute("""
+                    SELECT id, amount, daily_rate, tier_name, lock_days, status, approved_at, unlock_at, created_at
+                    FROM deposits
+                    WHERE id = %s AND user_id = %s AND status = 'Approved'
+                    FOR UPDATE;
+                """, (deposit_id, user["id"]))
+                deposit = cur.fetchone()
+                if not deposit:
+                    return jsonify({"error": "Approved plan not found."}), 404
 
-            approved_at = deposit.get("approved_at") or deposit.get("created_at")
-            if not isinstance(approved_at, datetime):
-                return jsonify({"error": "This plan does not have a valid approval timestamp."}), 400
-            unlock_at = approved_at + timedelta(days=30)
-            if datetime.utcnow() < unlock_at:
-                return jsonify({
-                    "error": f"Withdrawal is locked until {unlock_at.strftime('%Y-%m-%d %H:%M UTC')}."
-                }), 400
+                approved_at = deposit.get("approved_at") or deposit.get("created_at")
+                if not isinstance(approved_at, datetime):
+                    return jsonify({"error": "This plan does not have a valid approval timestamp."}), 400
+                unlock_at = approved_at + timedelta(days=30)
+                if datetime.utcnow() < unlock_at:
+                    return jsonify({
+                        "error": f"Withdrawal is locked until {unlock_at.strftime('%Y-%m-%d %H:%M UTC')}."
+                    }), 400
 
-            accrued_profit, _ = calculate_accrued_profit(
-                [deposit],
-                datetime.now(timezone.utc),
-            )
-            cur.execute("""
-                SELECT COALESCE(SUM(COALESCE(profit_amount, amount)), 0) AS reserved
-                FROM withdrawals
-                WHERE deposit_id = %s AND status IN ('Pending', 'Approved');
-            """, (deposit_id,))
-            reserved = Decimal(str(cur.fetchone()["reserved"] or "0"))
-            available_profit = max(Decimal("0.00"), Decimal(str(accrued_profit)) - reserved)
-            cur.execute("""
-                SELECT bonus_balance, bonus_unlocked,
-                       COALESCE((
-                           SELECT SUM(bonus_amount) FROM withdrawals
-                           WHERE user_id = %s AND status = 'Pending'
-                       ), 0) AS reserved_bonus
-                FROM users
-                WHERE id = %s
-                FOR UPDATE;
-            """, (user["id"], user["id"]))
-            bonus_data = cur.fetchone()
-            available_bonus = max(
-                Decimal("0.00"),
-                Decimal(str(bonus_data["bonus_balance"] or "0"))
-                - Decimal(str(bonus_data["reserved_bonus"] or "0")),
-            ) if bonus_data["bonus_unlocked"] else Decimal("0.00")
-            if amount > available_profit + available_bonus:
-                return jsonify({
-                    "error": "Withdrawal amount exceeds your unlocked profit and bonus balance."
-                }), 400
-            bonus_amount = min(available_bonus, max(Decimal("0.00"), amount - available_profit))
-            profit_amount = amount - bonus_amount
+                accrued_profit, _ = calculate_accrued_profit(
+                    [deposit],
+                    datetime.now(timezone.utc),
+                )
+                cur.execute("""
+                    SELECT COALESCE(SUM(COALESCE(profit_amount, amount)), 0) AS reserved
+                    FROM withdrawals
+                    WHERE deposit_id = %s AND status IN ('Pending', 'Approved');
+                """, (deposit_id,))
+                reserved = Decimal(str(cur.fetchone()["reserved"] or "0"))
+                available_profit = max(Decimal("0.00"), Decimal(str(accrued_profit)) - reserved)
+                if amount > available_profit:
+                    return jsonify({
+                        "error": "Withdrawal amount exceeds the unlocked profit for this plan."
+                    }), 400
+                profit_amount = amount
+            else:
+                bonus_amount = Decimal("5.00") if source_type == "welcome_bonus" else Decimal("3.00")
+                if amount != bonus_amount:
+                    return jsonify({
+                        "error": f"The selected bonus must be withdrawn as exactly ${bonus_amount:.2f}."
+                    }), 400
+
+                cur.execute("""
+                    SELECT COALESCE(SUM(bonus_amount), 0) AS reserved
+                    FROM withdrawals
+                    WHERE user_id = %s AND status = 'Pending';
+                """, (user["id"],))
+                reserved_bonus = Decimal(str(cur.fetchone()["reserved"] or "0"))
+                if Decimal(str(user["bonus_balance"] or "0")) - reserved_bonus < bonus_amount:
+                    return jsonify({"error": "The selected bonus balance is no longer available."}), 400
+
+                if source_type == "welcome_bonus":
+                    cur.execute("""
+                        SELECT 1
+                        FROM deposits
+                        WHERE user_id = %s AND status = 'Approved'
+                        LIMIT 1;
+                    """, (user["id"],))
+                    if not user["bonus_unlocked"] or not cur.fetchone():
+                        return jsonify({"error": "The welcome bonus unlocks after your first approved deposit."}), 400
+                    cur.execute("""
+                        SELECT 1 FROM withdrawals
+                        WHERE user_id = %s AND source_type = 'welcome_bonus'
+                          AND status IN ('Pending', 'Approved')
+                        LIMIT 1;
+                    """, (user["id"],))
+                else:
+                    cur.execute("""
+                        SELECT 1
+                        FROM users AS referred
+                        WHERE referred.id = %s
+                          AND referred.referred_by_user_id = %s
+                          AND EXISTS (
+                              SELECT 1 FROM deposits
+                              WHERE deposits.user_id = referred.id AND deposits.status = 'Approved'
+                          )
+                        FOR UPDATE;
+                    """, (referral_user_id, user["id"]))
+                    if not cur.fetchone():
+                        return jsonify({"error": "The referral bonus unlocks after the referred user's first approved deposit."}), 400
+                    cur.execute("""
+                        SELECT 1 FROM withdrawals
+                        WHERE user_id = %s AND source_type = 'referral_bonus'
+                          AND referral_user_id = %s AND status IN ('Pending', 'Approved')
+                        LIMIT 1;
+                    """, (user["id"], referral_user_id))
+                if cur.fetchone():
+                    return jsonify({"error": "This bonus has already been requested or paid."}), 409
 
             cur.execute("""
-                INSERT INTO withdrawals (user_id, deposit_id, amount, wallet_address, bonus_amount, profit_amount)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                INSERT INTO withdrawals (
+                    user_id, deposit_id, amount, wallet_address, bonus_amount, profit_amount,
+                    source_type, referral_user_id
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING id, status;
-            """, (user["id"], deposit_id, amount, wallet_address, bonus_amount, profit_amount))
+            """, (
+                user["id"], deposit_id, amount, wallet_address, bonus_amount, profit_amount,
+                source_type, referral_user_id,
+            ))
             withdrawal = cur.fetchone()
 
+            source_label = (
+                f"the {deposit['tier_name']} plan"
+                if source_type == "plan"
+                else "the welcome bonus"
+                if source_type == "welcome_bonus"
+                else "a referral bonus"
+            )
             create_alert(
                 cur,
                 user["id"],
-                "Profit Withdrawal Requested",
-                f"Your ${amount} withdrawal request for the {deposit['tier_name']} plan is pending admin approval.",
+                "Withdrawal Requested",
+                f"Your ${amount} withdrawal request for {source_label} is pending admin approval.",
             )
             record_admin_activity(cur, "withdrawal", f"Withdrawal requested by investor #{user['id']}: ${amount}.")
         conn.commit()
@@ -1576,7 +1732,7 @@ def api_admin_overview():
             users = cur.fetchall()
 
             cur.execute("""
-                SELECT d.id, d.user_id, u.full_name, u.email, d.amount, d.tier_name,
+                SELECT d.id, d.user_id, u.full_name, u.email, d.amount, 'plan' AS source_type, d.tier_name,
                        d.daily_rate, d.lock_days, d.crypto_network, d.crypto_amount,
                        d.crypto_symbol, d.tx_reference, d.receipt_filename, d.receipt_data,
                        d.status, d.unlock_at, d.created_at
@@ -1588,8 +1744,8 @@ def api_admin_overview():
             deposits = cur.fetchall()
 
             cur.execute("""
-                SELECT w.id, w.user_id, w.deposit_id, u.full_name, u.email,
-                       w.amount, w.wallet_address, w.status, w.created_at,
+                SELECT w.id, w.user_id, w.deposit_id, w.source_type, w.referral_user_id,
+                       u.full_name, u.email, w.amount, w.wallet_address, w.status, w.created_at,
                        d.tier_name
                 FROM withdrawals w
                 JOIN users u ON u.id = w.user_id
@@ -1821,9 +1977,8 @@ def api_review_deposit(deposit_id: int):
                         registration_bonus = 0,
                         bonus_unlocked = TRUE
                     WHERE id = %s
-                      AND preferred_plan = %s
                       AND (registration_bonus > 0 OR bonus_balance > 0);
-                """, (dep["user_id"], dep["tier_name"]))
+                """, (dep["user_id"],))
 
                 cur.execute("""
                     SELECT referred_by_user_id, referral_bonus_paid
@@ -1885,7 +2040,8 @@ def api_review_withdrawal(withdrawal_id: int):
     try:
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT id, user_id, amount, status, bonus_amount
+                SELECT id, user_id, amount, status, bonus_amount, profit_amount,
+                       source_type, referral_user_id
                 FROM withdrawals
                 WHERE id = %s
                 FOR UPDATE;
@@ -1896,11 +2052,10 @@ def api_review_withdrawal(withdrawal_id: int):
             if withdrawal["status"] != "Pending":
                 return jsonify({"error": "This withdrawal request has already been reviewed."}), 409
 
-            cur.execute("""
-                UPDATE withdrawals
-                SET status = %s, reviewed_at = %s
-                WHERE id = %s;
-            """, (decision, datetime.utcnow(), withdrawal_id))
+            if decision == "Approved":
+                cur.execute("SELECT id FROM users WHERE id = %s FOR UPDATE;", (withdrawal["user_id"],))
+                if not cur.fetchone():
+                    return jsonify({"error": "Withdrawal account no longer exists."}), 404
             if decision == "Approved" and withdrawal["bonus_amount"]:
                 cur.execute("""
                     UPDATE users
@@ -1913,6 +2068,13 @@ def api_review_withdrawal(withdrawal_id: int):
                 ))
                 if cur.rowcount != 1:
                     return jsonify({"error": "The reserved bonus balance is no longer available."}), 409
+            cur.execute("""
+                UPDATE withdrawals
+                SET status = %s, reviewed_at = %s
+                WHERE id = %s AND status = 'Pending';
+            """, (decision, datetime.utcnow(), withdrawal_id))
+            if cur.rowcount != 1:
+                return jsonify({"error": "This withdrawal request has already been reviewed."}), 409
             create_alert(
                 cur,
                 withdrawal["user_id"],
