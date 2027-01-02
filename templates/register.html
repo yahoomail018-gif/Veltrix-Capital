@@ -255,6 +255,22 @@
       opacity: 0.85;
     }
 
+    .auth-switch-link {
+      display: block;
+      margin-top: 1rem;
+      color: var(--gold);
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.5;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .auth-switch-link:hover {
+      color: var(--emerald);
+      text-decoration: underline;
+    }
+
     .status-msg {
       margin-top: 1rem;
       padding: 0.75rem;
@@ -563,8 +579,8 @@
           <label for="password" data-i18n="Password">Password</label>
           <div class="password-field field-with-icon">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-            <input type="password" id="password" minlength="8" placeholder="Minimum 8 characters"
-              data-i18n-placeholder="Minimum 8 characters" required />
+            <input type="password" id="password" minlength="6" placeholder="Minimum 6 characters"
+              data-i18n-placeholder="Minimum 6 characters" required />
             <button type="button" class="password-toggle" data-password-toggle aria-controls="password"
               aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
@@ -574,7 +590,7 @@
           <label for="confirmPassword" data-i18n="Confirm Password">Confirm Password</label>
           <div class="password-field field-with-icon">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-            <input type="password" id="confirmPassword" minlength="8" placeholder="Re-enter password"
+            <input type="password" id="confirmPassword" minlength="6" placeholder="Re-enter password"
               data-i18n-placeholder="Re-enter password" required />
             <button type="button" class="password-toggle" data-password-toggle aria-controls="confirmPassword"
               aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -585,12 +601,12 @@
           <label for="withdrawalPassword" data-i18n="Withdrawal Password">Withdrawal Password</label>
           <div class="password-field field-with-icon">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-            <input type="password" id="withdrawalPassword" minlength="8" maxlength="128"
-              placeholder="Choose a withdrawal password" data-i18n-placeholder="Choose a withdrawal password" required />
+            <input type="password" id="withdrawalPassword" minlength="4" maxlength="4"
+              placeholder="Enter 4 characters/digits" data-i18n-placeholder="Enter 4 characters/digits" required />
             <button type="button" class="password-toggle" data-password-toggle aria-controls="withdrawalPassword"
               aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
-          <small class="field-hint" data-i18n="Used to authorize withdrawals. You can change this later in your dashboard.">Used to authorize withdrawals. You can change this later in your dashboard.</small>
+          <small class="field-hint" data-i18n="Must be exactly 4 characters/digits. Used to authorize withdrawals; you can change this later in your dashboard.">Must be exactly 4 characters/digits. Used to authorize withdrawals; you can change this later in your dashboard.</small>
         </div>
 
         <details class="terms-panel" id="terms">
@@ -606,6 +622,7 @@
         </label>
 
         <button type="submit" id="registerSubmitButton" class="btn-submit" data-i18n="Create Account">Create Account</button>
+        <a class="auth-switch-link" href="/login.html" data-i18n="Already have an account? Sign in">Already have an account? Sign in</a>
       </form>
 
     </div>
@@ -792,12 +809,12 @@
         return;
       }
 
-      if (pass.length < 8) {
-        window.showStatusMessage(statusBox, "Password must be at least 8 characters.", "error");
+      if (pass.length < 6) {
+        window.showStatusMessage(statusBox, window.t("Password must be at least 6 characters.", "Password must be at least 6 characters."), "error");
         return;
       }
-      if (withdrawalPass.length < 8 || withdrawalPass.length > 128) {
-        window.showStatusMessage(statusBox, "Withdrawal password must be between 8 and 128 characters.", "error");
+      if (withdrawalPass.length !== 4) {
+        window.showStatusMessage(statusBox, window.t("Withdrawal password must be exactly 4 characters/digits.", "Withdrawal password must be exactly 4 characters/digits."), "error");
         return;
       }
       if (pass !== confirmPass) {
@@ -830,7 +847,8 @@
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-          window.showStatusMessage(statusBox, result.error || "Unable to create your account.", "error");
+          const errorMessage = result.error || "Unable to create your account.";
+          window.showStatusMessage(statusBox, window.t(errorMessage, errorMessage), "error");
           return;
         }
         window.location.href = result.redirect || "/dashboard.html";

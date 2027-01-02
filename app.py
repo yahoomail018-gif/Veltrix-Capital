@@ -727,10 +727,10 @@ def api_register():
     preferred_plan = data.get("preferred_plan", "Standard")
     referral_code = data.get("referral_code", "")
 
-    if not full_name or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or not raw_phone or len(password) < 8:
-        return jsonify({"error": "Name, valid email, phone number, and at least 8-character password are required."}), 400
-    if len(withdrawal_password) < 8 or len(withdrawal_password) > 128:
-        return jsonify({"error": "Withdrawal password must be between 8 and 128 characters."}), 400
+    if not full_name or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or not raw_phone or len(password) < 6:
+        return jsonify({"error": "Name, valid email, phone number, and at least 6-character password are required."}), 400
+    if len(withdrawal_password) != 4:
+        return jsonify({"error": "Withdrawal password must be exactly 4 characters/digits."}), 400
     if not isinstance(preferred_plan, str) or preferred_plan not in {"Standard", "Pro", "VIP"}:
         return jsonify({"error": "Choose a valid investment plan."}), 400
     if data.get("age_verified") is not True:
@@ -1320,8 +1320,8 @@ def api_withdraw():
     if not isinstance(data, dict):
         return jsonify({"error": "Enter valid withdrawal details."}), 400
     withdrawal_password = data.get("withdrawal_password")
-    if not isinstance(withdrawal_password, str) or not withdrawal_password or len(withdrawal_password) > 128:
-        return jsonify({"error": "Enter your withdrawal password."}), 400
+    if not isinstance(withdrawal_password, str) or len(withdrawal_password) != 4:
+        return jsonify({"error": "Withdrawal password must be exactly 4 characters/digits."}), 400
 
     try:
         amount = Decimal(str(data.get("amount", "0"))).quantize(
@@ -1493,8 +1493,8 @@ def api_update_withdrawal_password():
         return jsonify({"error": "Password fields must contain text."}), 400
     current_account_password = current_account_password or ""
     current_withdrawal_password = current_withdrawal_password or ""
-    if not isinstance(new_password, str) or len(new_password) < 8 or len(new_password) > 128:
-        return jsonify({"error": "Withdrawal password must be between 8 and 128 characters."}), 400
+    if not isinstance(new_password, str) or len(new_password) != 4:
+        return jsonify({"error": "Withdrawal password must be exactly 4 characters/digits."}), 400
     if confirm_password != new_password:
         return jsonify({"error": "Withdrawal passwords do not match."}), 400
 

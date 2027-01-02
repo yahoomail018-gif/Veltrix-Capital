@@ -219,6 +219,22 @@
       opacity: 0.85;
     }
 
+    .auth-switch-link {
+      display: block;
+      margin-top: 1rem;
+      color: var(--gold);
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.5;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .auth-switch-link:hover {
+      color: var(--emerald);
+      text-decoration: underline;
+    }
+
     .button-spinner {
       display: inline-block;
       width: 0.9rem;
@@ -370,6 +386,7 @@
         </div>
 
         <button type="submit" id="loginSubmitButton" class="btn-submit" data-i18n="Sign In to Dashboard">Sign In to Dashboard</button>
+        <a class="auth-switch-link" href="/register" data-i18n="Don't have an account? Create account">Don't have an account? Create account</a>
       </form>
 
     </div>

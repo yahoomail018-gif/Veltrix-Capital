@@ -789,10 +789,10 @@
           </div>
 
           <div class="form-group">
-            <label for="withdrawPassword">Withdrawal Password</label>
+            <label for="withdrawPassword" data-i18n="Withdrawal Password">Withdrawal Password</label>
             <div class="password-field">
-              <input type="password" id="withdrawPassword" minlength="8" autocomplete="current-password"
-                  placeholder="Password" data-i18n-placeholder="Password" required />
+              <input type="password" id="withdrawPassword" minlength="4" maxlength="4" autocomplete="current-password"
+                  placeholder="Enter 4 characters/digits" data-i18n-placeholder="Enter 4 characters/digits" required />
               <button type="button" class="password-toggle" data-password-toggle aria-controls="withdrawPassword"
                 aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false" data-i18n="Show">Show</button>
             </div>
@@ -908,7 +908,8 @@
             <div class="form-group">
               <label for="newWithdrawalPassword" data-i18n="New Withdrawal Password">New Withdrawal Password</label>
               <div class="password-field">
-                <input type="password" id="newWithdrawalPassword" minlength="8" maxlength="128" autocomplete="new-password" required />
+                <input type="password" id="newWithdrawalPassword" minlength="4" maxlength="4" autocomplete="new-password"
+                  placeholder="Enter 4 characters/digits" data-i18n-placeholder="Enter 4 characters/digits" required />
                 <button type="button" class="password-toggle" data-password-toggle aria-controls="newWithdrawalPassword"
                   aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false" data-i18n="Show">Show</button>
               </div>
@@ -917,7 +918,8 @@
             <div class="form-group">
               <label for="confirmWithdrawalPassword" data-i18n="Confirm New Withdrawal Password">Confirm New Withdrawal Password</label>
               <div class="password-field">
-                <input type="password" id="confirmWithdrawalPassword" minlength="8" maxlength="128" autocomplete="new-password" required />
+                <input type="password" id="confirmWithdrawalPassword" minlength="4" maxlength="4" autocomplete="new-password"
+                  placeholder="Enter 4 characters/digits" data-i18n-placeholder="Enter 4 characters/digits" required />
                 <button type="button" class="password-toggle" data-password-toggle aria-controls="confirmWithdrawalPassword"
                   aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false" data-i18n="Show">Show</button>
               </div>
@@ -925,6 +927,7 @@
           </div>
 
           <button type="submit" class="btn btn-primary" style="padding: 0.78rem 1.35rem;" data-i18n="Save Withdrawal Password">Save Withdrawal Password</button>
+          <p class="stat-sub" data-i18n="Must be exactly 4 characters/digits.">Must be exactly 4 characters/digits.</p>
           <div id="withdrawalPasswordFeedback" class="feedback" role="status" aria-live="polite"></div>
         </form>
         <p class="stat-sub" style="margin-top: 0.8rem;"><span data-i18n="Forgot your login password?">Forgot your login password?</span> <a href="forgot-password.html" data-i18n="Reset it here">Reset it here</a>.</p>
@@ -1948,6 +1951,10 @@
         window.showStatusMessage(fb, "Select an unlocked plan and enter a valid amount, wallet, and withdrawal password.", "error");
         return;
       }
+      if (withdrawalPassword.length !== 4) {
+        window.showStatusMessage(fb, window.t("Withdrawal password must be exactly 4 characters/digits.", "Withdrawal password must be exactly 4 characters/digits."), "error");
+        return;
+      }
 
       window.setButtonLoading(submitButton, true, "Submitting Request...");
       try {
@@ -1964,7 +1971,8 @@
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-          window.showStatusMessage(fb, result.error || "Unable to submit withdrawal request.", "error");
+          const errorMessage = result.error || "Unable to submit withdrawal request.";
+          window.showStatusMessage(fb, window.t(errorMessage, errorMessage), "error");
           return;
         }
 
@@ -2076,7 +2084,8 @@
         window.showStatusMessage(feedback, result.message || "Withdrawal password updated.", "success");
         await loadDashboardSummary();
       } catch (error) {
-        window.showStatusMessage(feedback, error.message || "Unable to update withdrawal password.", "error");
+        const errorMessage = error.message || "Unable to update withdrawal password.";
+        window.showStatusMessage(feedback, window.t(errorMessage, errorMessage), "error");
       } finally {
         window.setButtonLoading(submitButton, false);
       }
