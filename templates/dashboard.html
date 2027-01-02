@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
-  <title>Investor Dashboard — Veltrix Capital</title>
+  <title data-i18n="Investor Dashboard — Veltrix Capital">Investor Dashboard — Veltrix Capital</title>
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
   <link rel="stylesheet" href="style.css" />
@@ -552,7 +552,7 @@
     </div>
 
     <div class="top-actions">
-      <a href="/logout" class="btn btn-primary">Sign Out</a>
+      <a href="/logout" class="btn btn-primary" data-i18n="Sign Out">Sign Out</a>
     </div>
 
     <button type="button" class="dashboard-menu-toggle" data-mobile-menu-toggle
@@ -565,16 +565,16 @@
   <nav id="dashboardMobileNav" class="dashboard-mobile-nav" aria-label="Mobile account navigation"
     data-i18n-aria-label="Mobile account navigation">
     <div class="dashboard-mobile-nav-inner">
-      <button type="button" onclick="switchTab('overview')">Overview</button>
-      <button type="button" onclick="switchTab('deposit')">Deposit</button>
-      <button type="button" onclick="switchTab('withdraw')">Withdrawal</button>
-      <button type="button" onclick="switchTab('support')">Support</button>
+      <button type="button" onclick="switchTab('overview')" data-i18n="Overview">Overview</button>
+      <button type="button" onclick="switchTab('deposit')" data-i18n="Deposit">Deposit</button>
+      <button type="button" onclick="switchTab('withdraw')" data-i18n="Withdrawal">Withdrawal</button>
+      <button type="button" onclick="switchTab('support')" data-i18n="Support">Support</button>
       <button type="button" onclick="switchTab('alerts')">
-        Alerts <span class="unread-count" aria-label="unread alerts" data-i18n-aria-label="unread alerts">0</span>
+        <span data-i18n="Alerts">Alerts</span> <span class="unread-count" aria-label="unread alerts" data-i18n-aria-label="unread alerts">0</span>
       </button>
-      <button type="button" onclick="switchTab('profile')">Profile</button>
-      <a href="/logout">Sign Out</a>
-      <a href="/">Back to Home</a>
+      <button type="button" onclick="switchTab('profile')" data-i18n="Profile">Profile</button>
+      <a href="/logout" data-i18n="Sign Out">Sign Out</a>
+      <a href="/" data-i18n="Back to Home">Back to Home</a>
     </div>
   </nav>
 
@@ -582,21 +582,21 @@
     <section id="dashboardOverview" class="dashboard-overview">
       <div class="welcome-row">
         <div>
-          <h1>Welcome, <span id="userDisplayName">Investor</span></h1>
-          <p id="userDisplayMeta">Global Account • Default Payout: USDT (TRC20)</p>
+          <h1 data-i18n="Welcome,">Welcome, <span id="userDisplayName">Investor</span></h1>
+          <p id="userDisplayMeta"><span data-i18n="Global Account">Global Account</span> • <span data-i18n="Default Payout:">Default Payout:</span> USDT (TRC20)</p>
         </div>
         <span id="activeTierBadge" class="tier-pill" data-i18n="Active Plan: None">Active Plan: None</span>
       </div>
 
       <div class="alert-banner" id="latestAlertBanner">
         <div class="latest-alert-copy">
-          <p class="latest-alert-label" data-i18n="Latest account alert">Latest account alert</p>
+          <p class="latest-alert-label" data-i18n="Latest account alert">LATEST ACCOUNT ALERT</p>
           <h2 id="latestAlertTitle" data-i18n="No recent alerts">No recent alerts</h2>
           <p id="latestAlertText" data-i18n="Account updates will appear here.">Account updates will appear here.</p>
           <time id="latestAlertDate"></time>
         </div>
         <button type="button" class="btn btn-outline" onclick="switchTab('alerts')">
-          View Alerts <span class="unread-count" aria-label="unread alerts">0</span>
+          <span data-i18n="View Alerts">View Alerts</span> <span class="unread-count" aria-label="unread alerts">0</span>
         </button>
       </div>
 
@@ -653,7 +653,7 @@
     <section id="tab-deposit" class="tab-panel" data-action-panel="deposit">
       <div class="two-col" id="deposit-panel">
         <div class="card">
-          <h2>Make a Deposit</h2>
+          <h2 data-i18n="Make a Deposit">Make a Deposit</h2>
           <p class="desc"><span data-i18n="Minimum deposit:">Minimum deposit:</span> <strong>$100</strong>. <span data-i18n="Send payment to the wallet address shown, then upload your transaction receipt.">Send payment to the wallet address shown, then upload your transaction receipt.</span></p>
 
           <div class="form-group">
@@ -669,7 +669,7 @@
             <span data-i18n="Platform Receiving Wallet Address">Platform Receiving Wallet Address</span>
             <div class="wallet-row">
               <code id="platformWalletAddress" class="wallet-addr" data-no-translate="true">Loading wallet address...</code>
-              <button type="button" class="btn btn-gold" onclick="copyWalletAddress(this)">Copy Address</button>
+              <button type="button" class="btn btn-gold" onclick="copyWalletAddress(this)" data-i18n="Copy Address">Copy Address</button>
             </div>
           </div>
 
@@ -680,7 +680,7 @@
                 <strong id="cryptoAmountDisplay" class="crypto-amount-value" data-i18n="Calculating...">Calculating...</strong>
               </div>
               <button type="button" id="copyCryptoAmountButton" class="btn btn-gold" onclick="copyCryptoAmount(this)" disabled>
-                Copy Amount
+                <span data-i18n="Copy Amount">Copy Amount</span>
               </button>
             </div>
             <small id="cryptoRateNote" class="crypto-rate-note" data-i18n="Loading current USD rates...">Loading current USD rates...</small>
@@ -706,7 +706,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem;">
-              Submit Deposit
+              <span data-i18n="Submit Deposit">Submit Deposit</span>
             </button>
             <div id="depositFeedback" class="feedback" role="status" aria-live="polite"></div>
           </form>
@@ -738,7 +738,7 @@
       </div>
 
       <div class="card">
-        <h2>Recent Deposits</h2>
+        <h2 data-i18n="Recent Deposits">Recent Deposits</h2>
         <div class="table-responsive">
           <table class="deposit-history-table">
             <thead>
@@ -753,7 +753,7 @@
             </thead>
             <tbody id="depositHistoryBody">
               <tr>
-                <td colspan="6">No deposit submissions yet</td>
+                <td colspan="6" data-i18n="No deposit submissions yet">No deposit submissions yet</td>
               </tr>
             </tbody>
           </table>
@@ -763,7 +763,7 @@
 
     <section id="tab-withdraw" class="tab-panel" data-action-panel="withdraw">
       <div class="card" id="withdrawal-panel" style="max-width: 640px;">
-        <h2>Request a Withdrawal</h2>
+        <h2 data-i18n="Request a Withdrawal">Request a Withdrawal</h2>
         <p class="desc">
           <span data-i18n="Select an individual plan marked">Select an individual plan marked</span> <strong data-i18n="Withdrawal Unlocked">Withdrawal Unlocked</strong>. <span data-i18n="Requests remain pending until an administrator reviews them.">Requests remain pending until an administrator reviews them.</span>
         </p>
@@ -792,9 +792,9 @@
             <label for="withdrawPassword">Withdrawal Password</label>
             <div class="password-field">
               <input type="password" id="withdrawPassword" minlength="8" autocomplete="current-password"
-                placeholder="Enter your withdrawal password" required />
+                  placeholder="Password" data-i18n-placeholder="Password" required />
               <button type="button" class="password-toggle" data-password-toggle aria-controls="withdrawPassword"
-                aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+                aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false" data-i18n="Show">Show</button>
             </div>
           </div>
 
@@ -804,14 +804,14 @@
       </div>
 
       <div class="card">
-        <h2>Withdrawal Request History</h2>
+        <h2 data-i18n="Withdrawal Request History">Withdrawal Request History</h2>
         <div class="table-responsive">
           <table class="deposit-history-table withdrawal-history-table">
             <thead>
               <tr><th data-i18n="Date">Date</th><th data-i18n="Plan">Plan</th><th data-i18n="Amount">Amount</th><th data-i18n="Status">Status</th></tr>
             </thead>
             <tbody id="withdrawalHistoryBody">
-              <tr><td colspan="4">No withdrawal requests yet</td></tr>
+              <tr><td colspan="4" data-i18n="No withdrawal requests yet">No withdrawal requests yet</td></tr>
             </tbody>
           </table>
         </div>
@@ -822,8 +822,8 @@
       <div class="card">
         <div class="alerts-toolbar">
           <div>
-            <h2>Alerts</h2>
-            <p class="desc" style="margin-bottom: 0;">Alerts appear here whenever your balance is edited by admin or a deposit/withdrawal is updated.</p>
+            <h2 data-i18n="Alerts">Alerts</h2>
+            <p class="desc" style="margin-bottom: 0;" data-i18n="Alerts appear here whenever your balance is edited by admin or a deposit/withdrawal is updated.">Alerts appear here whenever your balance is edited by admin or a deposit/withdrawal is updated.</p>
           </div>
           <button type="button" class="btn btn-outline" onclick="markAllRead(this)">Mark All as Read</button>
         </div>
@@ -837,97 +837,97 @@
 
     <section id="tab-profile" class="tab-panel" data-action-panel="profile">
       <div class="card" style="max-width: 720px;">
-        <h2>Edit Profile & Payout Details</h2>
-        <p class="desc">Update your personal information, default withdrawal wallet, or password.</p>
+        <h2 data-i18n="Edit Profile & Payout Details">Edit Profile & Payout Details</h2>
+        <p class="desc" data-i18n="Update your personal information, default withdrawal wallet, or password.">Update your personal information, default withdrawal wallet, or password.</p>
 
         <form id="profileForm">
           <div class="form-grid-2">
             <div class="form-group">
-              <label for="profName">Full Name</label>
-              <input type="text" id="profName" placeholder="Your full name" data-i18n-placeholder="Your full name" required />
+              <label for="profName" data-i18n="Full Name">Full Name</label>
+              <input type="text" id="profName" placeholder="Full Name" data-i18n-placeholder="Full Name" required />
             </div>
 
             <div class="form-group">
-              <label for="profCountry">Country</label>
-              <input type="text" id="profCountry" placeholder="Your country" data-i18n-placeholder="Your country" required />
+              <label for="profCountry" data-i18n="Country">Country</label>
+              <input type="text" id="profCountry" placeholder="Country" data-i18n-placeholder="Country" required />
             </div>
           </div>
 
           <div class="form-grid-2">
             <div class="form-group">
-              <label for="profPhone">Phone Number</label>
-              <input type="text" id="profPhone" placeholder="Your phone number" data-i18n-placeholder="Your phone number" />
+              <label for="profPhone" data-i18n="Phone Number">Phone Number</label>
+              <input type="text" id="profPhone" placeholder="Phone Number" data-i18n-placeholder="Phone Number" />
             </div>
 
             <div class="form-group">
-              <label for="profWallet">Default Withdrawal Wallet Address</label>
-              <input type="text" id="profWallet" placeholder="Paste your receiving crypto wallet" data-i18n-placeholder="Paste your receiving crypto wallet" />
+              <label for="profWallet" data-i18n="Default Withdrawal Wallet Address">Default Withdrawal Wallet Address</label>
+              <input type="text" id="profWallet" placeholder="Destination Wallet Address" data-i18n-placeholder="Destination Wallet Address" />
             </div>
           </div>
 
           <div class="form-group">
-            <label for="profNewPassword">New Password (leave blank to keep current)</label>
+            <label for="profNewPassword" data-i18n="New Password (leave blank to keep current)">New Password (leave blank to keep current)</label>
             <div class="password-field">
-              <input type="password" id="profNewPassword" minlength="6" placeholder="Enter new password if changing"
-                data-i18n-placeholder="Enter new password if changing" />
+              <input type="password" id="profNewPassword" minlength="6" placeholder="Password"
+                data-i18n-placeholder="Password" />
               <button type="button" class="password-toggle" data-password-toggle aria-controls="profNewPassword"
-                aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+                aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false" data-i18n="Show">Show</button>
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary" style="padding: 0.78rem 1.35rem;">Save Profile Changes</button>
+          <button type="submit" class="btn btn-primary" style="padding: 0.78rem 1.35rem;" data-i18n="Save Profile Changes">Save Profile Changes</button>
           <div id="profileFeedback" class="feedback" role="status" aria-live="polite"></div>
         </form>
       </div>
 
       <div class="card" style="max-width: 720px; margin-top: 1.25rem;">
-        <h2>Security / Withdrawal Password</h2>
-        <p class="desc">Set a separate password required for every withdrawal request. Verify with your account password when setting it, or use your account or current withdrawal password when changing it.</p>
-        <p class="stat-sub" id="withdrawalPasswordUpdated">No withdrawal password set.</p>
+        <h2 data-i18n="Security / Withdrawal Password">Security / Withdrawal Password</h2>
+        <p class="desc" data-i18n="Set a separate password required for every withdrawal request. Verify with your account password when setting it, or use your account or current withdrawal password when changing it.">Set a separate password required for every withdrawal request. Verify with your account password when setting it, or use your account or current withdrawal password when changing it.</p>
+        <p class="stat-sub" id="withdrawalPasswordUpdated" data-i18n="No withdrawal password set.">No withdrawal password set.</p>
 
         <form id="withdrawalPasswordForm" autocomplete="off">
           <div class="form-group">
-            <label for="currentAccountPassword">Current Account Password</label>
+            <label for="currentAccountPassword" data-i18n="Current Account Password">Current Account Password</label>
             <div class="password-field">
               <input type="password" id="currentAccountPassword" autocomplete="current-password" />
               <button type="button" class="password-toggle" data-password-toggle aria-controls="currentAccountPassword"
-                aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+                aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false" data-i18n="Show">Show</button>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="currentWithdrawalPassword">Current Withdrawal Password (when changing)</label>
+            <label for="currentWithdrawalPassword" data-i18n="Current Withdrawal Password (when changing)">Current Withdrawal Password (when changing)</label>
             <div class="password-field">
               <input type="password" id="currentWithdrawalPassword" autocomplete="current-password" />
               <button type="button" class="password-toggle" data-password-toggle aria-controls="currentWithdrawalPassword"
-                aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+                aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false" data-i18n="Show">Show</button>
             </div>
           </div>
 
           <div class="form-grid-2">
             <div class="form-group">
-              <label for="newWithdrawalPassword">New Withdrawal Password</label>
+              <label for="newWithdrawalPassword" data-i18n="New Withdrawal Password">New Withdrawal Password</label>
               <div class="password-field">
                 <input type="password" id="newWithdrawalPassword" minlength="8" maxlength="128" autocomplete="new-password" required />
                 <button type="button" class="password-toggle" data-password-toggle aria-controls="newWithdrawalPassword"
-                  aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+                  aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false" data-i18n="Show">Show</button>
               </div>
             </div>
 
             <div class="form-group">
-              <label for="confirmWithdrawalPassword">Confirm New Withdrawal Password</label>
+              <label for="confirmWithdrawalPassword" data-i18n="Confirm New Withdrawal Password">Confirm New Withdrawal Password</label>
               <div class="password-field">
                 <input type="password" id="confirmWithdrawalPassword" minlength="8" maxlength="128" autocomplete="new-password" required />
                 <button type="button" class="password-toggle" data-password-toggle aria-controls="confirmWithdrawalPassword"
-                  aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false">Show</button>
+                  aria-label="Show password" data-i18n-aria-label="Show password" aria-pressed="false" data-i18n="Show">Show</button>
               </div>
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary" style="padding: 0.78rem 1.35rem;">Save Withdrawal Password</button>
+          <button type="submit" class="btn btn-primary" style="padding: 0.78rem 1.35rem;" data-i18n="Save Withdrawal Password">Save Withdrawal Password</button>
           <div id="withdrawalPasswordFeedback" class="feedback" role="status" aria-live="polite"></div>
         </form>
-        <p class="stat-sub" style="margin-top: 0.8rem;">Forgot your login password? <a href="forgot-password.html">Reset it here</a>.</p>
+        <p class="stat-sub" style="margin-top: 0.8rem;"><span data-i18n="Forgot your login password?">Forgot your login password?</span> <a href="forgot-password.html" data-i18n="Reset it here">Reset it here</a>.</p>
       </div>
     </section>
 
@@ -935,21 +935,21 @@
       <div class="card support-chat-panel">
         <div class="support-chat-heading">
           <div>
-            <h2>Live Support</h2>
+            <h2 data-i18n="Live Support">Live Support</h2>
             <p class="desc" data-i18n="Send a message to the Veltrix support team.">Send a message to the Veltrix support team.</p>
           </div>
-          <button type="button" class="btn btn-outline" onclick="loadSupportMessages()">Refresh</button>
+          <button type="button" class="btn btn-outline" onclick="loadSupportMessages()" data-i18n="Refresh">Refresh</button>
         </div>
-        <p id="supportConnectionStatus" class="chat-status" role="status" aria-live="polite">Connecting to support...</p>
+        <p id="supportConnectionStatus" class="chat-status" role="status" aria-live="polite" data-i18n="Connecting to support...">Connecting to support...</p>
         <div id="supportMessages" class="chat-thread" aria-live="polite">
-          <p class="chat-empty">Your conversation will appear here.</p>
+          <p class="chat-empty" data-i18n="Your conversation will appear here.">Your conversation will appear here.</p>
         </div>
         <form id="supportMessageForm" class="chat-compose">
-          <label for="supportMessageInput">Message</label>
+          <label for="supportMessageInput" data-i18n="Message">Message</label>
           <textarea id="supportMessageInput" rows="3" maxlength="4000" placeholder="How can we help?"
             data-i18n-placeholder="How can we help?" required></textarea>
-          <p class="chat-compose-hint">Press Enter to send · Shift+Enter for a new line.</p>
-          <button type="submit" class="btn btn-primary">Send message</button>
+          <p class="chat-compose-hint" data-i18n="Press Enter to send · Shift+Enter for a new line.">Press Enter to send · Shift+Enter for a new line.</p>
+          <button type="submit" class="btn btn-primary" data-i18n="Send message">Send message</button>
         </form>
       </div>
     </section>
@@ -957,16 +957,16 @@
 
   <nav class="fixed-action-bar" aria-label="Quick actions" data-i18n-aria-label="Quick actions">
     <button type="button" data-action-bar-menu aria-controls="dashboardMobileNav" aria-expanded="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="Menu">Menu</span>
     </button>
     <button type="button" data-action-bar-tab="deposit">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 19h14"/></svg><span>Deposit</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 19h14"/></svg><span data-i18n="Deposit">Deposit</span>
     </button>
     <button type="button" data-action-bar-tab="withdraw">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m0 0 5 5m-5-5-5 5M5 5h14"/></svg><span>Withdrawal</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m0 0 5 5m-5-5-5 5M5 5h14"/></svg><span data-i18n="Withdrawal">Withdrawal</span>
     </button>
     <button type="button" data-action-bar-tab="support">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1-4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8m-8 3h5"/></svg><span>Support</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1-4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8m-8 3h5"/></svg><span data-i18n="Support">Support</span>
     </button>
   </nav>
 
@@ -1453,15 +1453,12 @@
       const isSupportReply = latest.title === "Support replied"
         && latest.message === "A support agent replied to your live chat.";
       if (isSupportReply) {
-        delete latestTitle.dataset.noTranslate;
-        delete latestText.dataset.noTranslate;
         window.setTranslatedText(latestTitle, "Support replied");
         window.setTranslatedText(latestText, "A support agent replied to your live chat.");
       } else {
-        latestTitle.dataset.noTranslate = "true";
-        latestText.dataset.noTranslate = "true";
-        latestTitle.textContent = latest.title || "Account alert";
-        latestText.textContent = latest.message || "";
+        window.setTranslatedText(latestTitle, latest.title || "Account alert");
+        if (latest.message) window.setTranslatedText(latestText, latest.message);
+        else latestText.replaceChildren();
       }
       const latestDate = latest.created_at ? new Date(latest.created_at) : null;
       document.getElementById("latestAlertDate").textContent =
@@ -1481,16 +1478,14 @@
         if (isSupportNotification) {
           window.setTranslatedText(title, "Support replied");
         } else {
-          title.dataset.noTranslate = "true";
-          title.textContent = notification.title || "Alert";
+          window.setTranslatedText(title, notification.title || "Alert");
         }
         const message = document.createElement("div");
         message.className = "notif-msg";
         if (isSupportNotification) {
           window.setTranslatedText(message, "A support agent replied to your live chat.");
         } else {
-          message.dataset.noTranslate = "true";
-          message.textContent = notification.message || "";
+          if (notification.message) window.setTranslatedText(message, notification.message);
         }
         details.append(title, message);
 

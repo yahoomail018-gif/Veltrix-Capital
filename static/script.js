@@ -3,6 +3,7 @@ if (window.veltrixSharedScriptLoaded) return;
 window.veltrixSharedScriptLoaded = true;
 
 const isHomePage = window.location.pathname === "/" || window.location.pathname === "/index.html";
+const isAdminPage = /\/admin(?:\.html)?$/.test(window.location.pathname);
 
 // Language preferences stay in this browser; no preference is sent to the server.
 const translations = {
@@ -2289,10 +2290,210 @@ Object.entries(activityTimeTranslations).forEach(([language, values]) => {
   translations[language]["{minutes} mins ago"] = values[1];
 });
 
+Object.assign(translations.it, {
+  "Sign In — Veltrix Capital": "Accedi — Veltrix Capital",
+  "Reset Password — Veltrix Capital": "Reimposta la password — Veltrix Capital",
+  "Create Account — Veltrix Capital": "Crea account — Veltrix Capital",
+  "Investor Dashboard — Veltrix Capital": "Dashboard investitore — Veltrix Capital",
+  "Sign in to manage your Standard, Pro, or VIP investments.": "Accedi per gestire i tuoi investimenti Standard, Pro o VIP.",
+  "Enter email address or phone number": "Inserisci l’indirizzo e-mail o il numero di telefono",
+  "Enter your password": "Inserisci la password",
+  "Show password": "Mostra password",
+  "e.g. Daniel Carter": "es. Daniel Carter",
+  "Start investing globally from $100 across Standard, Pro, or VIP plans.": "Inizia a investire a livello globale da $100 con i piani Standard, Pro o VIP.",
+  "Choose your country": "Scegli il tuo paese",
+  "Other": "Altro",
+  "Other (include +country code)": "Altro (includi il prefisso internazionale)",
+  "Other (Specify below)": "Altro (specifica qui sotto)",
+  "Americas": "Americhe",
+  "Europe": "Europa",
+  "Asia": "Asia",
+  "Other Regions": "Altre regioni",
+  "Preferred Tier": "Piano preferito",
+  "Referral Code (optional)": "Codice referral (facoltativo)",
+  "Enter referral code": "Inserisci il codice referral",
+  "Withdrawal Password": "Password di prelievo",
+  "Choose a withdrawal password": "Scegli una password per i prelievi",
+  "I am 18 or older": "Ho almeno 18 anni",
+  "Used to authorize withdrawals. You can change this later in your dashboard.": "Serve ad autorizzare i prelievi. Potrai modificarla in seguito dalla dashboard.",
+  "Select a country to validate the matching dialing code.": "Seleziona un paese per verificare il prefisso telefonico corrispondente.",
+  "Minimum 8 characters": "Minimo 8 caratteri",
+  "Re-enter password": "Inserisci di nuovo la password",
+  "Enter 6-digit code": "Inserisci il codice a 6 cifre",
+  "Re-enter new password": "Inserisci di nuovo la nuova password",
+  "Terms and Policy": "Termini e Informativa",
+  "By creating an account, you agree to our Terms of Service and Privacy Policy.": "Creando un account, accetti i nostri Termini di servizio e l’Informativa sulla privacy.",
+  "Your account is protected with encrypted security and dedicated withdrawal verification, and your information is kept strictly confidential.": "Il tuo account è protetto con sicurezza crittografata e verifica dedicata per i prelievi; le tue informazioni sono mantenute strettamente riservate.",
+  "Standard — $100–$1,999 (minimum $100)": "Standard — $100–$1,999 (minimo $100)",
+  "Pro — $2,000–$9,999 (minimum $2,000)": "Pro — $2,000–$9,999 (minimo $2,000)",
+  "VIP — $10,000+ (minimum $10,000)": "VIP — $10,000+ (minimo $10,000)",
+  "Global Account": "Account globale",
+  "Default Payout:": "Pagamento predefinito:",
+  "Default Withdrawal Wallet Address": "Indirizzo predefinito del wallet per i prelievi",
+  "No withdrawal password set.": "Password di prelievo non impostata.",
+  "Show": "Mostra",
+  "Hide": "Nascondi",
+  "Bonus Balance": "Saldo bonus",
+  "$5 welcome · $3 referral. Unlocks after first deposit (or referral's deposit).": "Bonus di benvenuto di $5 · $3 per referral. Si sblocca dopo il primo deposito (o quello del referral).",
+  "Referral Link": "Link referral",
+  "Share your unique link. Earn a flat $3.00 bonus when a referred investor registers.": "Condividi il tuo link univoco. Ottieni un bonus fisso di $3,00 quando si registra un investitore invitato.",
+  "Your referral code:": "Il tuo codice referral:",
+  "Your referral link": "Il tuo link referral",
+  "Copy Link": "Copia link",
+  "No deposit submissions yet": "Nessun deposito inviato",
+  "No withdrawal requests yet": "Nessuna richiesta di prelievo",
+  "Platform Receiving Wallet Address": "Indirizzo del wallet di ricezione della piattaforma",
+  "Address unavailable": "Indirizzo non disponibile",
+  "Exact Crypto Amount to Send": "Importo esatto di criptovaluta da inviare",
+  "Rate: 1 {symbol} = ${rate} USD. Send this exact amount to the wallet address above.": "Cambio: 1 {symbol} = ${rate} USD. Invia questo importo esatto all’indirizzo del wallet qui sopra.",
+  "Alerts appear here whenever your balance is edited by admin or a deposit/withdrawal is updated.": "Qui appariranno gli avvisi quando l’amministratore modifica il saldo o aggiorna un deposito/prelievo.",
+  "Update your personal information, default withdrawal wallet, or password.": "Aggiorna le informazioni personali, il wallet predefinito per i prelievi o la password.",
+  "New Password (leave blank to keep current)": "Nuova password (lascia vuoto per mantenere quella attuale)",
+  "Security / Withdrawal Password": "Sicurezza / Password di prelievo",
+  "Set a separate password required for every withdrawal request. Verify with your account password when setting it, or use your account or current withdrawal password when changing it.": "Imposta una password separata richiesta per ogni prelievo. Verifica con la password dell’account quando la imposti; per modificarla, usa la password dell’account o quella attuale per i prelievi.",
+  "Current Account Password": "Password attuale dell’account",
+  "Current Withdrawal Password (when changing)": "Password attuale per i prelievi (per modificarla)",
+  "New Withdrawal Password": "Nuova password di prelievo",
+  "Confirm New Withdrawal Password": "Conferma la nuova password di prelievo",
+  "Save Withdrawal Password": "Salva password di prelievo",
+  "Forgot your login password?": "Hai dimenticato la password di accesso?",
+  "Reset it here": "Reimpostala qui",
+  "Connecting to support...": "Connessione all’assistenza...",
+  "Your conversation will appear here.": "La tua conversazione apparirà qui.",
+  "Press Enter to send · Shift+Enter for a new line.": "Premi Invio per inviare · Maiusc+Invio per una nuova riga.",
+  "Unable to load support messages.": "Impossibile caricare i messaggi dell’assistenza.",
+  "Alert marked as read.": "Avviso contrassegnato come letto.",
+  "Unable to update this alert.": "Impossibile aggiornare questo avviso.",
+  "Enter a valid deposit amount before copying.": "Inserisci un importo di deposito valido prima di copiarlo.",
+  "Exact crypto amount copied to clipboard.": "Importo esatto in criptovaluta copiato negli appunti.",
+  "Unable to copy the crypto amount.": "Impossibile copiare l’importo in criptovaluta.",
+  "Wallet address is unavailable.": "L’indirizzo del wallet non è disponibile.",
+  "Deposit wallet address copied to clipboard.": "Indirizzo del wallet di deposito copiato negli appunti.",
+  "Unable to copy the wallet address.": "Impossibile copiare l’indirizzo del wallet.",
+  "Deposit amount must be at least $100.": "L’importo del deposito deve essere almeno $100.",
+  "Unable to calculate crypto amount for this deposit.": "Impossibile calcolare l’importo in criptovaluta per questo deposito.",
+  "Please attach a transaction receipt image.": "Allega un’immagine della ricevuta della transazione.",
+  "Enter the transaction hash or reference ID.": "Inserisci l’hash della transazione o l’ID di riferimento.",
+  "Unable to submit deposit. Please try again.": "Impossibile inviare il deposito. Riprova.",
+  "Deposit and receipt submitted! Awaiting admin confirmation.": "Deposito e ricevuta inviati. In attesa della conferma dell’amministratore.",
+  "Unable to submit deposit. Check your connection and receipt image.": "Impossibile inviare il deposito. Controlla la connessione e l’immagine della ricevuta.",
+  "Select an unlocked plan and enter a valid amount, wallet, and withdrawal password.": "Seleziona un piano sbloccato e inserisci un importo valido, il wallet e la password di prelievo.",
+  "Unable to submit withdrawal request.": "Impossibile inviare la richiesta di prelievo.",
+  "Withdrawal request submitted and pending admin approval.": "Richiesta di prelievo inviata, in attesa dell’approvazione dell’amministratore.",
+  "Unable to submit withdrawal request. Please try again.": "Impossibile inviare la richiesta di prelievo. Riprova.",
+  "Referral link copied.": "Link referral copiato.",
+  "Copy is unavailable. Select and copy the link.": "Copia non disponibile. Seleziona e copia il link.",
+  "Unable to save profile changes.": "Impossibile salvare le modifiche del profilo.",
+  "Profile settings saved.": "Impostazioni del profilo salvate.",
+  "Unable to update withdrawal password.": "Impossibile aggiornare la password di prelievo.",
+  "All alerts marked as read.": "Tutti gli avvisi sono stati contrassegnati come letti.",
+  "Unable to mark alerts as read.": "Impossibile contrassegnare gli avvisi come letti.",
+  "No messages yet. Send a message to start a conversation.": "Non ci sono ancora messaggi. Invia un messaggio per avviare una conversazione.",
+  "Reset Your Password": "Reimposta la password",
+  "Request a reset code using your registered email address or phone number.": "Richiedi un codice di reimpostazione tramite l’indirizzo e-mail o il numero di telefono registrato.",
+  "Send code by": "Invia il codice tramite",
+  "Country (for phone verification)": "Paese (per la verifica telefonica)",
+  "Registered Email Address": "Indirizzo e-mail registrato",
+  "Registered Phone Number": "Numero di telefono registrato",
+  "Code will be sent only to your email address.": "Il codice verrà inviato solo al tuo indirizzo e-mail.",
+  "Code will be sent to your registered phone number.": "Il codice verrà inviato al numero di telefono registrato.",
+  "Send Verification Code": "Invia codice di verifica",
+  "6-Digit Verification Code": "Codice di verifica a 6 cifre",
+  "New Password": "Nuova password",
+  "Confirm New Password": "Conferma la nuova password",
+  "Update Password": "Aggiorna password",
+  "Resend Code": "Invia di nuovo il codice",
+  "Change Method": "Cambia metodo",
+  "Local demo reset code": "Codice di reimpostazione demo locale",
+  "Copy": "Copia",
+  "Copied": "Copiato",
+  "Back to Login": "Torna all’accesso",
+  "New Password (leave blank to keep current)": "Nuova password (lascia vuoto per mantenere quella attuale)",
+  "Code clears in {minutes}:{seconds}": "Il codice scade tra {minutes}:{seconds}",
+  "Sent to {method}: {identifier}": "Inviato a {method}: {identifier}",
+  "Verified format: {normalized}": "Formato verificato: {normalized}",
+  "Enter a valid number starting with + (7–15 digits).": "Inserisci un numero valido che inizi con + (7–15 cifre).",
+  "Phone number does not match {country} (+{dial}). Example: {example}": "Il numero non corrisponde a {country} (+{dial}). Esempio: {example}",
+  "For Other countries, enter a valid number starting with + (7–15 digits).": "Per gli altri paesi, inserisci un numero valido che inizi con + (7–15 cifre).",
+  "Enter a valid phone number.": "Inserisci un numero di telefono valido.",
+  "Enter a valid registered email address.": "Inserisci un indirizzo e-mail registrato valido.",
+  "Please fill in your name, email, country, and phone number.": "Inserisci nome, e-mail, paese e numero di telefono.",
+  "Enter a valid email address.": "Inserisci un indirizzo e-mail valido.",
+  "Confirm that you are 18 or older to register.": "Conferma di avere almeno 18 anni per registrarti.",
+  "Please specify your country name.": "Specifica il nome del paese.",
+  "Password must be at least 8 characters.": "La password deve contenere almeno 8 caratteri.",
+  "Withdrawal password must be between 8 and 128 characters.": "La password di prelievo deve contenere da 8 a 128 caratteri.",
+  "Passwords do not match. Please check and try again.": "Le password non coincidono. Controlla e riprova.",
+  "Incorrect email or password": "E-mail o password non corretti.",
+  "Unable to sign in. Please try again.": "Impossibile accedere. Riprova.",
+  "Login successful. Opening dashboard...": "Accesso riuscito. Apertura della dashboard...",
+  "Unable to create your account.": "Impossibile creare l’account.",
+  "Unable to connect. Please try again.": "Impossibile connettersi. Riprova.",
+  "Unable to request a reset code.": "Impossibile richiedere un codice di reimpostazione.",
+  "Unable to update the password.": "Impossibile aggiornare la password.",
+  "Requesting Code...": "Richiesta del codice...",
+  "Updating Password...": "Aggiornamento della password...",
+  "Enter valid registration details.": "Inserisci dati di registrazione validi.",
+  "Name, valid email, phone number, and at least 8-character password are required.": "Sono richiesti nome, e-mail valida, numero di telefono e una password di almeno 8 caratteri.",
+  "Choose a valid investment plan.": "Scegli un piano di investimento valido.",
+  "Country is required.": "Il paese è obbligatorio.",
+  "Country must be 80 characters or fewer.": "Il nome del paese non può superare gli 80 caratteri.",
+  "Email is already registered.": "L’indirizzo e-mail è già registrato.",
+  "Phone number is already registered.": "Il numero di telefono è già registrato.",
+  "Invalid email or password.": "E-mail o password non validi.",
+  "Choose email or phone and enter your registered contact.": "Scegli e-mail o telefono e inserisci il recapito registrato.",
+  "Choose email or phone and enter the registered contact.": "Scegli e-mail o telefono e inserisci il recapito registrato.",
+  "Password reset is temporarily unavailable. Please try again.": "La reimpostazione della password è temporaneamente indisponibile. Riprova.",
+  "Unable to deliver the reset code by {method}. Please try again later.": "Impossibile inviare il codice di reimpostazione tramite {method}. Riprova più tardi.",
+  "Enter your registered contact, reset code, and new password.": "Inserisci il recapito registrato, il codice di reimpostazione e la nuova password.",
+  "Enter the 6-digit reset code.": "Inserisci il codice di reimpostazione a 6 cifre.",
+  "Invalid reset code.": "Codice di reimpostazione non valido.",
+  "Reset code has expired.": "Il codice di reimpostazione è scaduto.",
+  "Too many invalid attempts. Request a new reset code.": "Troppi tentativi non validi. Richiedi un nuovo codice di reimpostazione.",
+  "Sign in to use live support chat.": "Accedi per usare la chat di assistenza.",
+  "Investor account not found.": "Account investitore non trovato.",
+  "Enter a message between 1 and 4,000 characters.": "Inserisci un messaggio da 1 a 4.000 caratteri.",
+  "Sign in to update alerts.": "Accedi per aggiornare gli avvisi.",
+  "Alert not found.": "Avviso non trovato.",
+  "Invalid deposit amount.": "Importo del deposito non valido.",
+  "Minimum deposit is $100.": "Il deposito minimo è $100.",
+  "Select a supported deposit network.": "Seleziona una rete di deposito supportata.",
+  "Crypto amount and symbol must match the selected network.": "L’importo e il simbolo della criptovaluta devono corrispondere alla rete selezionata.",
+  "Invalid crypto amount.": "Importo in criptovaluta non valido.",
+  "Crypto amount is too small for the selected network.": "L’importo in criptovaluta è troppo basso per la rete selezionata.",
+  "Transaction reference and receipt image are required.": "Sono richiesti il riferimento della transazione e l’immagine della ricevuta.",
+  "Please sign in before submitting a deposit.": "Accedi prima di inviare un deposito.",
+  "Sign in to request a withdrawal.": "Accedi per richiedere un prelievo.",
+  "Enter valid withdrawal details.": "Inserisci dati di prelievo validi.",
+  "Enter your withdrawal password.": "Inserisci la password di prelievo.",
+  "Invalid withdrawal amount.": "Importo del prelievo non valido.",
+  "Select an eligible plan for this withdrawal.": "Seleziona un piano idoneo per questo prelievo.",
+  "Enter a valid amount and destination wallet address.": "Inserisci un importo valido e l’indirizzo del wallet di destinazione.",
+  "Set a withdrawal password in Security settings before requesting a withdrawal.": "Imposta una password di prelievo nelle impostazioni di sicurezza prima di richiedere un prelievo.",
+  "Your withdrawal password is incorrect.": "La password di prelievo non è corretta.",
+  "Approved plan not found.": "Piano approvato non trovato.",
+  "This plan does not have a valid approval timestamp.": "Questo piano non ha una data di approvazione valida.",
+  "Withdrawal amount exceeds your unlocked profit and bonus balance.": "L’importo del prelievo supera i profitti sbloccati e il saldo bonus.",
+  "Sign in to update your profile.": "Accedi per aggiornare il profilo.",
+  "Sign in to update your withdrawal password.": "Accedi per aggiornare la password di prelievo.",
+  "Enter valid password details.": "Inserisci dati validi per la password.",
+  "Password fields must contain text.": "I campi della password devono contenere del testo.",
+  "Withdrawal passwords do not match.": "Le password di prelievo non coincidono.",
+  "Enter your current account password or current withdrawal password.": "Inserisci la password attuale dell’account o quella di prelievo.",
+  "Enter your current account password to set a withdrawal password.": "Inserisci la password attuale dell’account per impostare una password di prelievo.",
+  "Enter the 6-digit verification code.": "Inserisci il codice di verifica a 6 cifre.",
+  "New password must be at least 8 characters.": "La nuova password deve contenere almeno 8 caratteri.",
+  "New passwords do not match.": "Le nuove password non coincidono.",
+  "If an account matches, a reset code will be sent to that contact.": "Se esiste un account corrispondente, invieremo un codice di reimpostazione a quel recapito.",
+  "Password updated successfully. Redirecting to sign in...": "Password aggiornata. Reindirizzamento alla pagina di accesso...",
+  "Unable to copy the code. Select and copy it manually.": "Impossibile copiare il codice. Selezionalo e copialo manualmente.",
+});
+
 const supportedLanguages = new Set(Object.keys(languageNames));
 const translationTextState = new WeakMap();
 const translationAttributeState = new WeakMap();
 const translationValuesByElement = new WeakMap();
+const countryOptionLabels = new WeakMap();
 
 function interpolateTranslation(template, values) {
   return template.replace(/\{(\w+)\}/g, (placeholder, key) => (
@@ -2316,10 +2517,14 @@ function getStoredLanguage() {
   }
 }
 
-let activeLanguage = isHomePage ? getStoredLanguage() : "en";
+let activeLanguage = isAdminPage ? "en" : getStoredLanguage();
 function t(key, fallback = key, values = {}, language = activeLanguage) {
-  const normalizedKey = typeof key === "string" ? key : String(key ?? "");
-  const selectedLanguage = isHomePage ? language : "en";
+  const normalizedKey = typeof key === "string" && key.trim()
+    ? key
+    : typeof fallback === "string" && fallback.trim()
+      ? fallback
+      : String(key ?? "").trim();
+  const selectedLanguage = isAdminPage ? "en" : language;
   const candidates = [
     translations[selectedLanguage]?.[normalizedKey],
     translations.en?.[normalizedKey],
@@ -2329,16 +2534,14 @@ function t(key, fallback = key, values = {}, language = activeLanguage) {
   const phrase = candidates.find((candidate) => (
     typeof candidate === "string" && candidate.trim().length > 0
   ));
-  return interpolateTranslation(phrase || normalizedKey, values);
+  return interpolateTranslation(phrase || normalizedKey || "—", values);
 }
 
 window.t = t;
 
-const isAdminPage = /\/admin(?:\.html)?$/.test(window.location.pathname);
-
 function localizeTextNode(node, language) {
   const parent = node.parentElement;
-  if (!parent || parent.closest(".brand, #userDisplayName, .chat-message, [data-no-translate]")) return;
+  if (!parent || parent.closest(".brand, #userDisplayName, .chat-message, .country-name-select, [data-no-translate]")) return;
   if (parent.closest("script, style")) return;
 
   const currentText = node.nodeValue;
@@ -2394,8 +2597,69 @@ function localizeElementText(element, language) {
   }
 }
 
+function localizeCountrySelects(language) {
+  let englishRegions;
+  let localizedRegions;
+  try {
+    englishRegions = new Intl.DisplayNames(["en"], { type: "region" });
+    localizedRegions = new Intl.DisplayNames([language], { type: "region" });
+  } catch (error) {
+    console.warn("Country names could not be localized.", error);
+    return;
+  }
+
+  const normalized = (value) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const regionCodes = new Map();
+  for (let first = 65; first <= 90; first += 1) {
+    for (let second = 65; second <= 90; second += 1) {
+      const code = String.fromCharCode(first, second);
+      const name = englishRegions.of(code);
+      if (name && name !== code && !regionCodes.has(normalized(name))) {
+        regionCodes.set(normalized(name), code);
+      }
+    }
+  }
+  [
+    ["Czech Republic", "CZ"],
+    ["Turkey", "TR"],
+    ["Vatican City", "VA"],
+  ].forEach(([name, code]) => regionCodes.set(normalized(name), code));
+
+  document.querySelectorAll(".country-name-select").forEach((select) => {
+    [...select.options].forEach((option) => {
+      let original = countryOptionLabels.get(option);
+      if (original === undefined) {
+        original = option.textContent;
+        countryOptionLabels.set(option, original);
+      }
+      const countryLabel = original.match(/^(.*?)\s*(\([+]\d+\))$/);
+      const countryName = countryLabel ? countryLabel[1] : original;
+      const countryCode = countryLabel ? countryLabel[2] : "";
+      const code = regionCodes.get(normalized(countryName));
+      if (code) {
+        option.textContent = `${localizedRegions.of(code) || countryName}${countryCode ? ` ${countryCode}` : ""}`;
+      } else if (original === "Choose your country") {
+        option.textContent = t(original, original, {}, language);
+      } else if (original === "Other") {
+        option.textContent = t("Other", "Other", {}, language);
+      } else if (original === "Other (include +country code)") {
+        option.textContent = t(original, original, {}, language);
+      } else if (original === "Other (Specify below)") {
+        option.textContent = t(original, original, {}, language);
+      } else {
+        option.textContent = original;
+      }
+    });
+    select.querySelectorAll("optgroup").forEach((group) => {
+      const original = group.dataset.originalLabel || group.label;
+      group.dataset.originalLabel = original;
+      group.label = t(original, original, {}, language);
+    });
+  });
+}
+
 function applyLanguage(language, persist = false) {
-  if (!isHomePage) return;
+  if (isAdminPage) return;
   const requestedLanguage = language || getStoredLanguage();
   const selectedLanguage = supportedLanguages.has(requestedLanguage) ? requestedLanguage : "en";
   activeLanguage = selectedLanguage;
@@ -2423,19 +2687,33 @@ function applyLanguage(language, persist = false) {
       localizeAttribute(element, attribute, selectedLanguage);
     });
   });
+  localizeCountrySelects(selectedLanguage);
+  document.querySelectorAll("option[data-tier-option]").forEach((option) => {
+    const tier = option.dataset.tierOption;
+    const original = option.dataset.originalText || option.textContent;
+    option.dataset.originalText = original;
+    option.textContent = selectedLanguage === "en"
+      ? original
+      : `${t(`${tier} Plan`, `${tier} Plan`, {}, selectedLanguage)} — ${option.dataset.tierRange} (${t(
+        "Minimum deposit:",
+        "Minimum deposit:",
+        {},
+        selectedLanguage,
+      )} ${option.dataset.tierMinimum})`;
+  });
 }
 
 window.setTranslatedText = (element, key, values = {}) => {
   if (!element) return;
-  if (isHomePage) {
+  if (!isAdminPage) {
     element.dataset.i18n = key;
     translationValuesByElement.set(element, values);
   }
-  element.textContent = t(key, key, values, isHomePage ? activeLanguage : "en");
+  element.textContent = t(key, key, values, activeLanguage);
 };
 
 window.refreshTranslations = () => {
-  if (isHomePage) applyLanguage(activeLanguage);
+  if (!isAdminPage) applyLanguage(activeLanguage);
 };
 
 function setLanguage(language) {
@@ -2611,7 +2889,7 @@ languageSelectors.forEach((selector) => {
 });
 
 // Translate synchronously before Chrome can offer or apply page-level auto-translation.
-if (isHomePage) {
+if (!isAdminPage) {
   applyLanguage(getStoredLanguage());
   document.addEventListener("DOMContentLoaded", () => applyLanguage(getStoredLanguage()));
   window.addEventListener("pageshow", () => applyLanguage(getStoredLanguage()));
@@ -2621,7 +2899,7 @@ if (isHomePage) {
 }
 
 // Keep dynamically rendered fixed UI in the selected language without touching user messages.
-const languageObserver = isHomePage ? new MutationObserver((mutations) => {
+const languageObserver = isAdminPage ? null : new MutationObserver((mutations) => {
   const language = activeLanguage;
   mutations.forEach((mutation) => {
     if (mutation.type === "characterData") {
@@ -2662,7 +2940,7 @@ const languageObserver = isHomePage ? new MutationObserver((mutations) => {
       }
     });
   });
-}) : null;
+});
 if (languageObserver) {
   languageObserver.observe(document.body, {
     attributes: true,
@@ -2680,7 +2958,7 @@ if (languageObserver) {
   });
 }
 
-if (isHomePage) {
+if (!isAdminPage) {
   window.addEventListener("storage", (event) => {
     if (event.key === "veltrix_lang") {
       activeLanguage = getStoredLanguage();
@@ -2998,8 +3276,8 @@ window.showStatusMessage = (element, message, type, autoHideMs = 4500) => {
     : (type === "success" ? "ok" : type === "error" ? "err" : type);
   const messageKey = typeof message === "string" ? message : String(message ?? "");
   element.className = `${baseClass} ${visibleType}`;
-  if (isHomePage) element.dataset.i18n = messageKey;
-  element.textContent = t(messageKey, messageKey, {}, isHomePage ? activeLanguage : "en");
+  if (!isAdminPage) element.dataset.i18n = messageKey;
+  element.textContent = t(messageKey, messageKey, {}, activeLanguage);
 
   if (autoHideMs > 0) {
     const timer = window.setTimeout(() => {
