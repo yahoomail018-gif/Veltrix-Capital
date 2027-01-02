@@ -998,6 +998,62 @@
       });
     });
 
+    document.addEventListener("click", async (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest("#copyReferralLink");
+      if (!button) return;
+
+      const element = document.getElementById("referralLink");
+      const feedback = document.getElementById("referralCopyStatus");
+      if (!element) return;
+      const value = element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+        ? element.value
+        : element.textContent.trim();
+      let clipboardError;
+
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+          throw new Error("Clipboard API is unavailable.");
+        }
+        await navigator.clipboard.writeText(value);
+      } catch (error) {
+        clipboardError = error;
+        try {
+          if (typeof element.select === "function") {
+            element.select();
+            if (typeof element.setSelectionRange === "function") {
+              element.setSelectionRange(0, 99999);
+            }
+          } else {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            const selection = window.getSelection();
+            if (!selection) throw new Error("Text selection is unavailable.");
+            selection.removeAllRanges();
+            selection.addRange(range);
+          }
+
+          if (!document.execCommand("copy")) {
+            throw new Error("The browser could not copy the selected text.");
+          }
+        } catch (fallbackError) {
+          console.error("Unable to copy referral link:", { clipboardError, fallbackError });
+          window.showStatusMessage(
+            feedback,
+            window.t("Unable to copy referral link.", "Unable to copy referral link."),
+            "error",
+          );
+          return;
+        }
+      }
+
+      window.showStatusMessage(
+        feedback,
+        window.t("Referral link copied.", "Referral link copied."),
+        "success",
+      );
+    });
+
     function renderSupportMessages(messages) {
       const thread = document.getElementById("supportMessages");
       thread.replaceChildren();
@@ -2004,17 +2060,6 @@
           body: JSON.stringify({ message }),
         });
 
-        document.getElementById("copyReferralLink").addEventListener("click", async function () {
-          const link = document.getElementById("referralLink").value;
-          const feedback = document.getElementById("referralCopyStatus");
-          try {
-            await navigator.clipboard.writeText(link);
-            window.setTranslatedText(feedback, "Referral link copied.");
-          } catch (error) {
-            console.error("Unable to copy referral link:", error);
-            window.setTranslatedText(feedback, "Copy is unavailable. Select and copy the link.");
-          }
-        });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "Unable to send support message.");
         this.reset();

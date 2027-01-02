@@ -2744,6 +2744,7 @@ Object.assign(translations.it, {
   "Withdrawal request submitted and pending admin approval.": "Richiesta di prelievo inviata, in attesa dell’approvazione dell’amministratore.",
   "Unable to submit withdrawal request. Please try again.": "Impossibile inviare la richiesta di prelievo. Riprova.",
   "Referral link copied.": "Link referral copiato.",
+  "Unable to copy referral link.": "Impossibile copiare il link referral.",
   "Copy is unavailable. Select and copy the link.": "Copia non disponibile. Seleziona e copia il link.",
   "Unable to save profile changes.": "Impossibile salvare le modifiche del profilo.",
   "Profile settings saved.": "Impostazioni del profilo salvate.",
