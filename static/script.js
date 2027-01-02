@@ -2,6 +2,8 @@
 if (window.veltrixSharedScriptLoaded) return;
 window.veltrixSharedScriptLoaded = true;
 
+const isHomePage = window.location.pathname === "/" || window.location.pathname === "/index.html";
+
 // Language preferences stay in this browser; no preference is sent to the server.
 const translations = {
   es: {
@@ -348,7 +350,7 @@ const localePhraseKeys = {
 // Locale rows keep translated navigation, account, dashboard, and plan copy together.
 const localeRows = {
   it: {
-    common: "Seleziona lingua|Piani|Calcolatore|Come funziona|Menu|Accedi|Inizia|Torna alla home|Esci|Deposito|Prelievo|Assistenza|Profilo|Avvisi|Dashboard|Panoramica|Bentornato|Benvenuto,|Password|Password dimenticata?|Accedi alla dashboard|Crea account|Crea un account investitore|Nome completo|Indirizzo e-mail|Indirizzo e-mail o numero di telefono|Numero di telefono|Paese|Conferma password|Hai già un account?|Accedi",
+    common: "Seleziona lingua|Piani|Calcolatore|Come funziona|Menu|Accedi|Inizia|Torna alla home|Esci|Deposito|Prelievo|Assistenza|Profilo|Avvisi|Pannello|Panoramica|Bentornato|Benvenuto,|Password|Password dimenticata?|Accedi alla dashboard|Crea account|Crea un account investitore|Nome completo|Indirizzo e-mail|Indirizzo e-mail o numero di telefono|Numero di telefono|Paese|Conferma password|Hai già un account?|Accedi",
     dashboard: "Saldo disponibile|Totale investito|Profitto accumulato|Stato sblocco profitti|Piani attivi e calendario dei prelievi|Effettua un deposito|Seleziona rete di pagamento|Copia indirizzo|Copia importo|Invia deposito|Depositi recenti|Richiedi un prelievo|Cronologia delle richieste di prelievo|Modifica profilo e dati di pagamento|Salva modifiche al profilo|Assistenza in diretta|Visualizza avvisi|Segna tutto come letto|Aggiorna|Messaggio|Invia messaggio|Come possiamo aiutarti?|Nessun piano attivo|Nessun blocco attivo|Nessun piano approvato.",
     plans: "Calcolatore dei profitti|Piani di investimento|Piano selezionato|Profitto giornaliero|Profitto giornaliero|Profitto settimanale (7 gg)|Profitto mensile (30 gg)|Scegli Standard|Scegli Pro|Scegli VIP|Deposito:|Deposito minimo:|Prelievo disponibile dopo:|Prelievo disponibile dopo|30 giorni completi dall’approvazione|30 giorni completi|Blocco di 30 giorni|Blocco di 30 giorni|Supporto crypto globale|Revisione prioritaria di depositi e pagamenti|Richieste di prelievo esaminate dall’amministratore|/ giorno|Piano|Capitale|Rendimento giornaliero|Profitto maturato|Bloccato|Prelievo disponibile|Prelievo disponibile tra {days}g {hours}h {minutes}m|Programma di sblocco non disponibile|Nessun piano attivo|Piano attivo: {plan} ({rate}% / giorno)|Tasso: {rate}% al giorno|Blocco: {days} giorni dall’approvazione",
   },
@@ -2120,6 +2122,79 @@ const requestedPageTranslations = {
     "Choose a country first.": "Сначала выберите страну.",
     "Enter a valid international phone number.": "Введите действительный международный номер телефона.",
   },
+  it: {
+    "Veltrix Capital — Global Crypto Investment Platform": "Veltrix Capital — Piattaforma globale di investimento crypto",
+    "GLOBAL CRYPTO INVESTMENT PLATFORM • MIN. $100": "PIATTAFORMA GLOBALE DI INVESTIMENTO CRYPTO • MIN. $100",
+    "Grow Your Digital Assets With Structured Daily Returns": "Fai crescere i tuoi asset digitali con rendimenti giornalieri strutturati",
+    "Join investors worldwide on": "Unisciti agli investitori di tutto il mondo su",
+    "Start from": "Inizia da",
+    across: "nei piani",
+    and: "e",
+    "daily plans.": "con rendimenti giornalieri.",
+    "Start Investing ($100 Min)": "Inizia a investire (minimo $100)",
+    "Calculate Earnings": "Calcola i rendimenti",
+    "Tier Snapshot": "Panoramica dei piani",
+    "Profit Calculator": "Calcolatore dei rendimenti",
+    "Enter any amount from $100 upwards to preview estimated returns.": "Inserisci un importo da $100 in su per visualizzare i rendimenti stimati.",
+    "Minimum deposit is $100.": "Il deposito minimo è $100.",
+    "Selected Plan": "Piano selezionato",
+    "Daily Profit": "Rendimento giornaliero",
+    "Weekly Profit (7d)": "Rendimento settimanale (7 gg)",
+    "Monthly Profit (30d)": "Rendimento mensile (30 gg)",
+    "Minimum investment is $100. Calculating from $100.": "L’investimento minimo è $100. Calcolo a partire da $100.",
+    "Lock: {days} days from approval": "Blocco: {days} giorni dall’approvazione",
+    "Investment Plans": "Piani di investimento",
+    "30-Day Lock": "Blocco di 30 giorni",
+    "Withdrawal unlocks after:": "Il prelievo si sblocca dopo:",
+    "30 full days from approval": "30 giorni completi dall’approvazione",
+    "Standard Plan": "Piano Standard",
+    "Pro Plan": "Piano Pro",
+    "VIP Plan": "Piano VIP",
+    "Deposit:": "Deposito:",
+    "Minimum deposit:": "Deposito minimo:",
+    "Global crypto support": "Supporto crypto globale",
+    "Priority deposit & payout review": "Revisione prioritaria di depositi e pagamenti",
+    "Admin-reviewed withdrawal requests": "Richieste di prelievo esaminate dall’amministratore",
+    "Choose Standard": "Scegli Standard",
+    "Choose Pro": "Scegli Pro",
+    "Choose VIP": "Scegli VIP",
+    "Recent Activity": "Attività recenti",
+    "Live investor transactions — updated in real time.": "Transazioni degli investitori in diretta — aggiornate in tempo reale.",
+    "Loading live activity…": "Caricamento delle attività in tempo reale…",
+    "Just now": "Proprio ora",
+    "{minutes} mins ago": "{minutes} min fa",
+    "How Your Money Makes Profit": "Come i tuoi soldi generano profitti",
+    "A simple breakdown of how deposited funds are put to work.": "Una spiegazione semplice di come vengono utilizzati i fondi depositati.",
+    "1. Buying Low & Selling High Automatically": "1. Acquisto automatico a basso prezzo e vendita a prezzo più alto",
+    "Just like buying goods where prices are cheaper and selling where prices are higher, our system watches crypto prices across exchanges and captures small price differences quickly.": "Come quando si acquistano beni a un prezzo più basso per rivenderli a un prezzo più alto, il nostro sistema monitora i prezzi crypto su diverse piattaforme e sfrutta rapidamente le piccole differenze di prezzo.",
+    "2. Earning Fees From Crypto Swaps": "2. Guadagni dalle commissioni sugli scambi crypto",
+    "Every day, people exchange one digital coin for another. Pooled funds help provide liquidity for those swaps and earn a small share of trading fees.": "Ogni giorno le persone scambiano una valuta digitale con un’altra. I fondi aggregati forniscono liquidità per questi scambi e ricevono una piccola quota delle commissioni.",
+    "3. Rewards From Supporting Networks": "3. Ricompense per il supporto alle reti",
+    "Some blockchains reward holders who lock coins to help keep the network active and secure—similar to earning steady rewards on locked balances.": "Alcune blockchain premiano chi blocca le proprie monete per mantenere la rete attiva e sicura, in modo simile alle ricompense periodiche sui saldi bloccati.",
+    "4. Reserve & Risk Control": "4. Riserva e controllo del rischio",
+    "Funds are spread across pools rather than placed in a single spot, with a reserve kept to support smooth daily profit tracking and scheduled withdrawals.": "I fondi sono distribuiti in più pool anziché concentrati in un unico punto; una riserva aiuta a monitorare i profitti giornalieri e a gestire i prelievi programmati.",
+    "Admin Portal": "Portale amministratore",
+    "Global digital asset investment services with structured participation and transparent reporting.": "Servizi globali di investimento in asset digitali, con partecipazione strutturata e rendicontazione trasparente.",
+    "Platform": "Piattaforma",
+    "Investment plans": "Piani di investimento",
+    "Profit calculator": "Calcolatore dei rendimenti",
+    "How it works": "Come funziona",
+    "Account": "Area personale",
+    "Sign in": "Accedi",
+    "Create account": "Crea account",
+    "Dashboard": "Pannello",
+    "Legal & Security": "Note legali e sicurezza",
+    "Legal and security": "Note legali e sicurezza",
+    "Terms & privacy": "Termini e privacy",
+    "Security commitment": "Impegno per la sicurezza",
+    "Contact support": "Contatta l’assistenza",
+    "All rights reserved.": "Tutti i diritti riservati.",
+    "Encrypted sessions.": "Sessioni crittografate.",
+    "never requests your password or withdrawal PIN.": "non richiede mai la password o il PIN di prelievo.",
+    "Quick actions": "Azioni rapide",
+    "Loading": "Caricamento",
+    "Opening...": "Apertura...",
+  },
   pt: {
     "Join investors worldwide on": "Junte-se a investidores de todo o mundo na",
     "Start from": "Comece com",
@@ -2179,6 +2254,41 @@ Object.entries(requestedPageTranslations).forEach(([language, phrases]) => {
   Object.assign(translations[language], phrases);
 });
 
+const activityTimeTranslations = {
+  es: ["Ahora mismo", "Hace {minutes} min"],
+  fr: ["À l’instant", "Il y a {minutes} min"],
+  de: ["Gerade eben", "Vor {minutes} Min."],
+  pt: ["Agora mesmo", "Há {minutes} min"],
+  it: ["Proprio ora", "{minutes} min fa"],
+  nl: ["Zojuist", "{minutes} min geleden"],
+  pl: ["Przed chwilą", "{minutes} min temu"],
+  uk: ["Щойно", "{minutes} хв тому"],
+  ru: ["Только что", "{minutes} мин. назад"],
+  tr: ["Şimdi", "{minutes} dk önce"],
+  ar: ["الآن", "قبل {minutes} دقيقة"],
+  hi: ["अभी", "{minutes} मिनट पहले"],
+  bn: ["এখনই", "{minutes} মিনিট আগে"],
+  ur: ["ابھی", "{minutes} منٹ پہلے"],
+  zh: ["刚刚", "{minutes}分钟前"],
+  ja: ["たった今", "{minutes}分前"],
+  ko: ["방금", "{minutes}분 전"],
+  vi: ["Vừa xong", "{minutes} phút trước"],
+  th: ["เมื่อสักครู่", "{minutes} นาทีที่แล้ว"],
+  id: ["Baru saja", "{minutes} menit lalu"],
+  ms: ["Sebentar tadi", "{minutes} minit yang lalu"],
+  tl: ["Ngayon lang", "{minutes} minuto ang nakalipas"],
+  ro: ["Chiar acum", "Acum {minutes} min"],
+  el: ["Μόλις τώρα", "Πριν από {minutes} λεπτά"],
+  cs: ["Právě teď", "Před {minutes} min"],
+  sv: ["Just nu", "För {minutes} min sedan"],
+  hu: ["Épp most", "{minutes} perce"],
+  sw: ["Hivi sasa", "Dakika {minutes} zilizopita"],
+};
+Object.entries(activityTimeTranslations).forEach(([language, values]) => {
+  translations[language]["Just now"] = values[0];
+  translations[language]["{minutes} mins ago"] = values[1];
+});
+
 const supportedLanguages = new Set(Object.keys(languageNames));
 const translationTextState = new WeakMap();
 const translationAttributeState = new WeakMap();
@@ -2206,11 +2316,12 @@ function getStoredLanguage() {
   }
 }
 
-let activeLanguage = getStoredLanguage();
+let activeLanguage = isHomePage ? getStoredLanguage() : "en";
 function t(key, fallback = key, values = {}, language = activeLanguage) {
   const normalizedKey = typeof key === "string" ? key : String(key ?? "");
+  const selectedLanguage = isHomePage ? language : "en";
   const candidates = [
-    translations[language]?.[normalizedKey],
+    translations[selectedLanguage]?.[normalizedKey],
     translations.en?.[normalizedKey],
     fallback,
     normalizedKey,
@@ -2228,7 +2339,7 @@ const isAdminPage = /\/admin(?:\.html)?$/.test(window.location.pathname);
 function localizeTextNode(node, language) {
   const parent = node.parentElement;
   if (!parent || parent.closest(".brand, #userDisplayName, .chat-message, [data-no-translate]")) return;
-  if (parent.closest("script, style, time")) return;
+  if (parent.closest("script, style")) return;
 
   const currentText = node.nodeValue;
   const state = translationTextState.get(node);
@@ -2284,6 +2395,7 @@ function localizeElementText(element, language) {
 }
 
 function applyLanguage(language, persist = false) {
+  if (!isHomePage) return;
   const requestedLanguage = language || getStoredLanguage();
   const selectedLanguage = supportedLanguages.has(requestedLanguage) ? requestedLanguage : "en";
   activeLanguage = selectedLanguage;
@@ -2301,6 +2413,7 @@ function applyLanguage(language, persist = false) {
     updateLanguagePicker(selector, selectedLanguage);
   });
 
+  localizeElementText(document.head, selectedLanguage);
   localizeElementText(document.body, selectedLanguage);
 
   document.querySelectorAll(
@@ -2314,14 +2427,19 @@ function applyLanguage(language, persist = false) {
 
 window.setTranslatedText = (element, key, values = {}) => {
   if (!element) return;
-  element.dataset.i18n = key;
-  translationValuesByElement.set(element, values);
-  element.textContent = t(key, key, values);
+  if (isHomePage) {
+    element.dataset.i18n = key;
+    translationValuesByElement.set(element, values);
+  }
+  element.textContent = t(key, key, values, isHomePage ? activeLanguage : "en");
 };
 
-window.refreshTranslations = () => applyLanguage(activeLanguage);
+window.refreshTranslations = () => {
+  if (isHomePage) applyLanguage(activeLanguage);
+};
 
 function setLanguage(language) {
+  if (!isHomePage) return;
   applyLanguage(language, true);
 }
 
@@ -2465,16 +2583,18 @@ function createLanguagePicker(selector) {
   });
 }
 
-document.addEventListener("pointerdown", (event) => {
-  document.querySelectorAll(".language-picker.is-open").forEach((root) => {
-    if (root.contains(event.target)) return;
-    const selector = root.querySelector("[data-language-selector]");
-    const picker = selector && languagePickerStates.get(selector);
-    if (picker) setLanguagePickerExpanded(picker, false);
+if (isHomePage) {
+  document.addEventListener("pointerdown", (event) => {
+    document.querySelectorAll(".language-picker.is-open").forEach((root) => {
+      if (root.contains(event.target)) return;
+      const selector = root.querySelector("[data-language-selector]");
+      const picker = selector && languagePickerStates.get(selector);
+      if (picker) setLanguagePickerExpanded(picker, false);
+    });
   });
-});
+}
 
-const languageSelectors = document.querySelectorAll("[data-language-selector]");
+const languageSelectors = isHomePage ? document.querySelectorAll("[data-language-selector]") : [];
 languageSelectors.forEach((selector) => {
   selector.replaceChildren();
   Object.entries(languageNames).forEach(([code, name]) => {
@@ -2491,8 +2611,8 @@ languageSelectors.forEach((selector) => {
 });
 
 // Translate synchronously before Chrome can offer or apply page-level auto-translation.
-applyLanguage(getStoredLanguage());
-if (!isAdminPage) {
+if (isHomePage) {
+  applyLanguage(getStoredLanguage());
   document.addEventListener("DOMContentLoaded", () => applyLanguage(getStoredLanguage()));
   window.addEventListener("pageshow", () => applyLanguage(getStoredLanguage()));
   document.addEventListener("visibilitychange", () => {
@@ -2501,7 +2621,7 @@ if (!isAdminPage) {
 }
 
 // Keep dynamically rendered fixed UI in the selected language without touching user messages.
-const languageObserver = new MutationObserver((mutations) => {
+const languageObserver = isHomePage ? new MutationObserver((mutations) => {
   const language = activeLanguage;
   mutations.forEach((mutation) => {
     if (mutation.type === "characterData") {
@@ -2542,28 +2662,32 @@ const languageObserver = new MutationObserver((mutations) => {
       }
     });
   });
-});
-languageObserver.observe(document.body, {
-  attributes: true,
-  attributeFilter: [
-    "placeholder",
-    "aria-label",
-    "title",
-    "data-i18n",
-    "data-i18n-placeholder",
-    "data-i18n-aria-label",
-  ],
-  childList: true,
-  characterData: true,
-  subtree: true,
-});
+}) : null;
+if (languageObserver) {
+  languageObserver.observe(document.body, {
+    attributes: true,
+    attributeFilter: [
+      "placeholder",
+      "aria-label",
+      "title",
+      "data-i18n",
+      "data-i18n-placeholder",
+      "data-i18n-aria-label",
+    ],
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+}
 
-window.addEventListener("storage", (event) => {
-  if (event.key === "veltrix_lang") {
-    activeLanguage = getStoredLanguage();
-    applyLanguage(activeLanguage);
-  }
-});
+if (isHomePage) {
+  window.addEventListener("storage", (event) => {
+    if (event.key === "veltrix_lang") {
+      activeLanguage = getStoredLanguage();
+      applyLanguage(activeLanguage);
+    }
+  });
+}
 
 const amountInput = document.getElementById("investmentAmount");
 const tierButtons = document.querySelectorAll(".tier-btn");
@@ -2769,12 +2893,13 @@ transitionOverlay.className = "page-transition";
 transitionOverlay.hidden = true;
 transitionOverlay.setAttribute("role", "status");
 transitionOverlay.setAttribute("aria-live", "polite");
+const transitionLoadingLabel = t("Loading", "Loading");
 transitionOverlay.innerHTML = `
   <div class="page-transition-content">
     <img src="/static/image/v%20logo.jpg" alt="Veltrix Capital" />
     <span class="page-transition-brand">Veltrix Capital</span>
     <span class="page-transition-track" aria-hidden="true"><span></span></span>
-    <span class="sr-only">Loading</span>
+    <span class="sr-only" data-i18n="Loading">${transitionLoadingLabel}</span>
   </div>`;
 document.body.appendChild(transitionOverlay);
 window.showPageTransition = () => { transitionOverlay.hidden = false; };
@@ -2821,8 +2946,11 @@ window.setButtonLoading = (button, isLoading, loadingText) => {
     const spinner = document.createElement("span");
     spinner.className = "button-spinner";
     spinner.setAttribute("aria-hidden", "true");
-    const translatedLoadingText = t(loadingText || "Loading...", loadingText || "Loading...");
-    button.replaceChildren(spinner, document.createTextNode(translatedLoadingText));
+    const loadingKey = loadingText || "Loading...";
+    const loadingLabel = document.createElement("span");
+    if (isHomePage) loadingLabel.dataset.i18n = loadingKey;
+    loadingLabel.textContent = t(loadingKey, loadingKey);
+    button.replaceChildren(spinner, loadingLabel);
     return;
   }
 
@@ -2870,8 +2998,8 @@ window.showStatusMessage = (element, message, type, autoHideMs = 4500) => {
     : (type === "success" ? "ok" : type === "error" ? "err" : type);
   const messageKey = typeof message === "string" ? message : String(message ?? "");
   element.className = `${baseClass} ${visibleType}`;
-  element.dataset.i18n = messageKey;
-  element.textContent = t(messageKey, messageKey);
+  if (isHomePage) element.dataset.i18n = messageKey;
+  element.textContent = t(messageKey, messageKey, {}, isHomePage ? activeLanguage : "en");
 
   if (autoHideMs > 0) {
     const timer = window.setTimeout(() => {

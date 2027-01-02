@@ -8,7 +8,6 @@
   <link rel="icon" type="image/jpeg" href="/static/image/v logo.jpg">
   <link rel="apple-touch-icon" href="/static/image/v logo.jpg">
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="/static/language-picker.css" />
   <link rel="stylesheet" href="/static/theme.css" />
   <style>
     :root {
@@ -111,16 +110,6 @@
       flex-wrap: wrap;
       min-width: 0;
       max-width: 100%;
-    }
-
-    .dashboard-language-control {
-      flex: 0 1 150px;
-      width: 150px;
-    }
-
-    .dashboard-language-control .language-picker {
-      flex-basis: 100%;
-      width: 100%;
     }
 
     .dashboard-menu-toggle {
@@ -492,7 +481,6 @@
       .brand { gap: 0.42rem; font-size: 0.9rem; flex-shrink: 0; }
       .brand-mark { width: 30px; height: 30px; }
       .top-actions { display: none; }
-      .dashboard-language-control { flex-basis: 132px; width: 132px; }
       .dashboard-menu-toggle { display: grid; flex: 0 0 auto; place-items: center; margin-left: auto; }
 
       .dashboard-mobile-nav {
@@ -561,13 +549,6 @@
     <div class="brand">
       <span class="brand-mark">V</span>
       <span>Veltrix <strong>Capital</strong></span>
-    </div>
-
-    <div class="dashboard-language-control">
-      <select id="dashboardLanguage" class="language-select" data-language-selector aria-label="Select language"
-        data-i18n-aria-label="Select language">
-        <option value="en">English</option>
-      </select>
     </div>
 
     <div class="top-actions">
