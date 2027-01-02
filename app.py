@@ -33,7 +33,7 @@ CRYPTO_NETWORKS = {
     "Bitcoin (BTC)": {"symbol": "BTC", "coingecko_id": "bitcoin", "decimals": 8, "fallback_price": 46742.16},
     "Ethereum (ERC20)": {"symbol": "ETH", "coingecko_id": "ethereum", "decimals": 6, "fallback_price": 1545.23},
 }
-CRYPTO_RATE_CACHE_SECONDS = 60
+CRYPTO_RATE_CACHE_SECONDS = 300
 crypto_rate_cache = {"expires_at": 0.0, "rates": None}
 crypto_rate_cache_lock = threading.Lock()
 
@@ -221,35 +221,72 @@ def ensure_password_reset_schema(cur):
 def get_crypto_rates():
     """Return cached USD crypto rates, falling back safely if the public API is unavailable."""
     now = time.monotonic()
+    fallback_rates = {
+        network: details["fallback_price"]
+        for network, details in CRYPTO_NETWORKS.items()
+    }
+    fallback_rates["USDT (TRC20)"] = 1.0
     with crypto_rate_cache_lock:
-        if crypto_rate_cache["rates"] is not None and now < crypto_rate_cache["expires_at"]:
-            return dict(crypto_rate_cache["rates"])
+        if now < crypto_rate_cache["expires_at"]:
+            cached_rates = crypto_rate_cache["rates"]
+            return dict(cached_rates) if cached_rates is not None else dict(fallback_rates)
 
-        fallback_rates = {
-            network: details["fallback_price"]
-            for network, details in CRYPTO_NETWORKS.items()
-        }
-        url = (
-            "https://api.coingecko.com/api/v3/simple/price"
-            "?ids=tether,bitcoin,ethereum&vs_currencies=usd"
-        )
+        errors = []
         try:
             api_request = urllib.request.Request(
-                url,
+                "https://api.coingecko.com/api/v3/simple/price"
+                "?ids=tether,bitcoin,ethereum&vs_currencies=usd",
                 headers={"User-Agent": "VeltrixCapital/1.0"},
             )
             with urllib.request.urlopen(api_request, timeout=3) as response:
                 payload = json.loads(response.read().decode("utf-8"))
 
-            rates = {}
-            for network, details in CRYPTO_NETWORKS.items():
+            rates = {"USDT (TRC20)": 1.0}
+            for network in ("Bitcoin (BTC)", "Ethereum (ERC20)"):
+                details = CRYPTO_NETWORKS[network]
                 price = float(payload[details["coingecko_id"]]["usd"])
                 if not math.isfinite(price) or price <= 0:
                     raise ValueError(f"Invalid USD price returned for {details['symbol']}.")
                 rates[network] = price
         except Exception as error:
-            app.logger.warning("Unable to fetch live crypto rates; using fallback rates: %s", error)
-            rates = fallback_rates
+            errors.append(f"CoinGecko: {error}")
+        else:
+            crypto_rate_cache["rates"] = rates
+            crypto_rate_cache["expires_at"] = time.monotonic() + CRYPTO_RATE_CACHE_SECONDS
+            return dict(rates)
+
+        try:
+            api_request = urllib.request.Request(
+                "https://api.binance.com/api/v3/ticker/price"
+                '?symbols=%5B%22BTCUSDT%22%2C%22ETHUSDT%22%5D',
+                headers={"User-Agent": "VeltrixCapital/1.0"},
+            )
+            with urllib.request.urlopen(api_request, timeout=3) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+
+            prices = {
+                item["symbol"]: float(item["price"])
+                for item in payload
+            }
+            rates = {"USDT (TRC20)": 1.0}
+            for symbol, network in (
+                ("BTCUSDT", "Bitcoin (BTC)"),
+                ("ETHUSDT", "Ethereum (ERC20)"),
+            ):
+                price = prices[symbol]
+                if not math.isfinite(price) or price <= 0:
+                    raise ValueError(f"Invalid USD price returned for {symbol}.")
+                rates[network] = price
+        except Exception as error:
+            errors.append(f"Binance: {error}")
+            app.logger.warning(
+                "Unable to fetch live crypto rates from primary or secondary providers; "
+                "serving last successful rates or configured fallback: %s",
+                "; ".join(errors),
+            )
+            crypto_rate_cache["expires_at"] = time.monotonic() + CRYPTO_RATE_CACHE_SECONDS
+            cached_rates = crypto_rate_cache["rates"]
+            return dict(cached_rates) if cached_rates is not None else dict(fallback_rates)
 
         crypto_rate_cache["rates"] = rates
         crypto_rate_cache["expires_at"] = time.monotonic() + CRYPTO_RATE_CACHE_SECONDS
