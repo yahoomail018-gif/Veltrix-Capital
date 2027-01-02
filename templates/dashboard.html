@@ -374,6 +374,18 @@
 
     .crypto-rate-note { margin-top: 0.55rem; }
     .wallet-box span { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+    .network-warning {
+      margin-top: 0.55rem;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-left: 3px solid var(--gold);
+      border-radius: 7px;
+      background: rgba(245, 158, 11, 0.08);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
 
     .wallet-row {
       display: flex;
@@ -672,6 +684,7 @@
               <button type="button" class="btn btn-gold" onclick="copyWalletAddress(this)" data-i18n="Copy Address">Copy Address</button>
             </div>
           </div>
+          <p class="network-warning" role="note" data-i18n="Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.">Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.</p>
 
           <div class="crypto-amount-box" aria-live="polite">
             <div class="crypto-amount-row">
@@ -786,6 +799,7 @@
             <label for="withdrawWallet" data-i18n="Destination Wallet Address">Destination Wallet Address</label>
             <input type="text" id="withdrawWallet" placeholder="Enter your USDT / BTC / ETH wallet address"
               data-i18n-placeholder="Enter your USDT / BTC / ETH wallet address" required />
+            <p class="network-warning" role="note" data-i18n="Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.">Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.</p>
           </div>
 
           <div class="form-group">

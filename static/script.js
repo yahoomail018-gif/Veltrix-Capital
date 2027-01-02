@@ -1773,6 +1773,129 @@ Object.entries(localizedRemainingUi).forEach(([language, phrases]) => {
   Object.assign(translations[language], phrases);
 });
 
+const localizedNetworkWarnings = {
+  en: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.",
+  },
+  es: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Envía únicamente el activo y la red exactos que se muestran arriba (por ejemplo, USDT TRC20 o ETH ERC20). Enviar otra moneda o usar una red diferente puede causar la pérdida permanente de los fondos.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Introduce una dirección de cartera de la red correspondiente: USDT TRC20, ETH ERC20 / Ethereum Mainnet o BTC. Una red incompatible puede causar la pérdida permanente de los fondos.",
+  },
+  fr: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Envoyez uniquement l’actif et le réseau exacts indiqués ci-dessus (par exemple, USDT TRC20 ou ETH ERC20). L’envoi d’une autre monnaie ou l’utilisation d’un autre réseau peut entraîner une perte définitive des fonds.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Saisissez une adresse de portefeuille sur le réseau correspondant : USDT TRC20, ETH ERC20 / Ethereum Mainnet ou BTC. Un réseau incompatible peut entraîner une perte définitive des fonds.",
+  },
+  de: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Senden Sie ausschließlich den oben angezeigten Vermögenswert über das angezeigte Netzwerk (z. B. USDT TRC20 oder ETH ERC20). Das Senden einer anderen Kryptowährung oder über ein anderes Netzwerk kann zum dauerhaften Verlust führen.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Geben Sie eine Wallet-Adresse für das passende Netzwerk ein: USDT TRC20, ETH ERC20 / Ethereum Mainnet oder BTC. Ein falsches Netzwerk kann zum dauerhaften Verlust führen.",
+  },
+  pl: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Wysyłaj wyłącznie wskazane powyżej aktywo w podanej sieci (np. USDT TRC20 lub ETH ERC20). Wysłanie innej monety lub użycie innej sieci może spowodować trwałą utratę środków.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Wpisz adres portfela zgodny z siecią: USDT TRC20, ETH ERC20 / Ethereum Mainnet lub BTC. Niezgodna sieć może spowodować trwałą utratę środków.",
+  },
+  uk: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Надсилайте лише вказаний вище актив через зазначену мережу (наприклад, USDT TRC20 або ETH ERC20). Надсилання іншої монети чи використання іншої мережі може призвести до безповоротної втрати коштів.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Введіть адресу гаманця для відповідної мережі: USDT TRC20, ETH ERC20 / Ethereum Mainnet або BTC. Невідповідна мережа може призвести до безповоротної втрати коштів.",
+  },
+  ru: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Отправляйте только указанный выше актив в выбранной сети (например, USDT TRC20 или ETH ERC20). Отправка другой монеты или использование другой сети может привести к безвозвратной потере средств.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Введите адрес кошелька в соответствующей сети: USDT TRC20, ETH ERC20 / Ethereum Mainnet или BTC. Неверно выбранная сеть может привести к безвозвратной потере средств.",
+  },
+  pt: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Envie somente o ativo e a rede exatos exibidos acima (por exemplo, USDT TRC20 ou ETH ERC20). Enviar outra moeda ou usar uma rede diferente pode causar perda permanente dos fundos.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Insira um endereço de carteira na rede correspondente: USDT TRC20, ETH ERC20 / Ethereum Mainnet ou BTC. Uma rede incompatível pode causar perda permanente dos fundos.",
+  },
+  it: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Invia esclusivamente l’asset e la rete indicati sopra (ad esempio, USDT TRC20 o ETH ERC20). Inviare un’altra moneta o usare una rete diversa può causare la perdita permanente dei fondi.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Inserisci un indirizzo wallet sulla rete corrispondente: USDT TRC20, ETH ERC20 / Ethereum Mainnet o BTC. Una rete non corrispondente può causare la perdita permanente dei fondi.",
+  },
+  nl: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Verstuur uitsluitend het hierboven weergegeven activum via het weergegeven netwerk (bijvoorbeeld USDT TRC20 of ETH ERC20). Een andere munt of een ander netwerk gebruiken kan leiden tot permanent verlies van tegoed.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Voer een walletadres in voor het juiste netwerk: USDT TRC20, ETH ERC20 / Ethereum Mainnet of BTC. Een verkeerd netwerk kan leiden tot permanent verlies van tegoed.",
+  },
+  tr: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Yalnızca yukarıda gösterilen varlığı ve ağı kullanarak gönderim yapın (ör. USDT TRC20 veya ETH ERC20). Başka bir coin göndermek ya da farklı bir ağ kullanmak fonların kalıcı olarak kaybolmasına neden olabilir.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Eşleşen ağ için bir cüzdan adresi girin: USDT TRC20, ETH ERC20 / Ethereum Mainnet veya BTC. Yanlış ağ fonların kalıcı olarak kaybolmasına neden olabilir.",
+  },
+  ar: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "أرسل الأصل والشبكة المحددين أعلاه فقط (مثل USDT TRC20 أو ETH ERC20). قد يؤدي إرسال عملة أخرى أو استخدام شبكة مختلفة إلى فقدان الأموال نهائيًا.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "أدخل عنوان محفظة على الشبكة المطابقة: USDT TRC20 أو ETH ERC20 / Ethereum Mainnet أو BTC. قد يؤدي اختلاف الشبكة إلى فقدان الأموال نهائيًا.",
+  },
+  hi: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "केवल ऊपर दिखाए गए एसेट को उसी नेटवर्क पर भेजें (जैसे USDT TRC20 या ETH ERC20)। दूसरी कॉइन भेजने या अलग नेटवर्क इस्तेमाल करने से धन हमेशा के लिए खो सकता है।",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "मिलते-जुलते नेटवर्क का वॉलेट पता दर्ज करें: USDT TRC20, ETH ERC20 / Ethereum Mainnet, या BTC। गलत नेटवर्क से धन हमेशा के लिए खो सकता है।",
+  },
+  bn: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "শুধু উপরে দেখানো নির্দিষ্ট অ্যাসেটটি সেই নেটওয়ার্কেই পাঠান (যেমন USDT TRC20 বা ETH ERC20)। অন্য কয়েন পাঠালে বা ভিন্ন নেটওয়ার্ক ব্যবহার করলে অর্থ স্থায়ীভাবে হারাতে পারেন।",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "মিল থাকা নেটওয়ার্কের ওয়ালেট ঠিকানা দিন: USDT TRC20, ETH ERC20 / Ethereum Mainnet, অথবা BTC। নেটওয়ার্ক না মিললে অর্থ স্থায়ীভাবে হারাতে পারেন।",
+  },
+  ur: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "صرف اوپر دکھایا گیا عین اثاثہ اسی نیٹ ورک پر بھیجیں (مثلاً USDT TRC20 یا ETH ERC20)۔ دوسری کرنسی بھیجنے یا مختلف نیٹ ورک استعمال کرنے سے رقم مستقل طور پر ضائع ہو سکتی ہے۔",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "مطابق نیٹ ورک کا والیٹ ایڈریس درج کریں: USDT TRC20، ETH ERC20 / Ethereum Mainnet، یا BTC۔ غلط نیٹ ورک سے رقم مستقل طور پر ضائع ہو سکتی ہے۔",
+  },
+  zh: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "请仅通过上方显示的网络发送指定资产（例如 USDT TRC20 或 ETH ERC20）。发送其他币种或使用不同网络可能导致资金永久损失。",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "请输入与网络匹配的钱包地址：USDT TRC20、ETH ERC20 / Ethereum Mainnet 或 BTC。网络不匹配可能导致资金永久损失。",
+  },
+  ja: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "上に表示された資産を、表示されたネットワークでのみ送金してください（例：USDT TRC20、ETH ERC20）。別のコインやネットワークで送ると、資金を永久に失う可能性があります。",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "対応するネットワークのウォレットアドレスを入力してください：USDT TRC20、ETH ERC20 / Ethereum Mainnet、またはBTC。異なるネットワークでは資金を永久に失う可能性があります。",
+  },
+  ko: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "위에 표시된 자산만 해당 네트워크로 보내세요(예: USDT TRC20 또는 ETH ERC20). 다른 코인을 보내거나 다른 네트워크를 사용하면 자금이 영구적으로 손실될 수 있습니다.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "일치하는 네트워크의 지갑 주소를 입력하세요: USDT TRC20, ETH ERC20 / Ethereum Mainnet 또는 BTC. 네트워크가 일치하지 않으면 자금이 영구적으로 손실될 수 있습니다.",
+  },
+  vi: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Chỉ gửi đúng tài sản qua mạng được hiển thị ở trên (ví dụ: USDT TRC20 hoặc ETH ERC20). Gửi loại tiền khác hoặc dùng mạng khác có thể khiến bạn mất tiền vĩnh viễn.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Nhập địa chỉ ví trên mạng tương ứng: USDT TRC20, ETH ERC20 / Ethereum Mainnet hoặc BTC. Mạng không khớp có thể khiến bạn mất tiền vĩnh viễn.",
+  },
+  th: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "ส่งเฉพาะสินทรัพย์และเครือข่ายที่แสดงไว้ด้านบนเท่านั้น (เช่น USDT TRC20 หรือ ETH ERC20) การส่งเหรียญอื่นหรือใช้เครือข่ายอื่นอาจทำให้สูญเสียเงินอย่างถาวร",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "กรอกที่อยู่กระเป๋าเงินบนเครือข่ายที่ตรงกัน: USDT TRC20, ETH ERC20 / Ethereum Mainnet หรือ BTC เครือข่ายที่ไม่ตรงกันอาจทำให้สูญเสียเงินอย่างถาวร",
+  },
+  id: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Kirim hanya aset dan jaringan yang persis ditampilkan di atas (misalnya USDT TRC20 atau ETH ERC20). Mengirim koin lain atau menggunakan jaringan berbeda dapat menyebabkan dana hilang permanen.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Masukkan alamat dompet pada jaringan yang sesuai: USDT TRC20, ETH ERC20 / Ethereum Mainnet, atau BTC. Jaringan yang tidak cocok dapat menyebabkan dana hilang permanen.",
+  },
+  ms: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Hantar hanya aset dan rangkaian tepat yang dipaparkan di atas (contohnya USDT TRC20 atau ETH ERC20). Menghantar syiling lain atau menggunakan rangkaian berbeza boleh menyebabkan dana hilang secara kekal.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Masukkan alamat dompet pada rangkaian yang sepadan: USDT TRC20, ETH ERC20 / Ethereum Mainnet atau BTC. Rangkaian yang tidak sepadan boleh menyebabkan dana hilang secara kekal.",
+  },
+  tl: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Ipadala lamang ang eksaktong asset sa network na ipinapakita sa itaas (halimbawa, USDT TRC20 o ETH ERC20). Ang pagpapadala ng ibang coin o paggamit ng ibang network ay maaaring magdulot ng permanenteng pagkawala ng pondo.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Ilagay ang wallet address na tugma sa network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, o BTC. Ang maling network ay maaaring magdulot ng permanenteng pagkawala ng pondo.",
+  },
+  ro: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Trimite doar activul și prin rețeaua afișate mai sus (de exemplu, USDT TRC20 sau ETH ERC20). Trimiterea altei monede sau folosirea altei rețele poate duce la pierderea definitivă a fondurilor.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Introdu o adresă de portofel în rețeaua corespunzătoare: USDT TRC20, ETH ERC20 / Ethereum Mainnet sau BTC. O rețea nepotrivită poate duce la pierderea definitivă a fondurilor.",
+  },
+  el: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Στείλτε μόνο το συγκεκριμένο περιουσιακό στοιχείο μέσω του δικτύου που εμφανίζεται παραπάνω (π.χ. USDT TRC20 ή ETH ERC20). Η αποστολή άλλου νομίσματος ή μέσω διαφορετικού δικτύου μπορεί να προκαλέσει οριστική απώλεια χρημάτων.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Εισαγάγετε διεύθυνση πορτοφολιού στο αντίστοιχο δίκτυο: USDT TRC20, ETH ERC20 / Ethereum Mainnet ή BTC. Η χρήση διαφορετικού δικτύου μπορεί να προκαλέσει οριστική απώλεια χρημάτων.",
+  },
+  cs: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Odesílejte pouze uvedené aktivum přes zobrazenou síť (například USDT TRC20 nebo ETH ERC20). Odeslání jiné měny nebo použití jiné sítě může způsobit trvalou ztrátu prostředků.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Zadejte adresu peněženky pro odpovídající síť: USDT TRC20, ETH ERC20 / Ethereum Mainnet nebo BTC. Nesprávná síť může způsobit trvalou ztrátu prostředků.",
+  },
+  sv: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Skicka endast den tillgång och det nätverk som visas ovan (till exempel USDT TRC20 eller ETH ERC20). Om du skickar en annan valuta eller använder ett annat nätverk kan pengarna gå förlorade permanent.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Ange en plånboksadress för rätt nätverk: USDT TRC20, ETH ERC20 / Ethereum Mainnet eller BTC. Fel nätverk kan leda till permanent förlust av pengar.",
+  },
+  hu: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Kizárólag a fent megjelenített eszközt és hálózatot használja (például USDT TRC20 vagy ETH ERC20). Más coin küldése vagy eltérő hálózat használata a pénz végleges elvesztését okozhatja.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "A megfelelő hálózathoz tartozó tárcacímet adja meg: USDT TRC20, ETH ERC20 / Ethereum Mainnet vagy BTC. A nem megfelelő hálózat a pénz végleges elvesztését okozhatja.",
+  },
+  sw: {
+    "Send only the exact asset and network displayed above (for example, USDT TRC20 or ETH ERC20). Sending another coin or using a different network can cause permanent loss of funds.": "Tuma mali na mtandao unaoonyeshwa hapo juu pekee (kwa mfano, USDT TRC20 au ETH ERC20). Kutuma sarafu nyingine au kutumia mtandao tofauti kunaweza kusababisha upotevu wa fedha wa kudumu.",
+    "Enter a wallet address on the matching network: USDT TRC20, ETH ERC20 / Ethereum Mainnet, or BTC. A mismatched network can cause permanent loss of funds.": "Weka anwani ya pochi inayolingana na mtandao: USDT TRC20, ETH ERC20 / Ethereum Mainnet, au BTC. Mtandao usiolingana unaweza kusababisha upotevu wa fedha wa kudumu.",
+  },
+};
+Object.entries(localizedNetworkWarnings).forEach(([language, phrases]) => {
+  if (!translations[language]) translations[language] = {};
+  Object.assign(translations[language], phrases);
+});
+
 const localizedWithdrawalAmountLabels = {
   es: "Importe del retiro (USD $)",
   fr: "Montant du retrait (USD $)",
